@@ -1,0 +1,20 @@
+# sample-app.yaml - AppProject: limits what the application may deploy.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: sample-app
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: cloud-cartographer
+spec:
+  description: Sample application (React, Go, PostgreSQL)
+  # Only this repository
+  sourceRepos:
+    - https://gitea.kood.tech/zeeshankhan/cloud-cartographer.git
+  # Only this namespace
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: sample-app
+  # The only cluster-wide kind: ArgoCD creates the namespace itself
+  clusterResourceWhitelist:
+    - { group: "", kind: Namespace }

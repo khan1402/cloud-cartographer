@@ -1,0 +1,7 @@
+# Chart.yaml - Helm chart of the Sample application (frontend and backend).
+apiVersion: v2
+name: sample-app
+description: Sample application - React frontend and Go backend
+type: application
+version: 0.1.0
+appVersion: "1.0.0"      # default image tag when no tag is set

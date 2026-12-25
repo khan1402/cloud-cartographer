@@ -1,0 +1,99 @@
+# values.yaml - settings for the kube-prometheus-stack Helm chart
+# (Prometheus, Grafana, node-exporter, kube-state-metrics).
+
+# Short, predictable names: Service "kps-prometheus"
+fullnameOverride: kps
+
+# In Minikube these listen only inside the node, so Prometheus cannot reach them
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+defaultRules:
+  create: true
+  rules:
+    etcd: false
+    kubeControllerManager: false
+    kubeProxy: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+
+# Not required by the project brief
+alertmanager:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    # Find monitors in every namespace, not only those of this Helm release
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    scrapeConfigSelectorNilUsesHelmValues: false
+
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+
+    # The brief asks for one month of metrics. The size limit protects the
+    # 40 GB disk: the oldest data is deleted when either limit is reached.
+    retention: 30d
+    retentionSize: 8GB
+
+    resources:
+      requests: { cpu: 200m, memory: 512Mi }
+      limits: { memory: 4Gi }
+
+    storageSpec:
+      # Mount the whole volume, so Prometheus can write to it as non-root
+      disableMountSubPath: true
+      volumeClaimTemplate:
+        spec:
+          storageClassName: standard
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 10Gi
+
+grafana:
+  fullnameOverride: grafana                # Service "grafana"
+
+  # Admin login from the Secret "grafana-admin", never from Git
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+
+  persistence:
+    enabled: true
+    type: pvc
+    storageClassName: standard
+    accessModes: [ReadWriteOnce]
+    size: 1Gi
+
+  # Stop the old pod before starting a new one, both use the same volume
+  deploymentStrategy:
+    type: Recreate
+
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+  # Loads every ConfigMap labelled grafana_dashboard="1"
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+      folderAnnotation: grafana_folder
+      provider:
+        foldersFromFilesStructure: true
+
+  grafana.ini:
+    server:
+      root_url: http://grafana.192.168.0.122.nip.io/

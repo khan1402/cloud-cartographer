@@ -1,0 +1,26 @@
+# Python caches
+__pycache__/
+*.pyc
+.venv/
+
+# Kubernetes access: a kubeconfig is a full key to the cluster
+kubeconfig
+*.kubeconfig
+
+# Real secret values are never committed
+.env
+*.secret
+# Exception: the school's demo .env files, the backend image needs .env to build
+!app/backend/.env
+
+# Helm build output
+*.tgz
+
+# Editor and OS
+.DS_Store
+*.log
+
+# Local-only files
+answers.md
+CLAUDE.md
+docs/task/

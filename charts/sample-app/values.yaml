@@ -1,0 +1,41 @@
+# values.yaml - default settings of the sample-app chart.
+
+imagePullPolicy: IfNotPresent
+
+# The school's images are built to run as root, so runAsNonRoot is not set.
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+
+backend:
+  image:
+    repository: sample-app/backend      # changes to the GitLab registry later
+    tag: ""                             # empty = appVersion
+  replicaCount: 1
+  port: 8080
+  # No CPU limit: a limit would hide the real peak in the load test
+  resources:
+    requests: { cpu: 100m, memory: 64Mi }
+    limits: { memory: 1Gi }
+
+frontend:
+  image:
+    repository: sample-app/frontend
+    tag: ""
+  replicaCount: 1
+  port: 3000
+  resources:
+    requests: { cpu: 50m, memory: 32Mi }
+    limits: { memory: 512Mi }
+
+database:
+  host: postgres                        # name of the PostgreSQL Service
+  name: postgres
+  # Secret with the keys: username, password, jwt-key
+  existingSecret: sample-app-secrets
+
+ingress:
+  className: nginx
+  host: app.192.168.0.122.nip.io

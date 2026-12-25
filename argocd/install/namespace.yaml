@@ -1,0 +1,10 @@
+# namespace.yaml - the ArgoCD namespace, applied by scripts/install-argocd.sh.
+# All ArgoCD containers run as non-root, so the strictest level works.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argocd
+  labels:
+    app.kubernetes.io/part-of: cloud-cartographer
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest

@@ -1,0 +1,63 @@
+# values.yaml - settings for the official argo-cd Helm chart 10.20.9.
+# Installed by scripts/install-argocd.sh.
+
+global:
+  domain: argocd.192.168.0.122.nip.io
+  networkPolicy:
+    create: false
+
+configs:
+  cm:
+    url: http://argocd.192.168.0.122.nip.io
+    # How often ArgoCD checks Git for new commits
+    timeout.reconciliation: 30s
+    timeout.reconciliation.jitter: 5s
+    admin.enabled: true
+    # No terminal into pods from the UI
+    exec.enabled: false
+  params:
+    # Plain HTTP behind the Ingress: reachable only on the home network.
+    # In the cloud design, TLS ends at the load balancer.
+    server.insecure: true
+  rbac:
+    # A logged-in user without a role gets no access
+    policy.default: ""
+
+controller:
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+repoServer:
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+server:
+  # The Ingress is in manifests/ingress/tools.yaml
+  ingress:
+    enabled: false
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+
+applicationSet:
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 200m, memory: 256Mi }
+
+redis:
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 200m, memory: 128Mi }
+
+redisSecretInit:
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 200m, memory: 128Mi }
+
+# Not used: single sign-on and notifications
+dex:
+  enabled: false
+notifications:
+  enabled: false
