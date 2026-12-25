@@ -1,0 +1,37 @@
+# monitoring.yaml - browser access to Grafana and Prometheus.
+#   http://grafana.192.168.0.122.nip.io/
+#   http://prometheus.192.168.0.122.nip.io/
+# Applied by scripts/install-monitoring.sh (runs on the WSL laptop).
+# An Ingress can only point to Services in its own namespace.
+# Loki has no Ingress on purpose: its push API has no login, so it stays
+# inside the cluster (scripts/check-metrics.sh uses a port-forward).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: monitoring
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: cloud-cartographer
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: grafana.192.168.0.122.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: grafana
+                port:
+                  number: 80
+    - host: prometheus.192.168.0.122.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kps-prometheus
+                port:
+                  number: 9090

@@ -1,0 +1,163 @@
+# kube-prometheus-stack-values.yaml - settings for the kube-prometheus-stack
+# Helm chart 96.9.5 (Prometheus, Grafana, node-exporter, kube-state-metrics).
+# Installed by scripts/install-monitoring.sh (runs on the WSL laptop).
+#
+# Rule for all monitoring components: memory request and memory limit, but NO
+# CPU limit. The CPU use of the monitoring stack is measured too, and a CPU
+# limit would cut off its real peak.
+
+# Short, predictable names: Service "kps-prometheus"
+fullnameOverride: kps
+
+# In Minikube these listen only inside the node, so Prometheus cannot reach them
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+defaultRules:
+  create: true
+  rules:
+    etcd: false
+    kubeControllerManager: false
+    kubeProxy: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+
+# Not required by the project brief
+alertmanager:
+  enabled: false
+
+prometheusOperator:
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 256Mi }
+  # The config-reloader runs next to Prometheus. Without a CPU limit value the
+  # chart passes --config-reloader-cpu-limit=0, which means "no limit".
+  prometheusConfigReloader:
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { memory: 128Mi }
+  # Short Jobs that create the webhook certificate at install time
+  admissionWebhooks:
+    patch:
+      resources:
+        requests: { cpu: 10m, memory: 32Mi }
+        limits: { memory: 128Mi }
+
+kube-state-metrics:
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { memory: 256Mi }
+
+prometheus-node-exporter:
+  resources:
+    requests: { cpu: 20m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+prometheus:
+  prometheusSpec:
+    # Find monitors in every namespace, not only those of this Helm release
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    scrapeConfigSelectorNilUsesHelmValues: false
+
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+
+    # The brief asks for one month of metrics. The size limit protects the
+    # 40 GB disk: the oldest data is deleted when either limit is reached.
+    # scripts/check-metrics.sh calculates whether 8GB is enough for 30 days.
+    retention: 30d
+    retentionSize: 8GB
+
+    resources:
+      requests: { cpu: 200m, memory: 512Mi }
+      limits: { memory: 4Gi }
+
+    storageSpec:
+      # Mount the whole volume, so Prometheus can write to it as non-root.
+      # Minikube's volumes are hostPath folders; a subPath folder in them is
+      # created for root only. (Marked deprecated in the CRD, still works.)
+      disableMountSubPath: true
+      volumeClaimTemplate:
+        spec:
+          storageClassName: standard
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 10Gi
+
+grafana:
+  fullnameOverride: grafana                # Service "grafana"
+
+  # Admin login from the Secret "grafana-admin", never from Git
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+
+  persistence:
+    enabled: true
+    type: pvc
+    storageClassName: standard
+    accessModes: [ReadWriteOnce]
+    size: 1Gi
+
+  # Stop the old pod before starting a new one, both use the same volume
+  deploymentStrategy:
+    type: Recreate
+
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }
+
+  # Used by the dashboard and data source sidecars
+  sidecar:
+    resources:
+      requests: { cpu: 10m, memory: 64Mi }
+      limits: { memory: 256Mi }
+    # Loads every ConfigMap labelled grafana_dashboard="1"
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+      folderAnnotation: grafana_folder
+      provider:
+        foldersFromFilesStructure: true
+
+  initChownData:
+    resources:
+      requests: { cpu: 10m, memory: 16Mi }
+      limits: { memory: 64Mi }
+
+  # No test pod from the chart
+  testFramework:
+    enabled: false
+
+  # Loki for the logs. The fixed uid is used by the generated dashboards.
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      uid: loki
+      access: proxy
+      url: http://loki.monitoring.svc.cluster.local:3100
+      jsonData:
+        maxLines: 1000
+
+  grafana.ini:
+    server:
+      root_url: http://grafana.192.168.0.122.nip.io/
+    # No calls to grafana.com: they would add outbound traffic that is not
+    # part of the application
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+      check_for_plugin_updates: false

@@ -1,8 +1,7 @@
-# tools.yaml - browser access to the platform tools.
+# tools.yaml - browser access to ArgoCD.
 #   http://argocd.192.168.0.122.nip.io/
-#   http://grafana.192.168.0.122.nip.io/
-#   http://prometheus.192.168.0.122.nip.io/
-# An Ingress can only point to Services in its own namespace, so there are two.
+# Applied after ArgoCD is installed (Group 3): the namespace "argocd" must
+# exist first. The Grafana and Prometheus Ingress is in monitoring.yaml.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -23,34 +22,3 @@ spec:
                 name: argocd-server
                 port:
                   name: http
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: monitoring
-  namespace: monitoring
-  labels:
-    app.kubernetes.io/part-of: cloud-cartographer
-spec:
-  ingressClassName: nginx
-  rules:
-    - host: grafana.192.168.0.122.nip.io
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: grafana
-                port:
-                  number: 80
-    - host: prometheus.192.168.0.122.nip.io
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: kps-prometheus
-                port:
-                  number: 9090

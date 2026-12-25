@@ -1,0 +1,98 @@
+# loki-values.yaml - settings for the Loki Helm chart 22.6.1 (Loki 3.7.11)
+# from https://grafana-community.github.io/helm-charts
+# (the chart for open-source Loki moved there on 2026-03-16).
+# Installed by scripts/install-monitoring.sh (runs on the WSL laptop).
+#
+# The smallest official setup: ONE Loki process (monolithic mode) that keeps
+# its data on one volume. Everything a single node does not need is off.
+
+deploymentMode: Monolithic
+
+loki:
+  # One tenant only: no login between Alloy, Grafana and Loki inside the cluster
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1       # one copy: there is only one Loki process
+  storage:
+    type: filesystem            # chunks and index on the volume, no object storage
+  schemaConfig:
+    configs:
+      - from: "2024-01-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: index_
+          period: 24h           # retention needs a 24h index period
+  # The compactor deletes old logs. Without it, logs would never be deleted.
+  compactor:
+    retention_enabled: true
+    delete_request_store: filesystem
+    compaction_interval: 10m
+    retention_delete_delay: 2h
+  limits_config:
+    # Loki 3 would add a "service_name" label and a detected log level from
+    # the line text by itself. Off: only the 4 labels from Alloy are stored.
+    discover_service_name: []
+    discover_log_levels: false
+    # All logs: 30 days
+    retention_period: 720h
+    # Application logs: 1 year, as the project brief asks
+    retention_stream:
+      - selector: '{namespace="sample-app"}'
+        priority: 1
+        period: 8760h
+  # No usage reports to grafana.com
+  analytics:
+    reporting_enabled: false
+
+singleBinary:
+  replicas: 1
+  # No CPU limit, see the rule in kube-prometheus-stack-values.yaml
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 2Gi }
+  persistence:
+    enabled: true
+    storageClass: standard
+    size: 5Gi
+
+# The chart's defaults start 3 replicas each of the "simple scalable" targets.
+# In monolithic mode they must be 0, the single binary does their work.
+backend:
+  replicas: 0
+read:
+  replicas: 0
+write:
+  replicas: 0
+
+# Off: memcached caches. The chunks cache alone would reserve 8192 MB of
+# memory by default (chunksCache.allocatedMemory).
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+memcachedExporter:
+  enabled: false
+
+# Off: not needed with one Loki process inside the cluster
+gateway:
+  enabled: false
+lokiCanary:
+  enabled: false
+test:
+  enabled: false
+ruler:
+  enabled: false
+sidecar:
+  rules:
+    enabled: false
+
+# Loki's own metrics (for example bytes received), scraped by Prometheus
+monitoring:
+  serviceMonitor:
+    enabled: true
+  dashboards:
+    enabled: false
+  rules:
+    enabled: false

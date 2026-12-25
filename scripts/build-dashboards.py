@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """
-build-dashboards.py - source of the 2 Grafana dashboards (dashboards as code).
+build-dashboards.py - source of the 5 Grafana dashboards (dashboards as code).
 
 Run in WSL:  python3 scripts/build-dashboards.py
+Then apply:  kubectl apply -f manifests/monitoring/dashboards/
+             (scripts/install-monitoring.sh does this too)
 
 Writes ready-to-apply ConfigMaps:
   manifests/monitoring/dashboards/cluster-performance.yaml
   manifests/monitoring/dashboards/pods-containers.yaml
+  manifests/monitoring/dashboards/component-usage.yaml    (main source of the report)
+  manifests/monitoring/dashboards/postgresql.yaml
+  manifests/monitoring/dashboards/application-logs.yaml
 """
 import json
 import os
@@ -44,6 +49,19 @@ def configmap(name, namespace, filename, content, labels, annotations, comment):
 
 
 DS = {"type": "prometheus", "uid": "prometheus"}   # data source created by kube-prometheus-stack
+LOKI = {"type": "loki", "uid": "loki"}             # data source from grafana.additionalDataSources
+
+
+def target(ds, i, expr, legend=None, instant=False):
+    """One query of a panel. Loki needs queryType, Prometheus uses instant."""
+    t = {"refId": chr(65 + i), "expr": expr}
+    if legend is not None:
+        t["legendFormat"] = legend
+    if ds is LOKI:
+        t["queryType"] = "instant" if instant else "range"
+    elif instant:
+        t["instant"] = True
+    return t
 
 
 def steps(orange, red):
@@ -51,16 +69,15 @@ def steps(orange, red):
     return [{"color": "green", "value": None}, {"color": "orange", "value": orange}, {"color": "red", "value": red}]
 
 
-def ts(title, exprs, unit, x, y, w=12, h=8, desc="", maxv=None):
+def ts(title, exprs, unit, x, y, w=12, h=8, desc="", maxv=None, ds=DS):
     p = {
-        "type": "timeseries", "title": title, "description": desc, "datasource": DS,
+        "type": "timeseries", "title": title, "description": desc, "datasource": ds,
         "gridPos": {"x": x, "y": y, "w": w, "h": h},
         "fieldConfig": {"defaults": {"unit": unit, "custom": {"fillOpacity": 10, "showPoints": "never"}},
                         "overrides": []},
         "options": {"legend": {"displayMode": "table", "placement": "right", "calcs": ["lastNotNull", "max"]},
                     "tooltip": {"mode": "multi", "sort": "desc"}},
-        "targets": [{"refId": chr(65 + i), "expr": e, "legendFormat": legend}
-                    for i, (e, legend) in enumerate(exprs)],
+        "targets": [target(ds, i, e, legend) for i, (e, legend) in enumerate(exprs)],
     }
     if maxv is not None:
         p["fieldConfig"]["defaults"]["min"] = 0
@@ -68,14 +85,14 @@ def ts(title, exprs, unit, x, y, w=12, h=8, desc="", maxv=None):
     return p
 
 
-def stat(title, expr, unit, x, y, w=4, h=4, desc="", thresholds=None):
+def stat(title, expr, unit, x, y, w=4, h=4, desc="", thresholds=None, ds=DS):
     return {
-        "type": "stat", "title": title, "description": desc, "datasource": DS,
+        "type": "stat", "title": title, "description": desc, "datasource": ds,
         "gridPos": {"x": x, "y": y, "w": w, "h": h},
         "fieldConfig": {"defaults": {"unit": unit, "thresholds": {"mode": "absolute", "steps": thresholds or [
             {"color": "green", "value": None}]}}, "overrides": []},
         "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background", "graphMode": "none"},
-        "targets": [{"refId": "A", "expr": expr, "instant": True}],
+        "targets": [target(ds, 0, expr, instant=True)],
     }
 
 
@@ -242,10 +259,331 @@ pods = dashboard(
 )
 
 
+# --- Shared building blocks for the new dashboards ---------------------------------------------
+def suffix(text):
+    """Grafana custom unit: the number followed by a word, for example "0.25 cores"."""
+    return f"suffix: {text}"
+
+
+def multi_table(title, queries, x, y, w=24, h=10, desc="", units=None, sort_by=None, decimals=None):
+    """A table that joins several instant queries on their labels (one column per query).
+    queries: list of (column name, PromQL). units: {column name: Grafana unit}.
+    decimals: {column name: digits after the point}; columns not listed get 3."""
+    rename = {f"Value #{chr(65 + i)}": name for i, (name, _) in enumerate(queries)}
+    overrides = [{"matcher": {"id": "byName", "options": col},
+                  "properties": [{"id": "unit", "value": unit},
+                                 {"id": "decimals", "value": (decimals or {}).get(col, 3)}]}
+                 for col, unit in (units or {}).items()]
+    options = {"showHeader": True}
+    if sort_by:
+        options["sortBy"] = [{"displayName": sort_by, "desc": True}]
+    return {
+        "type": "table", "title": title, "description": desc, "datasource": DS,
+        "gridPos": {"x": x, "y": y, "w": w, "h": h},
+        "fieldConfig": {"defaults": {}, "overrides": overrides},
+        "options": options,
+        "targets": [{"refId": chr(65 + i), "expr": e, "format": "table", "instant": True}
+                    for i, (_, e) in enumerate(queries)],
+        "transformations": [{"id": "merge", "options": {}},
+                            {"id": "organize", "options": {"excludeByName": {"Time": True},
+                                                           "renameByName": rename}}],
+    }
+
+
+def logs(title, expr, x, y, w=24, h=12, desc=""):
+    return {
+        "type": "logs", "title": title, "description": desc, "datasource": LOKI,
+        "gridPos": {"x": x, "y": y, "w": w, "h": h},
+        "options": {"showTime": True, "wrapLogMessage": True, "sortOrder": "Descending",
+                    "enableLogDetails": True, "dedupStrategy": "none"},
+        "targets": [target(LOKI, 0, expr)],
+    }
+
+
+# --- 3. Component usage -------------------------------------------------------------------------
+# Every component = namespace + pod name pattern. "other monitoring" = the rest of
+# the monitoring stack (operator, kube-state-metrics, node-exporter).
+COMPONENTS = [
+    ("frontend", "sample-app", "frontend-.*"),
+    ("backend", "sample-app", "backend-.*"),
+    ("postgres", "sample-app", "postgres-[0-9]+"),
+    ("ingress-nginx", "ingress-nginx", "ingress-nginx-controller-.*"),
+    ("prometheus", "monitoring", "prometheus-kps-prometheus-[0-9]+"),
+    ("grafana", "monitoring", "grafana-.*"),
+    ("loki", "monitoring", "loki-[0-9]+"),
+    ("alloy", "monitoring", "alloy-.*"),
+    ("postgres-exporter", "monitoring", "postgres-exporter-.*"),
+    ("other monitoring", "monitoring", "kps-(operator|kube-state-metrics|prometheus-node-exporter)-.*"),
+]
+# node-exporter uses the NODE's network (hostNetwork). Its network counters are the
+# traffic of the whole node, so it is left out of the network numbers.
+NET_EXCLUDE = {"other monitoring": "kps-(operator|kube-state-metrics)-.*"}
+
+CTR = 'container!="",container!="POD"'
+# One value per component: the expression is built per component (SEL is replaced
+# by its namespace and pod pattern) and given a "component" label with
+# label_replace, then all are joined with "or".
+USAGE = {
+    "cpu": ("sum(rate(container_cpu_usage_seconds_total{" + CTR + ",SEL}[1m]))", suffix("cores")),
+    "ram": ("sum(container_memory_working_set_bytes{" + CTR + ",SEL})", "bytes"),
+    # Network is counted per pod, not per container: "max by" keeps one series per
+    # pod and interface, in case the runtime reports the same counter twice.
+    "net_in": ('sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!="lo",SEL}[1m])))',
+               "Bps"),
+    "net_out": ('sum(max by (pod, interface) (rate(container_network_transmit_bytes_total{interface!="lo",SEL}[1m])))',
+                "Bps"),
+    "disk_read": ("sum(rate(container_fs_reads_bytes_total{" + CTR + ",SEL}[1m]))", "Bps"),
+    "disk_write": ("sum(rate(container_fs_writes_bytes_total{" + CTR + ",SEL}[1m]))", "Bps"),
+}
+# Short column names for the table; the panel description says that RAM is the working set.
+USAGE_TITLES = {"cpu": "CPU", "ram": "RAM", "net_in": "Network in", "net_out": "Network out",
+                "disk_read": "Disk read", "disk_write": "Disk write"}
+
+
+def sel(ns, pods):
+    return f'namespace="{ns}",pod=~"{pods}"'
+
+
+def per_component(metric):
+    template, _ = USAGE[metric]
+    parts = []
+    for name, ns, pods in COMPONENTS:
+        if metric.startswith("net_"):
+            pods = NET_EXCLUDE.get(name, pods)
+        inner = template.replace("SEL", sel(ns, pods))
+        parts.append(f'label_replace({inner}, "component", "{name}", "", "")')
+    return "\n or ".join(parts)
+
+
+# Average and peak over the time range chosen in Grafana. Peak = the highest
+# 1-minute average (rate over 1m, sampled every 15s, the scrape interval).
+def avg_range(expr):
+    return f"avg_over_time(({expr})[$__range:15s])"
+
+
+def max_range(expr):
+    return f"max_over_time(({expr})[$__range:15s])"
+
+
+# In the table, CPU is shown in millicores with 2 decimals (1000 m = one full core).
+# In cores with 3 decimals a small value such as 0.0002107 cores showed as 0.000.
+usage_queries, usage_units, usage_decimals = [], {}, {}
+for m in USAGE:
+    for kind, fn in (("avg", avg_range), ("peak", max_range)):
+        col = f"{USAGE_TITLES[m]} {kind}"
+        if m == "cpu":
+            usage_queries.append((col, fn(f"1000 * ({per_component(m)})")))
+            usage_units[col] = suffix("millicores")
+            usage_decimals[col] = 2
+        else:
+            usage_queries.append((col, fn(per_component(m))))
+            usage_units[col] = USAGE[m][1]
+
+
+def net(direction, ns, pods):
+    """Network bytes per second of the pods matching ns/pods, one direction."""
+    metric = "container_network_receive_bytes_total" if direction == "rx" else "container_network_transmit_bytes_total"
+    return f'sum(max by (pod, interface) (rate({metric}{{interface!="lo",{sel(ns, pods)}}}[1m])))'
+
+
+ING = ("ingress-nginx", "ingress-nginx-controller-.*")
+FE = ("sample-app", "frontend-.*")
+BE = ("sample-app", "backend-.*")
+PG = ("sample-app", "postgres-[0-9]+")
+# Source 2 for external traffic: the ingress pod's counters minus its upstream side.
+EXT_IN_EST = f"{net('rx', *ING)} - ({net('tx', *FE)} + ({net('tx', *BE)} - {net('rx', *PG)}))"
+EXT_OUT_EST = f"{net('tx', *ING)} - ({net('rx', *FE)} + ({net('rx', *BE)} - {net('tx', *PG)}))"
+
+# Source 1 for external traffic: the ingress-nginx access log in Loki. The pattern
+# follows the default log format of ingress-nginx v1.15:
+#   $remote_addr - $remote_user [$time_local] "$request" $status $body_bytes_sent
+#   "$http_referer" "$http_user_agent" $request_length $request_time [$proxy_upstream_name]
+#   [$proxy_alternative_upstream_name] $upstream_addr $upstream_response_length
+#   $upstream_response_time $upstream_status $req_id
+# The fields are parsed at query time; nothing becomes a stored label.
+ACCESS = ('{namespace="ingress-nginx", container="controller"} '
+          '| pattern `<_> - <_> [<_>] "<method> <path> <_>" <status> <body_bytes_sent> "<_>" "<_>" '
+          '<request_length> <request_time> [<upstream>] [<_>] <_> <upstream_response_length> '
+          '<upstream_response_time> <upstream_status> <_>`')
+APP_UP = '| upstream=~"sample-app-.*"'        # only the application = external user traffic
+
+
+def access_sum(field, rng, by="", where=APP_UP):
+    grp = f" by ({by})" if by else ""
+    return f'sum{grp} (sum_over_time({ACCESS} {where} | unwrap {field} | __error__="" [{rng}]))'
+
+
+usage = dashboard(
+    "component-usage", "Component Usage",
+    "Per component: CPU, RAM, network and disk, as average and peak over the selected time range. "
+    "Main source of the Infrastructure Analysis Report. Peak = highest 1-minute average.",
+    [
+        row("Average and peak per component (selected time range)", 0),
+        multi_table("Average and peak per component", usage_queries, 0, 1, h=12, units=usage_units,
+                    decimals=usage_decimals,
+                    desc="One row per component. avg = average over the selected time range, "
+                         "peak = highest 1-minute average in it. CPU in millicores (1000 = one full core). "
+                         "RAM = working set (container_memory_working_set_bytes): memory in use "
+                         "minus the cache that the kernel can free. "
+                         "Network for 'other monitoring' leaves out node-exporter, which uses the node's network."),
+        row("Over time", 13),
+        ts("CPU per component", [(per_component("cpu"), "{{component}}")], suffix("cores"), 0, 14),
+        ts("RAM per component (working set)", [(per_component("ram"), "{{component}}")], "bytes", 12, 14),
+        ts("Network in per component", [(per_component("net_in"), "{{component}}")], "Bps", 0, 22),
+        ts("Network out per component", [(per_component("net_out"), "{{component}}")], "Bps", 12, 22),
+        ts("Disk read per component", [(per_component("disk_read"), "{{component}}")], "Bps", 0, 30,
+           desc="cAdvisor container_fs_reads_bytes_total. Empty = the runtime does not report it "
+                "(see scripts/check-metrics.sh for the other sources)."),
+        ts("Disk write per component", [(per_component("disk_write"), "{{component}}")], "Bps", 12, 30,
+           desc="cAdvisor container_fs_writes_bytes_total."),
+        row("External traffic - source 1: ingress access log (Loki)", 38),
+        ts("App requests in: request bytes incl. headers ($request_length)",
+           [(access_sum("request_length", "1m", "upstream"), "{{upstream}}")], "bytes", 0, 39, ds=LOKI,
+           desc="Bytes per minute of the requests that the Ingress sent to the application "
+                "(upstreams sample-app-*). $request_length = request line + headers + body."),
+        ts("App responses out: response body bytes, no headers ($body_bytes_sent)",
+           [(access_sum("body_bytes_sent", "1m", "upstream"), "{{upstream}}")], "bytes", 12, 39, ds=LOKI,
+           desc="Bytes per minute of the response BODIES sent to the browsers. The response headers are "
+                "NOT included in $body_bytes_sent."),
+        stat("App request bytes in range ($request_length)", access_sum("request_length", "$__range"),
+             "bytes", 0, 47, w=6, ds=LOKI),
+        stat("App response body bytes in range ($body_bytes_sent)", access_sum("body_bytes_sent", "$__range"),
+             "bytes", 6, 47, w=6, ds=LOKI),
+        ts("Ingress requests per minute per upstream (all, access log)",
+           [(f'sum by (upstream) (count_over_time({ACCESS} | upstream!="" | __error__="" [1m]))', "{{upstream}}")],
+           "short", 12, 47, ds=LOKI,
+           desc="sample-app-* = application (external user traffic). monitoring-* = Grafana and Prometheus "
+                "used from the browser: not user traffic."),
+        ts("App request time at the Ingress: p50 and p95 ($request_time)",
+           [(f'quantile_over_time(0.5, {ACCESS} {APP_UP} | unwrap request_time | __error__="" [1m]) by (upstream)',
+             "p50 {{upstream}}"),
+            (f'quantile_over_time(0.95, {ACCESS} {APP_UP} | unwrap request_time | __error__="" [1m]) by (upstream)',
+             "p95 {{upstream}}")],
+           "s", 0, 55, ds=LOKI,
+           desc="$request_time = from the first byte of the request to the last byte of the response, "
+                "measured by ingress-nginx."),
+        ts("Monitoring UI bytes via the Ingress (not user traffic)",
+           [(access_sum("request_length", "1m", "upstream", '| upstream=~"monitoring-.*"'), "in {{upstream}}"),
+            (access_sum("body_bytes_sent", "1m", "upstream", '| upstream=~"monitoring-.*"'), "out {{upstream}}")],
+           "bytes", 12, 55, ds=LOKI,
+           desc="Grafana and Prometheus used from the browser. Kept apart from the application traffic."),
+        row("External traffic - source 2: network counters (estimate)", 63),
+        ts("External in, estimate: ingress rx - frontend tx - (backend tx - postgres rx)",
+           [(EXT_IN_EST, "external in (estimate)")], "Bps", 0, 64,
+           desc="ESTIMATE. The ingress pod receives from the clients AND from the pods behind it. "
+                "The upstream side is subtracted with the counters of those pods. Includes TCP/IP "
+                "overhead. Only valid while Grafana and Prometheus are not used from the browser. "
+                "See docs/build-log.md, Group 2."),
+        ts("External out, estimate: ingress tx - frontend rx - (backend rx - postgres tx)",
+           [(EXT_OUT_EST, "external out (estimate)")], "Bps", 12, 64,
+           desc="ESTIMATE, same limits as 'External in'."),
+        row("Internal traffic (between pods)", 72),
+        ts("Backend <-> PostgreSQL (postgres pod network)",
+           [(net("rx", *PG), "postgres received"), (net("tx", *PG), "postgres sent")], "Bps", 0, 73,
+           desc="All PostgreSQL traffic is internal: the backend and the postgres-exporter."),
+        ts("Metrics and logs inside the cluster",
+           [(net("rx", "monitoring", "prometheus-kps-prometheus-[0-9]+"), "prometheus received (scrapes)"),
+            (net("rx", "monitoring", "loki-[0-9]+"), "loki received (logs from alloy)")], "Bps", 12, 73),
+    ],
+    [],
+)
+
+# --- 4. PostgreSQL -----------------------------------------------------------------------------
+DB = 'datname="postgres"'
+TPS = (f'sum(rate(pg_stat_database_xact_commit{{{DB}}}[1m])) '
+       f'+ sum(rate(pg_stat_database_xact_rollback{{{DB}}}[1m]))')
+ACTIVE_PER_TX = f'sum(rate(pg_stat_database_active_time_seconds_total{{{DB}}}[1m])) / ({TPS})'
+CONN = "sum(pg_stat_activity_count)"
+ACT_DESC = ("Server-side time that sessions were active, divided by the number of transactions. "
+            "No pg_stat_statements: PostgreSQL keeps its default settings. The exporter's own queries "
+            "run in the same database and are included.")
+
+postgres = dashboard(
+    "postgresql", "PostgreSQL",
+    "PostgreSQL of the Sample application, from postgres_exporter (role postgres_exporter, pg_monitor only).",
+    [
+        row("Overview", 0),
+        stat("Exporter can connect (pg_up)", "pg_up", "none", 0, 1,
+             desc="1 = the exporter can log in. 0 = no free connection or the database is down.",
+             thresholds=[{"color": "red", "value": None}, {"color": "green", "value": 1}]),
+        stat("Connections used", CONN, "none", 4, 1),
+        stat("max_connections", "max(pg_settings_max_connections)", "none", 8, 1),
+        stat("Connections used vs max_connections", f"100 * {CONN} / max(pg_settings_max_connections)",
+             "percent", 12, 1, thresholds=steps(70, 90),
+             desc="Every register request leaks one connection, so this grows during registrations."),
+        stat("Database size", f"pg_database_size_bytes{{{DB}}}", "bytes", 16, 1),
+        stat("Cache hit ratio (range)",
+             f'sum(increase(pg_stat_database_blks_hit{{{DB}}}[$__range])) / (sum(increase(pg_stat_database_blks_hit'
+             f'{{{DB}}}[$__range])) + sum(increase(pg_stat_database_blks_read{{{DB}}}[$__range])))',
+             "percentunit", 20, 1),
+        row("Average and peak (selected time range)", 5),
+        stat("Transactions per second - avg", avg_range(TPS), "short", 0, 6, w=6),
+        stat("Transactions per second - peak", max_range(TPS), "short", 6, 6, w=6),
+        stat("Average active time per transaction - avg", avg_range(ACTIVE_PER_TX), "s", 12, 6, w=6, desc=ACT_DESC),
+        stat("Average active time per transaction - peak", max_range(ACTIVE_PER_TX), "s", 18, 6, w=6,
+             desc=ACT_DESC),
+        row("Over time", 10),
+        ts("Connections by state vs max_connections",
+           [("sum by (state) (pg_stat_activity_count)", "{{state}}"),
+            ("max(pg_settings_max_connections)", "max_connections")], "none", 0, 11,
+           desc="Leaked connections stay open, usually in state 'idle'."),
+        ts("Transactions per second",
+           [(f'sum(rate(pg_stat_database_xact_commit{{{DB}}}[1m]))', "commits"),
+            (f'sum(rate(pg_stat_database_xact_rollback{{{DB}}}[1m]))', "rollbacks")], "short", 12, 11),
+        ts("Average active time per transaction", [(ACTIVE_PER_TX, "active time / transaction")], "s", 0, 19,
+           desc=ACT_DESC),
+        ts("Cache hit ratio", [(f'sum(rate(pg_stat_database_blks_hit{{{DB}}}[1m])) / (sum(rate(pg_stat_database_blks_hit'
+                                f'{{{DB}}}[1m])) + sum(rate(pg_stat_database_blks_read{{{DB}}}[1m])))', "hit ratio")],
+           "percentunit", 12, 19, desc="Share of block reads served from PostgreSQL's shared buffers."),
+        ts("Rows read per second",
+           [(f'sum(rate(pg_stat_database_tup_returned{{{DB}}}[1m]))', "returned (scanned)"),
+            (f'sum(rate(pg_stat_database_tup_fetched{{{DB}}}[1m]))', "fetched (by index)")], "short", 0, 27),
+        ts("Rows written per second",
+           [(f'sum(rate(pg_stat_database_tup_inserted{{{DB}}}[1m]))', "inserted"),
+            (f'sum(rate(pg_stat_database_tup_updated{{{DB}}}[1m]))', "updated"),
+            (f'sum(rate(pg_stat_database_tup_deleted{{{DB}}}[1m]))', "deleted")], "short", 12, 27),
+        ts("Blocks read outside shared buffers (x 8 KiB)",
+           [(f'8192 * sum(rate(pg_stat_database_blks_read{{{DB}}}[1m]))', "bytes read")], "Bps", 0, 35,
+           desc="Reads that missed PostgreSQL's cache: from the OS page cache or the disk."),
+        ts("Database size", [(f"pg_database_size_bytes{{{DB}}}", "size")], "bytes", 12, 35,
+           desc="Growth of this line = storage growth rate of the database."),
+    ],
+    [],
+)
+
+# --- 5. Application logs ---------------------------------------------------------------------
+APP_LOGS = '{namespace="sample-app"}'
+app_logs = dashboard(
+    "application-logs", "Application Logs",
+    "Logs of the Sample application from Loki, and the log volume of every namespace (storage growth).",
+    [
+        row("Application", 0),
+        ts("Log lines per second per container (sample-app)",
+           [(f"sum by (container) (rate({APP_LOGS}[1m]))", "{{container}}")], "short", 0, 1, ds=LOKI),
+        ts("Log bytes per second per container (sample-app)",
+           [(f"sum by (container) (bytes_rate({APP_LOGS}[1m]))", "{{container}}")], "Bps", 12, 1, ds=LOKI,
+           desc="Includes the /api/ping probe lines: they are not filtered, they are part of the real volume."),
+        logs("Application logs (sample-app)", APP_LOGS, 0, 9),
+        row("Log volume of all namespaces", 21),
+        ts("Log bytes per second per namespace",
+           [('sum by (namespace) (bytes_rate({namespace=~".+"}[1m]))', "{{namespace}}")], "Bps", 0, 22, ds=LOKI,
+           desc="Uncompressed log bytes. Loki stores them compressed, so the disk use is smaller."),
+        stat("Log bytes in range (sample-app)", f"sum(bytes_over_time({APP_LOGS}[$__range]))", "bytes",
+             12, 22, w=6, ds=LOKI, desc="Kept for 1 year."),
+        stat("Log bytes in range (all other namespaces)",
+             'sum(bytes_over_time({namespace=~".+", namespace!="sample-app"}[$__range]))', "bytes", 18, 22, w=6,
+             ds=LOKI, desc="Kept for 30 days."),
+    ],
+    [],
+)
+
+
 # --- Write the files -----------------------------------------------------------------
 def main():
     os.makedirs(GRAFANA_DIR, exist_ok=True)
-    for name, d in [("cluster-performance", cluster), ("pods-containers", pods)]:
+    boards = [("cluster-performance", cluster), ("pods-containers", pods), ("component-usage", usage),
+              ("postgresql", postgres), ("application-logs", app_logs)]
+    for name, d in boards:
         text = configmap(
             f"dashboard-{name}", "monitoring", f"{name}.json", pretty(d),
             {"app.kubernetes.io/part-of": "cloud-cartographer", "grafana_dashboard": "1"},
@@ -253,7 +591,7 @@ def main():
             f"Grafana dashboard \"{d['title']}\", loaded automatically by the Grafana sidecar.")
         with open(os.path.join(GRAFANA_DIR, f"{name}.yaml"), "w") as f:
             f.write(text)
-    print("2 dashboards ->", os.path.relpath(GRAFANA_DIR, ROOT))
+    print(len(boards), "dashboards ->", os.path.relpath(GRAFANA_DIR, ROOT))
 
 
 if __name__ == "__main__":

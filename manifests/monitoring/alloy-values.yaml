@@ -1,0 +1,132 @@
+# alloy-values.yaml - settings for the Grafana Alloy Helm chart 1.17.0
+# (Alloy v1.23.0). Alloy replaces Promtail, which reached end of life.
+# Installed by scripts/install-monitoring.sh (runs on the WSL laptop).
+#
+# Alloy runs on every node (DaemonSet), reads the log files of all pods from
+# /var/log/pods on the node and sends them to Loki.
+# Labels: only namespace, pod, container and app. Nothing from the log lines
+# becomes a label, and no line is filtered out: the real log volume is part of
+# the measurement.
+
+alloy:
+  configMap:
+    create: true
+    content: |
+      // 1. Find all pods through the Kubernetes API.
+      //    (One node only. With several nodes, add a selector on
+      //    spec.nodeName, so each Alloy reads only its own node's pods.)
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      // 2. Build the 4 labels and the path of each container's log file.
+      discovery.relabel "pod_logs" {
+        targets = discovery.kubernetes.pods.targets
+
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        // app = the first of these pod labels that is set
+        rule {
+          source_labels = [
+            "__meta_kubernetes_pod_label_app_kubernetes_io_name",
+            "__meta_kubernetes_pod_label_app",
+            "__meta_kubernetes_pod_label_k8s_app",
+          ]
+          separator    = ";"
+          regex        = "^;*([^;]+).*$"
+          target_label = "app"
+        }
+        // Log files: /var/log/pods/<namespace>_<pod>_<uid>/<container>/<n>.log
+        rule {
+          source_labels = ["__meta_kubernetes_pod_uid", "__meta_kubernetes_pod_container_name"]
+          separator     = "/"
+          target_label  = "__path__"
+          replacement   = "/var/log/pods/*$1/*.log"
+        }
+        // Discovery makes one target per container PORT. Keeping only these
+        // labels makes those targets identical, so each file is read once.
+        rule {
+          action = "labelkeep"
+          regex  = "__path__|namespace|pod|container|app"
+        }
+      }
+
+      // 3. Expand the * in the path to the real files.
+      local.file_match "pod_logs" {
+        path_targets = discovery.relabel.pod_logs.output
+      }
+
+      // 4. Read the files. Read positions are kept in the storage path, so
+      //    a restart continues where it stopped.
+      loki.source.file "pod_logs" {
+        targets    = local.file_match.pod_logs.targets
+        forward_to = [loki.process.pod_logs.receiver]
+      }
+
+      // 5. The node runs containerd, which writes the CRI log format:
+      //    "<time> <stream> <flag> <message>". stage.cri takes the time and
+      //    the message apart. "filename" (added by loki.source.file) and
+      //    "stream" (added by stage.cri) are dropped: only the 4 labels stay.
+      loki.process "pod_logs" {
+        stage.cri {}
+        stage.label_drop {
+          values = ["filename", "stream"]
+        }
+        forward_to = [loki.write.default.receiver]
+      }
+
+      // 6. Send to Loki inside the cluster.
+      loki.write "default" {
+        endpoint {
+          url = "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+        }
+      }
+
+  # Read the node's /var/log (containerd keeps the pod logs there)
+  mounts:
+    varlog: true
+    dockercontainers: false
+    extra:
+      - name: alloy-data
+        mountPath: /tmp/alloy
+
+  # Read positions on an emptyDir: they survive a container restart
+  storagePath: /tmp/alloy
+
+  # No usage reports to grafana.com
+  enableReporting: false
+
+  # No CPU limit, see the rule in kube-prometheus-stack-values.yaml
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 1Gi }
+
+configReloader:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+controller:
+  type: daemonset
+  volumes:
+    extra:
+      - name: alloy-data
+        emptyDir: {}
+
+# Not needed: the PodLogs CRD is for another way of collecting logs
+crds:
+  create: false
+
+# Alloy's own metrics (for example bytes sent to Loki), scraped by Prometheus
+serviceMonitor:
+  enabled: true

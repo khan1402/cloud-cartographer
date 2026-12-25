@@ -1,0 +1,37 @@
+# postgres-exporter-values.yaml - settings for the prometheus-postgres-exporter
+# Helm chart 8.4.0 (postgres_exporter v0.21.1).
+# Installed by scripts/install-monitoring.sh (runs on the WSL laptop).
+#
+# The exporter logs in as its own role "postgres_exporter", which has only the
+# built-in role pg_monitor (read statistics, change nothing). The role and the
+# Secret "postgres-exporter" are created by scripts/install-monitoring.sh.
+# The Secret is in "monitoring" because a pod cannot read a Secret from another
+# namespace.
+
+fullnameOverride: postgres-exporter
+
+config:
+  datasource:
+    host: postgres.sample-app.svc.cluster.local
+    port: "5432"
+    database: postgres          # the application's database (values.yaml: database.name)
+    user: postgres_exporter
+    passwordSecret:
+      name: postgres-exporter
+      key: password
+    # The application's PostgreSQL has no TLS (the backend code also sets
+    # sslmode=disable). Documented in the security part of the report.
+    sslmode: disable
+
+# Only the collectors that are on by default. pg_stat_statements stays off:
+# PostgreSQL keeps its default start parameters.
+
+# No CPU limit, see the rule in kube-prometheus-stack-values.yaml
+resources:
+  requests: { cpu: 20m, memory: 32Mi }
+  limits: { memory: 128Mi }
+
+# Prometheus finds the exporter through this ServiceMonitor
+serviceMonitor:
+  enabled: true
+  interval: 15s

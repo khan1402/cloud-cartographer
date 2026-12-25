@@ -1,0 +1,11 @@
+# namespace.yaml - the namespace "monitoring", applied by
+# scripts/install-monitoring.sh (runs on the WSL laptop).
+# No Pod Security "enforce" label: node-exporter needs hostNetwork, hostPID
+# and hostPath, and Alloy needs hostPath to read the node's log files. Both
+# would be blocked by the "baseline" and "restricted" levels.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    app.kubernetes.io/part-of: cloud-cartographer
