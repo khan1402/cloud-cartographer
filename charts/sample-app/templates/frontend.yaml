@@ -1,4 +1,6 @@
 {{- $ctx := dict "root" $ "component" "frontend" }}
+# frontend.yaml - the React frontend (nginx): ConfigMap with config.js,
+# Deployment and Service. Rendered by Helm with the sample-app chart.
 # An empty API URL makes the browser call /api on the same host.
 # The Ingress sends /api to the backend, so the school's code stays unchanged.
 apiVersion: v1
@@ -9,7 +11,7 @@ metadata:
     {{- include "sample-app.labels" $ctx | nindent 4 }}
 data:
   config.js: |
-    window.REACT_APP_API_URL = ""
+    {{- include "sample-app.frontendConfigJs" . | nindent 4 }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -26,6 +28,11 @@ spec:
     metadata:
       labels:
         {{- include "sample-app.labels" $ctx | nindent 8 }}
+      annotations:
+        # config.js is mounted with subPath, and Kubernetes never updates
+        # subPath mounts. A new checksum changes the pod template, so the
+        # pods restart and read the new file.
+        checksum/config: {{ include "sample-app.frontendConfigJs" . | sha256sum }}
     spec:
       automountServiceAccountToken: false
       securityContext:

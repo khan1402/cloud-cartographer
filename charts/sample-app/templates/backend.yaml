@@ -1,4 +1,6 @@
 {{- $ctx := dict "root" $ "component" "backend" }}
+# backend.yaml - the Go backend: Deployment and Service.
+# Rendered by Helm with the sample-app chart.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -18,6 +20,36 @@ spec:
       automountServiceAccountToken: false
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if .Values.backend.waitForDatabase.enabled }}
+      # The backend exits at start when the database is not reachable.
+      # This container blocks the start until PostgreSQL accepts TCP
+      # connections. pg_isready does not log in; -U only stops PostgreSQL
+      # from logging 'role "root" does not exist' for every check.
+      initContainers:
+        - name: wait-for-db
+          image: {{ include "sample-app.postgresImage" . | quote }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          command: ["sh", "-c"]
+          args:
+            - |
+              until pg_isready -q -h "$PGHOST" -p 5432 -U "$PGUSER" -t 2; do
+                echo "waiting for the database at $PGHOST:5432"
+                sleep 2
+              done
+              echo "database is ready"
+          env:
+            - name: PGHOST
+              value: {{ .Values.database.host | quote }}
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.database.existingSecret }}
+                  key: username
+          resources:
+            {{- toYaml .Values.backend.waitForDatabase.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+      {{- end }}
       containers:
         - name: backend
           image: {{ include "sample-app.image" $ctx | quote }}

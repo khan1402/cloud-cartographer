@@ -1,3 +1,8 @@
+{{/*
+_helpers.tpl - small templates shared by the other files of the sample-app chart.
+Rendered by Helm together with the chart; not used on its own.
+*/}}
+
 {{/* Labels on every object. Call: include "sample-app.labels" (dict "root" $ "component" "backend") */}}
 {{- define "sample-app.labels" -}}
 helm.sh/chart: {{ .root.Chart.Name }}-{{ .root.Chart.Version }}
@@ -16,4 +21,19 @@ app.kubernetes.io/instance: {{ .root.Release.Name }}
 {{- define "sample-app.image" -}}
 {{- $image := (index .root.Values .component).image -}}
 {{ $image.repository }}:{{ $image.tag | default .root.Chart.AppVersion }}
+{{- end }}
+
+{{/* PostgreSQL image: used by the database and by the backend's init container */}}
+{{- define "sample-app.postgresImage" -}}
+{{ required "postgres.image.repository is required" .Values.postgres.image.repository }}:{{ required "postgres.image.tag is required" .Values.postgres.image.tag }}
+{{- end }}
+
+{{/*
+config.js for the frontend. An empty API URL makes the browser call /api on
+the same host, and the Ingress sends /api to the backend.
+One definition, used twice: in the ConfigMap and in the checksum annotation
+of the frontend pods, so a change here restarts the pods.
+*/}}
+{{- define "sample-app.frontendConfigJs" -}}
+window.REACT_APP_API_URL = ""
 {{- end }}

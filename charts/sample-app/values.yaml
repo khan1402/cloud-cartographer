@@ -1,4 +1,6 @@
 # values.yaml - default settings of the sample-app chart.
+# Used by: helm upgrade --install sample-app charts/sample-app -n sample-app
+# (Group 1 installs it with plain Helm, Group 3 hands it over to ArgoCD.)
 
 imagePullPolicy: IfNotPresent
 
@@ -11,7 +13,7 @@ securityContext:
 
 backend:
   image:
-    repository: sample-app/backend      # changes to the GitLab registry later
+    repository: sample-app/backend      # changes to the GitLab registry in Group 3
     tag: ""                             # empty = appVersion
   replicaCount: 1
   port: 8080
@@ -19,6 +21,14 @@ backend:
   resources:
     requests: { cpu: 100m, memory: 64Mi }
     limits: { memory: 1Gi }
+  # The backend exits at start when the database is not reachable.
+  # This init container waits for database.host first. It uses the
+  # PostgreSQL image (postgres.image), so no extra image is needed.
+  waitForDatabase:
+    enabled: true
+    resources:
+      requests: { cpu: 10m, memory: 16Mi }
+      limits: { memory: 64Mi }
 
 frontend:
   image:
@@ -31,10 +41,33 @@ frontend:
     limits: { memory: 512Mi }
 
 database:
-  host: postgres                        # name of the PostgreSQL Service
+  # Name of the PostgreSQL Service. With postgres.enabled=false this is the
+  # address of the managed database. The port is always 5432: the backend
+  # code has it fixed.
+  host: postgres
   name: postgres
   # Secret with the keys: username, password, jwt-key
+  # Created by scripts/create-secrets.sh, never stored in Git.
   existingSecret: sample-app-secrets
+
+# PostgreSQL inside the cluster (local setup only).
+# In the cloud design a managed database replaces it: set enabled to false
+# and database.host to the managed database's address.
+postgres:
+  enabled: true
+  image:
+    repository: postgres
+    tag: "17-alpine3.21"                # same image as app/docker-compose.yml
+  # Small on purpose: disk is the tight resource on the VM
+  storage:
+    storageClassName: standard
+    size: 2Gi
+  # No CPU limit, so the load test shows the real peak.
+  # No settings for postgresql.conf: the defaults (max_connections=100)
+  # stay, so the measurements show the normal behaviour.
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 1Gi }
 
 ingress:
   className: nginx
