@@ -1,0 +1,93 @@
+CI/CD traffic measurement - label: cold-deploy
+Date: 2026-12-26 11:18:56 UTC to 2026-12-26 11:19:29 UTC (duration 33 s)
+Users: 0 (no load test during the measurement)
+Prometheus: http://prometheus.192.168.0.122.nip.io, node device: eth0
+Baseline (average rate in the 10 min before the start, query sum(rate(node_network_*_bytes_total{device="eth0"}[10m]))): received 1062.1401709401707 B/s, sent 1149.3623931623931 B/s
+
+ArgoCD sync: started 2026-12-26 11:19:03 UTC, phase Succeeded, revision 23b0a3b953953614ea186430a09448356eb7388a
+--- Pipeline part (start -> ArgoCD sync start): 2026-12-26 11:18:56 UTC -> 2026-12-26 11:19:03 UTC (6 s)
+  node eth0 received: 13.8 KiB   (counter difference, query: sum(node_network_receive_bytes_total{device="eth0"}))
+    ESTIMATE without baseline: 13.8 KiB - 6.5 KiB (1062.1 B/s x 6 s) = 7.3 KiB
+  node eth0 sent: 20.7 KiB   (counter difference, query: sum(node_network_transmit_bytes_total{device="eth0"}))
+    ESTIMATE without baseline: 20.7 KiB - 7.1 KiB (1149.4 B/s x 6 s) = 13.6 KiB
+  runner manager: received 10.8 KiB, sent 4.9 KiB
+  ArgoCD (all pods): received 4.5 KiB, sent 4.4 KiB
+  ArgoCD repo-server: received 1.4 KiB, sent 1.5 KiB
+--- Deployment part (sync start -> new pods Ready): 2026-12-26 11:19:03 UTC -> 2026-12-26 11:19:17 UTC (14 s)
+  node eth0 received: 0 B   (counter difference, query: sum(node_network_receive_bytes_total{device="eth0"}))
+    ESTIMATE without baseline: 0 B - 14.5 KiB (1062.1 B/s x 14 s) = -14.5 KiB
+  node eth0 sent: 0 B   (counter difference, query: sum(node_network_transmit_bytes_total{device="eth0"}))
+    ESTIMATE without baseline: 0 B - 15.7 KiB (1149.4 B/s x 14 s) = -15.7 KiB
+  runner manager: received 0 B, sent 0 B
+  ArgoCD (all pods): received 4.4 MiB, sent 388.8 KiB
+  ArgoCD repo-server: received 90.6 KiB, sent 147.0 KiB
+
+--- Job pods in gitlab-runner-jobs (Prometheus, last scraped value per pod; query max by (pod) (max_over_time(container_network_*_bytes_total{namespace="gitlab-runner-jobs",interface!="lo"}[window])))
+  no job pod found (TODO: measure - was a job running in the window?)
+
+--- Image pulls by containerd (kubelet 'Pulled' events; 'Image size' is the
+    compressed size of the WHOLE image, so it is an upper limit of the bytes pulled)
+  sample-app: postgres:17-alpine3.21: 0 B (already present on the node)
+  sample-app: registry.gitlab.com/zeeshankhan-devops/cloud-cartographer/backend:900ca447: 11.2 MiB (5.422s (9.267s including waiting))
+  sample-app: registry.gitlab.com/zeeshankhan-devops/cloud-cartographer/frontend:900ca447: 20.4 MiB (4.16s (4.16s including waiting))
+  sum (upper limit): 31.6 MiB
+
+--- Exact job pod counters (TODO: paste the NETWORK-COUNTERS line of each job log here)
+  Each job prints its pod's eth0 counters in after_script. They are exact for the
+  pod up to that moment, also for pods shorter than the 15 s scrape interval.
+
+--- What the numbers include
+  node: ALL traffic between the Minikube node and the outside (internet and home
+    network): job pods, image pulls by containerd, ArgoCD, the runner, and the
+    normal background (polling, browsers). The ESTIMATE subtracts the background
+    rate of the 10 minutes before the start.
+  job pods: git clone, base images pulled by BuildKit, go/yarn/apk downloads,
+    layer push, build cache import and export, and the tag commit push. Not
+    included: the job log (sent by the runner manager) and the last seconds
+    after the last scrape.
+  runner manager: polling GitLab for jobs, streaming the job logs, and its
+    Kubernetes API calls (internal; cannot be separated).
+  ArgoCD: git fetches from GitLab (also the normal polling every 30 s) and its
+    Kubernetes API calls.
+  Not included anywhere: the laptop's own git push and the GitLab web UI (they do
+    not pass through the cluster), and work done inside GitLab.com.
+
+=== Correction (added 2026-12-26; the raw output above is unchanged) ===
+
+1. The node and runner values of the deployment part above are 0 B, because the
+   14 s deployment (11:19:03 -> 11:19:17 UTC) lies between two scrapes (interval
+   15 s): the instant queries at its start and end read the same sample. These 0 B
+   values are wrong and are replaced by item 2. (Fixed in the script: it now uses
+   the samples before the start and after the end.)
+
+2. Node eth0, read from Prometheus manually: counter difference
+   2026-12-26 11:18:56 to 11:20:14 UTC (78 s, device eth0).
+   This window contains the whole sync and rollout.
+   received: 9031206 B (8.6 MiB)
+   sent:     1046820 B (1.0 MiB)
+   Baseline before the start: received 1062 B/s, sent 1149 B/s.
+   ESTIMATE without baseline:
+   received: 9031206 B - 1062 B/s x 78 s (82836 B) = 8948370 B (8.5 MiB)
+   sent:     1046820 B - 1149 B/s x 78 s (89622 B) =  957198 B (0.9 MiB)
+
+3. Compared with the images
+   The kubelet events give the full compressed image size: backend 11.2 MiB +
+   frontend 20.4 MiB = 31.6 MiB. The node received only 8.6 MiB.
+   Probable reason: the base layers were already on the node from the locally
+   built images (same base images). TO CONFIRM with code-change-estimate.
+
+4. Meaning for the cost analysis
+   8.6 MiB = one deployment on an existing node (base layers cached).
+   31.6 MiB = upper limit for a new node (all layers pulled).
+
+5. The ArgoCD pod counters (4.4 MiB received in the deployment part above) also
+   contain Kubernetes API traffic, which stays inside the node, and they come from
+   the same instant queries as item 1. The node value in item 2 is the external
+   traffic of the deployment.
+
+6. Item 3 confirmed (added 2026-12-26, see code-change-estimate-20261226T201812Z.txt):
+   the layers that the Dockerfiles add are 8508507 B (8.1 MiB) for both images.
+   The cold deployment received 8948370 B (8.5 MiB, ESTIMATE without baseline),
+   439863 B (429.6 KiB) more (other traffic in the window, for example ArgoCD's git fetch and the image manifests). So only the
+   added layers were downloaded; the base layers were already on the node from
+   the locally built images. CONFIRMED.

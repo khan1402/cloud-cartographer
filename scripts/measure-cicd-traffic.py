@@ -25,8 +25,20 @@ During a run, keep Grafana, Prometheus and the ArgoCD UI closed: they pass
 through the node's network and would mix into the node numbers. The script
 itself talks to Prometheus and kubectl only after the run.
 
+How a window is measured: Prometheus stores one sample every scrape
+interval (15 s). A short window (a 14 s sync) can lie between two samples,
+so an instant query at its start and end reads the SAME sample and shows 0.
+This script reads the raw samples instead and uses, per series, the last
+sample at or before the start and the first sample at or after the end. The
+printed "real window" is the time between these samples: it is always a bit
+longer than the event and contains it completely.
+Pipeline part and deployment part share one boundary sample (the last one
+before the sync start), so no byte is counted in both parts. If a job pod
+was still running after that sample, the output says that the two parts
+cannot be separated safely.
+
 Sources (and what each one includes) are written into the result file.
-Nothing is guessed: a missing value is printed as "TODO: measure".
+Nothing is guessed: a missing value is printed as "TODO: measure", never 0.
 Safe to run again: every run writes a new file.
 """
 
@@ -48,6 +60,12 @@ PROM_URL = os.environ.get("PROM_URL", "http://prometheus.192.168.0.122.nip.io")
 # the query in the error message if it differs)
 NODE_DEVICE = os.environ.get("NODE_DEVICE", "eth0")
 BASELINE_MIN = 10          # baseline = average rate in the 10 minutes before the start
+# Quiet check before the start: the 10 min rate is compared with the 5 min and
+# 2 min rates. "Not quiet" = the highest is more than 2 x the lowest AND more
+# than 2 KiB/s above it (the idle node sends and receives about 1 KiB/s).
+QUIET_RATIO = 2.0
+QUIET_ABS_BPS = 2048
+SAMPLE_PAD_S = 300         # how far before the start to look for the last sample
 SCRAPE_GRACE_S = int(os.environ.get("SCRAPE_GRACE_S", "45"))  # wait for the last scrape (15 s) and cAdvisor's update
 VM = "carto-vm"
 JOB_NS = "gitlab-runner-jobs"
@@ -115,26 +133,103 @@ def kubectl_json(*args):
     return json.loads(r.stdout)
 
 
-def delta(query, start, end):
-    """Counter value at the end minus at the start (exact counter difference)."""
-    a, b = prom_scalar(query, start), prom_scalar(query, end)
-    if a is None or b is None:
+def prom_matrix(selector, at, range_s):
+    """Raw samples of every series of `selector` in (at - range_s, at].
+    Returns [(labels, [(time, value), ...]), ...], or None on an error."""
+    res = prom(f"{selector}[{int(range_s)}s]", at)
+    if res is None:
         return None
-    return b - a
+    out = []
+    for s in res:
+        vals = [(float(t), float(v)) for t, v in s.get("values", [])]
+        if vals:
+            out.append((s.get("metric", {}), vals))
+    return out
+
+
+def increase(vals):
+    """Bytes between the first and the last sample of `vals`. A counter that
+    goes down was reset (new container), so the new value is added."""
+    total = 0.0
+    for (_, a), (_, b) in zip(vals, vals[1:]):
+        total += b - a if b >= a else b
+    return total
+
+
+def pick(vals, t, side):
+    """Index of the last sample at or before t (side "before") or of the first
+    sample at or after t (side "after"); None if there is none."""
+    if side == "before":
+        idx = [i for i, (ts, _) in enumerate(vals) if ts <= t]
+        return idx[-1] if idx else None
+    idx = [i for i, (ts, _) in enumerate(vals) if ts >= t]
+    return idx[0] if idx else None
+
+
+class Measure:
+    """Bytes of one counter group in one window, with the real sample times."""
+    def __init__(self, value, ts_a, ts_b, notes):
+        self.value, self.ts_a, self.ts_b, self.notes = value, ts_a, ts_b, notes
+
+
+def measure(series, start, end, group_by, start_side="before", end_side="after"):
+    """Counter increase of `series` (from prom_matrix) between the sample picked
+    at `start` and the sample picked at `end`, per series. Series with the same
+    `group_by` labels are duplicates (cAdvisor): the largest one counts. The
+    groups are summed. Returns a Measure with value None when there is no new
+    sample in the window (never 0 in that case)."""
+    if series is None:
+        return Measure(None, None, None, ["Prometheus query failed"])
+    groups, notes, ts_a, ts_b = {}, [], [], []
+    for labels, vals in series:
+        name = labels.get("pod") or labels.get("instance") or "?"
+        if pick(vals, start, start_side) is None:
+            first = pick(vals, start, "after")
+            if first is None:
+                continue          # no sample after the start at all
+            # The series starts inside the window (new pod): its counter started at 0.
+            vals = [(vals[first][0], 0.0)] + vals[first:]
+            new_series = True
+        else:
+            new_series = False
+        i = pick(vals, start, start_side)
+        j = pick(vals, end, end_side)
+        if j is None:
+            # No sample at or after the end: the pod is gone, or the last scrape
+            # is not there yet. Use its last sample and say so.
+            j = len(vals) - 1
+            if vals[j][0] <= start:
+                continue
+            notes.append(f"{name}: no sample at or after the end (pod gone or not yet "
+                         "scraped): the last seconds are missing")
+        if i is None or j <= i:
+            continue              # the same sample at both ends: no new sample
+        if new_series:
+            notes.append(f"{name}: starts inside the window, counted from 0")
+        inc = increase(vals[i:j + 1])
+        key = tuple(labels.get(k, "") for k in group_by)
+        if key not in groups or inc > groups[key]:
+            groups[key] = inc
+        ts_a.append(vals[i][0])
+        ts_b.append(vals[j][0])
+    if not groups:
+        return Measure(None, None, None, notes + ["no new sample in the window"])
+    return Measure(sum(groups.values()), min(ts_a), max(ts_b), notes)
+
+
+def scrape_interval(series):
+    """Median time between two samples of the first series (measured, not assumed)."""
+    for _, vals in series or []:
+        gaps = sorted(b[0] - a[0] for a, b in zip(vals, vals[1:]))
+        if gaps:
+            return gaps[len(gaps) // 2]
+    return None
 
 
 # --- traffic sources -------------------------------------------------------------------
 def node_query(direction):
     metric = "node_network_receive_bytes_total" if direction == "rx" else "node_network_transmit_bytes_total"
     return f'sum({metric}{{device="{NODE_DEVICE}"}})'
-
-
-def pod_net_query(direction, namespace, pod_re=".*"):
-    metric = ("container_network_receive_bytes_total" if direction == "rx"
-              else "container_network_transmit_bytes_total")
-    # max by (pod, interface): one series per pod and interface (same as the dashboards)
-    return (f'sum(max by (pod, interface) ({metric}{{namespace="{namespace}",'
-            f'pod=~"{pod_re}",interface!="lo"}}))')
 
 
 def job_pods(start, end):
@@ -157,7 +252,8 @@ PRESENT_RE = re.compile(r'image "([^"]+)" already present on machine', re.IGNORE
 
 
 def pull_events(start, end):
-    """kubelet "Pulled" events in the window. Kubernetes keeps events for 1 hour."""
+    """kubelet "Pulled" events in the window, one row per event.
+    Kubernetes keeps events for 1 hour."""
     ev = kubectl_json("get", "events", "-A", "--field-selector", "reason=Pulled")
     rows = []
     for e in (ev or {}).get("items", []):
@@ -176,6 +272,27 @@ def pull_events(start, end):
         if m:
             rows.append((ns, m.group(1), 0, "already present on the node"))
     return rows
+
+
+def pulls_per_image(rows):
+    """Each image is counted ONCE. After the first pull its layers stay in
+    containerd's store on the single node; a later "Successfully pulled" of the
+    same image (about 1 s) only fetches the manifest again.
+    Returns [(image, size, events, pulled, present, namespaces, durations)]."""
+    per = {}
+    for ns, image, size, took in rows:
+        e = per.setdefault(image, {"size": 0, "events": 0, "pulled": 0, "present": 0,
+                                   "ns": set(), "took": []})
+        e["events"] += 1
+        e["ns"].add(ns)
+        if size > 0:
+            e["pulled"] += 1
+            e["size"] = max(e["size"], size)
+            e["took"].append(took.split(" (")[0])
+        else:
+            e["present"] += 1
+    return [(img, e["size"], e["events"], e["pulled"], e["present"], sorted(e["ns"]), e["took"])
+            for img, e in sorted(per.items())]
 
 
 def deploy_window(t0, t1):
@@ -203,26 +320,119 @@ def deploy_window(t0, t1):
 
 
 # --- mode: run -------------------------------------------------------------------------
-def window_report(name, start, end, baseline):
-    secs = end - start
-    lines = [f"--- {name}: {utc(start)} -> {utc(end)} ({secs:.0f} s)"]
+NODE_GROUP = ("instance", "device")
+POD_GROUP = ("pod", "interface")
+POD_SOURCES = (("runner manager", RUNNER_NS, "gitlab-runner-.*"),
+               ("ArgoCD (all pods)", ARGOCD_NS, ".*"),
+               ("ArgoCD repo-server", ARGOCD_NS, "argocd-repo-server-.*"))
+
+
+def node_selector(direction):
+    metric = "node_network_receive_bytes_total" if direction == "rx" else "node_network_transmit_bytes_total"
+    return f'{metric}{{device="{NODE_DEVICE}"}}'
+
+
+def pod_selector(direction, namespace, pod_re):
+    metric = ("container_network_receive_bytes_total" if direction == "rx"
+              else "container_network_transmit_bytes_total")
+    return f'{metric}{{namespace="{namespace}",pod=~"{pod_re}",interface!="lo"}}'
+
+
+def fetch_all(read_at, t0):
+    """All raw samples needed, read once after the run."""
+    rng = read_at - t0 + SAMPLE_PAD_S
+    data = {}
+    for d in ("rx", "tx"):
+        data[("node", d)] = prom_matrix(node_selector(d), read_at, rng)
+        for label, ns, pod_re in POD_SOURCES:
+            data[(label, d)] = prom_matrix(pod_selector(d, ns, pod_re), read_at, rng)
+    data["jobs"] = prom_matrix(f'container_network_receive_bytes_total{{namespace="{JOB_NS}",'
+                               'interface!="lo"}', read_at, rng)
+    return data
+
+
+def fmt_window(m):
+    if m.ts_a is None:
+        return "no samples"
+    return f"{utc(m.ts_a)} -> {utc(m.ts_b)} ({m.ts_b - m.ts_a:.0f} s between the samples)"
+
+
+def window_report(name, start, end, baseline, data, start_side="before", end_side="after"):
+    lines = [f"--- {name}: event {utc(start)} -> {utc(end)} ({end - start:.0f} s)"]
     for d in ("rx", "tx"):
         word = "received" if d == "rx" else "sent"
-        node = delta(node_query(d), start, end)
-        base = baseline[d] * secs if baseline[d] is not None else None
-        est = node - base if node is not None and base is not None else None
-        lines.append(f"  node {NODE_DEVICE} {word}: {human(node)}"
-                     f"   (counter difference, query: {node_query(d)})")
-        lines.append(f"    ESTIMATE without baseline: {human(node)} - {human(base)}"
-                     f" ({baseline[d] if baseline[d] is None else round(baseline[d], 1)} B/s x {secs:.0f} s)"
-                     f" = {human(est)}")
-    for label, ns, pod_re in (("runner manager", RUNNER_NS, "gitlab-runner-.*"),
-                              ("ArgoCD (all pods)", ARGOCD_NS, ".*"),
-                              ("ArgoCD repo-server", ARGOCD_NS, "argocd-repo-server-.*")):
-        rx = delta(pod_net_query("rx", ns, pod_re), start, end)
-        tx = delta(pod_net_query("tx", ns, pod_re), start, end)
-        lines.append(f"  {label}: received {human(rx)}, sent {human(tx)}")
+        m = measure(data[("node", d)], start, end, NODE_GROUP, start_side, end_side)
+        if d == "rx":
+            lines.append(f"  real window (node samples): {fmt_window(m)}")
+        lines.append(f"  node {NODE_DEVICE} {word}: {human(m.value)}"
+                     f"   (counter increase between the samples, series: {node_selector(d)})")
+        for n in m.notes:
+            lines.append(f"    note: {n}")
+        if m.value is not None and baseline[d] is not None:
+            secs = m.ts_b - m.ts_a
+            base = baseline[d] * secs
+            lines.append(f"    ESTIMATE without baseline: {human(m.value)} - {human(base)}"
+                         f" ({baseline[d]:.1f} B/s x {secs:.0f} s) = {human(m.value - base)}")
+        else:
+            lines.append("    ESTIMATE without baseline: TODO: measure (no node value or no baseline)")
+    for label, ns, pod_re in POD_SOURCES:
+        rx = measure(data[(label, "rx")], start, end, POD_GROUP, start_side, end_side)
+        tx = measure(data[(label, "tx")], start, end, POD_GROUP, start_side, end_side)
+        lines.append(f"  {label}: received {human(rx.value)}, sent {human(tx.value)}"
+                     f"   (real window {fmt_window(rx)})")
+        for n in sorted(set(rx.notes + tx.notes)):
+            lines.append(f"    note: {n}")
     return lines
+
+
+def boundary_check(data, td0, interval):
+    """The split sample is each series' last sample at or before the sync start.
+    Pipeline traffic after it would land in the deployment part. A job pod
+    whose last sample is less than one scrape interval before the split sample
+    (or after it) may have sent traffic after the split."""
+    node = data[("node", "rx")] or []
+    split = [vals[pick(vals, td0, "before")][0] for _, vals in node
+             if pick(vals, td0, "before") is not None]
+    if not split or interval is None:
+        return ["  Separation: cannot be checked (no node sample before the sync start)."
+                " The two parts may overlap."]
+    split_ts = min(split)
+    late = []
+    for labels, vals in data["jobs"] or []:
+        last = vals[-1][0]
+        if last + interval > split_ts:
+            late.append(f"{labels.get('pod', '?')} (last sample {utc(last)})")
+    lines = [f"  Split sample: {utc(split_ts)} (last node sample at or before the sync start;"
+             f" scrape interval {interval:.0f} s)."]
+    if late:
+        lines.append("  Separation NOT SAFE: these job pods were still running within one scrape")
+        lines.append("  interval of the split sample, so part of their traffic can be in the")
+        lines.append("  deployment part: " + ", ".join(sorted(set(late))))
+        lines.append("  Use the sum of both parts, or the exact NETWORK-COUNTERS lines of the jobs.")
+    else:
+        lines.append("  Separation safe: no job pod was running after the split sample.")
+    return lines
+
+
+def quiet_check(now):
+    """Rates in the last 10, 5 and 2 minutes before the start, and a warning text
+    (None when quiet)."""
+    rates = {}
+    for d in ("rx", "tx"):
+        metric = "node_network_receive_bytes_total" if d == "rx" else "node_network_transmit_bytes_total"
+        for mins in (BASELINE_MIN, 5, 2):
+            rates[(d, mins)] = prom_scalar(f'sum(rate({metric}{{device="{NODE_DEVICE}"}}[{mins}m]))', now)
+    problems = []
+    for d in ("rx", "tx"):
+        vals = [rates[(d, m)] for m in (BASELINE_MIN, 5, 2)]
+        if None in vals:
+            problems.append(f"{d}: a rate is missing (TODO: measure)")
+            continue
+        hi, lo = max(vals), min(vals)
+        if hi > QUIET_RATIO * max(lo, 1.0) and hi - lo > QUIET_ABS_BPS:
+            problems.append(f"{d}: {BASELINE_MIN} min {vals[0]:.1f} B/s, 5 min {vals[1]:.1f} B/s,"
+                            f" 2 min {vals[2]:.1f} B/s")
+    return rates, problems
 
 
 def mode_run(label):
@@ -236,6 +446,14 @@ def mode_run(label):
     if prom_scalar(node_query("rx"), now) is None:
         die(f'no series {node_query("rx")}. Devices: run the query '
             'count by (device) (node_network_receive_bytes_total) and set NODE_DEVICE')
+
+    rates, problems = quiet_check(time.time())
+    if problems:
+        print(f"WARNING: the last {BASELINE_MIN} minutes were NOT quiet, so the baseline is wrong:")
+        for p in problems:
+            print(f"  {p}")
+        print("Wait until the 2 min and 5 min rates are near the idle rate, then run again.")
+        input("Press Enter to start anyway (the warning is written into the result), or Ctrl+C ... ")
 
     t0 = time.time()
     print(f"Start: {utc(t0)}")
@@ -252,6 +470,8 @@ def mode_run(label):
         metric = "node_network_receive_bytes_total" if d == "rx" else "node_network_transmit_bytes_total"
         baseline[d] = prom_scalar(f'sum(rate({metric}{{device="{NODE_DEVICE}"}}[{BASELINE_MIN}m]))', t0)
 
+    data = fetch_all(t_read, t0)
+    interval = scrape_interval(data[("node", "rx")])
     dep = deploy_window(t0, t1)
     out = [
         f"CI/CD traffic measurement - label: {label}",
@@ -261,16 +481,30 @@ def mode_run(label):
         f"Baseline (average rate in the {BASELINE_MIN} min before the start, query "
         f"sum(rate(node_network_*_bytes_total{{device=\"{NODE_DEVICE}\"}}[{BASELINE_MIN}m]))): "
         f"received {baseline['rx']} B/s, sent {baseline['tx']} B/s",
+        "Quiet check before the start (rate in the last 10 / 5 / 2 min, B/s): "
+        + ", ".join(f"{'received' if d == 'rx' else 'sent'} "
+                    + " / ".join("TODO" if rates[(d, m)] is None else f"{rates[(d, m)]:.1f}"
+                                 for m in (BASELINE_MIN, 5, 2))
+                    for d in ("rx", "tx")),
+        ("WARNING: baseline NOT quiet (" + "; ".join(problems) + "). The ESTIMATE values "
+         "below subtract a wrong baseline." if problems else "Baseline quiet."),
+        f"Scrape interval (median gap of the node samples): "
+        f"{'TODO: measure' if interval is None else f'{interval:.0f} s'}",
         "",
     ]
     if dep:
         td0, td1, phase, rev = dep
         out.append(f"ArgoCD sync: started {utc(td0)}, phase {phase}, revision {rev}")
-        out += window_report("Pipeline part (start -> ArgoCD sync start)", t0, td0, baseline)
-        out += window_report("Deployment part (sync start -> new pods Ready)", td0, td1, baseline)
+        out += boundary_check(data, td0, interval)
+        # Both parts use the same split sample (side "before" at td0): no overlap.
+        out += window_report("Pipeline part (start -> ArgoCD sync start)", t0, td0, baseline, data,
+                             end_side="before")
+        out += window_report("Deployment part (sync start -> new pods Ready)", td0, td1, baseline, data)
+        out += window_report("Whole run (both parts, plus the time from Ready to Enter)",
+                             t0, t1, baseline, data)
     else:
         out.append("ArgoCD: no sync started in this window (pipeline only).")
-        out += window_report("Pipeline (whole window)", t0, t1, baseline)
+        out += window_report("Pipeline (whole window)", t0, t1, baseline, data)
 
     out += ["", f"--- Job pods in {JOB_NS} (Prometheus, last scraped value per pod; query "
             "max by (pod) (max_over_time(container_network_*_bytes_total{namespace=\""
@@ -287,14 +521,24 @@ def mode_run(label):
         out.append(f"  sum of job pods: received {human(total_rx)}, sent {human(total_tx)}")
 
     out += ["", "--- Image pulls by containerd (kubelet 'Pulled' events; 'Image size' is the",
-            "    compressed size of the WHOLE image, so it is an upper limit of the bytes pulled)"]
+            "    compressed size of the WHOLE image, also when its layers were already on the",
+            "    node before this window: pulled earlier, built locally, or shared with another",
+            "    image. Then the real bytes are much lower. A pull of about 1 s is a sign of",
+            "    that. Use the node counters for the real bytes).",
+            "    Each image is counted ONCE: after the first pull its layers stay on the node,",
+            "    and a repeated pull (about 1 s) only fetches the manifest."]
     rows = pull_events(t0, t1)
     if not rows:
         out.append("  no Pulled event in the window (events are kept for 1 hour)")
-    for ns, image, size, took in rows:
-        out.append(f"  {ns}: {image}: {human(size)} ({took})")
+    images = pulls_per_image(rows)
+    for image, size, events, pulled, present, nss, took in images:
+        out.append(f"  {image}: counted {human(size)}"
+                   f" ({', '.join(nss)}; {events} events: {pulled} 'Successfully pulled'"
+                   f"{' in ' + ', '.join(took) if took else ''}, {present} 'already present')")
     if rows:
-        out.append(f"  sum (upper limit): {human(sum(r[2] for r in rows))}")
+        out.append(f"  sum, each image once: {human(sum(i[1] for i in images))} - upper limit only for a node")
+        out.append("    that has none of these layers yet (a new node). NOT the bytes of this run when")
+        out.append("    the layers were already on the node.")
 
     out += [
         "",
@@ -306,7 +550,7 @@ def mode_run(label):
         "  node: ALL traffic between the Minikube node and the outside (internet and home",
         "    network): job pods, image pulls by containerd, ArgoCD, the runner, and the",
         "    normal background (polling, browsers). The ESTIMATE subtracts the background",
-        "    rate of the 10 minutes before the start.",
+        "    rate of the 10 minutes before the start, over the real window.",
         "  job pods: git clone, base images pulled by BuildKit, go/yarn/apk downloads,",
         "    layer push, build cache import and export, and the tag commit push. Not",
         "    included: the job log (sent by the runner manager) and the last seconds",
@@ -409,8 +653,9 @@ def mode_code_change():
         "Upper side: every added layer is counted, also the small ones that a code change",
         "usually keeps (backend .env and migrations, frontend nginx.conf).",
         "Pipeline side: the push is at least the same bytes. The build cache export of the",
-        "changed build-stage layers comes on top; it cannot be read without registry",
-        "access (TODO: measure with a real code change).",
+        "changed build-stage layers comes on top. Not measured: app/ stays unchanged, so",
+        "there is no real code change. Documented limit: the pipeline traffic of a code",
+        "change lies between the warm run (build cache hit) and the cold run (empty cache).",
     ]
     text = "\n".join(out) + "\n"
     print(text)

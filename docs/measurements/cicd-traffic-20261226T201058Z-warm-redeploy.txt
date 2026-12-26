@@ -1,0 +1,133 @@
+CI/CD traffic measurement - label: warm-redeploy
+Date: 2026-12-26 20:10:58 UTC to 2026-12-26 20:16:00 UTC (duration 302 s)
+Users: 0 (no load test during the measurement)
+Prometheus: http://prometheus.192.168.0.122.nip.io, node device: eth0
+Baseline (average rate in the 10 min before the start, query sum(rate(node_network_*_bytes_total{device="eth0"}[10m]))): received 375.0820512820512 B/s, sent 178.0051282051282 B/s
+Quiet check before the start (rate in the last 10 / 5 / 2 min, B/s): received 375.1 / 390.2 / 403.8, sent 178.0 / 194.5 / 232.8
+Baseline quiet.
+Scrape interval (median gap of the node samples): 15 s
+
+ArgoCD sync: started 2026-12-26 20:13:32 UTC, phase Succeeded, revision b3584ff139798fe65d25dbb5f2552b03e43cff2d
+  Split sample: 2026-12-26 20:13:17 UTC (last node sample at or before the sync start; scrape interval 15 s).
+  Separation NOT SAFE: these job pods were still running within one scrape
+  interval of the split sample, so part of their traffic can be in the
+  deployment part: runner-j0gbqty-1-project-90757994-concurrent-0-47eh6zfu (last sample 2026-12-26 20:13:12 UTC), runner-j0gbqty-1-project-90757994-concurrent-0-dbbb8ulm (last sample 2026-12-26 20:13:24 UTC), runner-j0gbqty-1-project-90757994-concurrent-0-v68lbeom (last sample 2026-12-26 20:13:28 UTC)
+  Use the sum of both parts, or the exact NETWORK-COUNTERS lines of the jobs.
+--- Pipeline part (start -> ArgoCD sync start): event 2026-12-26 20:10:58 UTC -> 2026-12-26 20:13:32 UTC (153 s)
+  real window (node samples): 2026-12-26 20:10:47 UTC -> 2026-12-26 20:13:17 UTC (150 s between the samples)
+  node eth0 received: 23.8 MiB   (counter increase between the samples, series: node_network_receive_bytes_total{device="eth0"})
+    ESTIMATE without baseline: 23.8 MiB - 54.9 KiB (375.1 B/s x 150 s) = 23.7 MiB
+  node eth0 sent: 935.5 KiB   (counter increase between the samples, series: node_network_transmit_bytes_total{device="eth0"})
+    ESTIMATE without baseline: 935.5 KiB - 26.1 KiB (178.0 B/s x 150 s) = 909.4 KiB
+  runner manager: received 2.4 MiB, sent 838.7 KiB   (real window 2026-12-26 20:10:56 UTC -> 2026-12-26 20:13:14 UTC (138 s between the samples))
+  ArgoCD (all pods): received 2.1 MiB, sent 248.0 KiB   (real window 2026-12-26 20:10:41 UTC -> 2026-12-26 20:13:31 UTC (170 s between the samples))
+  ArgoCD repo-server: received 87.7 KiB, sent 100.8 KiB   (real window 2026-12-26 20:10:41 UTC -> 2026-12-26 20:13:24 UTC (163 s between the samples))
+--- Deployment part (sync start -> new pods Ready): event 2026-12-26 20:13:32 UTC -> 2026-12-26 20:13:38 UTC (6 s)
+  real window (node samples): 2026-12-26 20:13:17 UTC -> 2026-12-26 20:13:47 UTC (30 s between the samples)
+  node eth0 received: 8.1 MiB   (counter increase between the samples, series: node_network_receive_bytes_total{device="eth0"})
+    ESTIMATE without baseline: 8.1 MiB - 11.0 KiB (375.1 B/s x 30 s) = 8.1 MiB
+  node eth0 sent: 113.4 KiB   (counter increase between the samples, series: node_network_transmit_bytes_total{device="eth0"})
+    ESTIMATE without baseline: 113.4 KiB - 5.2 KiB (178.0 B/s x 30 s) = 108.2 KiB
+  runner manager: received 539.9 KiB, sent 222.4 KiB   (real window 2026-12-26 20:13:14 UTC -> 2026-12-26 20:13:50 UTC (37 s between the samples))
+  ArgoCD (all pods): received 1.4 MiB, sent 360.9 KiB   (real window 2026-12-26 20:13:19 UTC -> 2026-12-26 20:13:55 UTC (36 s between the samples))
+  ArgoCD repo-server: received 93.7 KiB, sent 138.7 KiB   (real window 2026-12-26 20:13:24 UTC -> 2026-12-26 20:13:55 UTC (31 s between the samples))
+--- Whole run (both parts, plus the time from Ready to Enter): event 2026-12-26 20:10:58 UTC -> 2026-12-26 20:16:00 UTC (302 s)
+  real window (node samples): 2026-12-26 20:10:47 UTC -> 2026-12-26 20:16:02 UTC (315 s between the samples)
+  node eth0 received: 31.9 MiB   (counter increase between the samples, series: node_network_receive_bytes_total{device="eth0"})
+    ESTIMATE without baseline: 31.9 MiB - 115.4 KiB (375.1 B/s x 315 s) = 31.8 MiB
+  node eth0 sent: 1.1 MiB   (counter increase between the samples, series: node_network_transmit_bytes_total{device="eth0"})
+    ESTIMATE without baseline: 1.1 MiB - 54.8 KiB (178.0 B/s x 315 s) = 1.1 MiB
+  runner manager: received 3.0 MiB, sent 1.1 MiB   (real window 2026-12-26 20:10:56 UTC -> 2026-12-26 20:16:11 UTC (316 s between the samples))
+  ArgoCD (all pods): received 3.9 MiB, sent 803.9 KiB   (real window 2026-12-26 20:10:41 UTC -> 2026-12-26 20:16:15 UTC (334 s between the samples))
+  ArgoCD repo-server: received 255.7 KiB, sent 320.1 KiB   (real window 2026-12-26 20:10:41 UTC -> 2026-12-26 20:16:05 UTC (324 s between the samples))
+
+--- Job pods in gitlab-runner-jobs (Prometheus, last scraped value per pod; query max by (pod) (max_over_time(container_network_*_bytes_total{namespace="gitlab-runner-jobs",interface!="lo"}[window])))
+  runner-j0gbqty-1-project-90757994-concurrent-0-47eh6zfu: received 608.4 KiB, sent 238.5 KiB
+  runner-j0gbqty-1-project-90757994-concurrent-0-dbbb8ulm: received 607.2 KiB, sent 264.6 KiB
+  runner-j0gbqty-1-project-90757994-concurrent-0-k32qj5ta: received 20.1 MiB, sent 266.6 KiB
+  runner-j0gbqty-1-project-90757994-concurrent-0-v68lbeom: received 10.3 MiB, sent 98.7 KiB
+  sum of job pods: received 31.6 MiB, sent 868.3 KiB
+
+--- Image pulls by containerd (kubelet 'Pulled' events; 'Image size' is the
+    compressed size of the WHOLE image, so it is an upper limit of the bytes pulled).
+    Each image is counted ONCE: after the first pull its layers stay on the node,
+    and a repeated pull (about 1 s) only fetches the manifest.
+  alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e: counted 0 B (gitlab-runner-jobs; 2 events: 0 'Successfully pulled', 2 'already present')
+  moby/buildkit:v0.35.2-rootless@sha256:0d706fe3ed5604c894881c3c2b15a15f786f90520c3e40d3954b93c03db52585: counted 0 B (gitlab-runner-jobs; 2 events: 0 'Successfully pulled', 2 'already present')
+  postgres:17-alpine3.21: counted 0 B (sample-app; 1 events: 0 'Successfully pulled', 1 'already present')
+  registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0: counted 40.5 MiB (gitlab-runner-jobs; 8 events: 4 'Successfully pulled' in 1.115s, 1.3s, 1.444s, 1.122s, 4 'already present')
+  registry.gitlab.com/zeeshankhan-devops/cloud-cartographer/backend:23b0a3b9: counted 11.2 MiB (sample-app; 1 events: 1 'Successfully pulled' in 1.089s, 0 'already present')
+  registry.gitlab.com/zeeshankhan-devops/cloud-cartographer/frontend:23b0a3b9: counted 20.4 MiB (sample-app; 1 events: 1 'Successfully pulled' in 1.186s, 0 'already present')
+  sum, each image once (upper limit): 72.1 MiB
+
+--- Exact job pod counters (TODO: paste the NETWORK-COUNTERS line of each job log here)
+  Each job prints its pod's eth0 counters in after_script. They are exact for the
+  pod up to that moment, also for pods shorter than the 15 s scrape interval.
+
+--- What the numbers include
+  node: ALL traffic between the Minikube node and the outside (internet and home
+    network): job pods, image pulls by containerd, ArgoCD, the runner, and the
+    normal background (polling, browsers). The ESTIMATE subtracts the background
+    rate of the 10 minutes before the start, over the real window.
+  job pods: git clone, base images pulled by BuildKit, go/yarn/apk downloads,
+    layer push, build cache import and export, and the tag commit push. Not
+    included: the job log (sent by the runner manager) and the last seconds
+    after the last scrape.
+  runner manager: polling GitLab for jobs, streaming the job logs, and its
+    Kubernetes API calls (internal; cannot be separated).
+  ArgoCD: git fetches from GitLab (also the normal polling every 30 s) and its
+    Kubernetes API calls.
+  Not included anywhere: the laptop's own git push and the GitLab web UI (they do
+    not pass through the cluster), and work done inside GitLab.com.
+
+=== Correction (added 2026-12-26; the raw output above is unchanged) ===
+Warm run = "redeploy without code change": manual pipeline on main (no change in
+app/), build cache in the registry, then ArgoCD sync to b3584ff, image tag 23b0a3b9.
+Pipeline green, Synced and Healthy, smoke test 7/7. From the start of the
+measurement to the ArgoCD sync: about 2.5 min (20:10:58 -> 20:13:32 UTC).
+
+1. Exact job pod counters (NETWORK-COUNTERS lines of the job logs), bytes:
+   lint-chart          rx 21084484 (20.1 MiB)    tx 273003 (266.6 KiB)
+   build-backend       rx   622978 (608.4 KiB)   tx 244150 (238.4 KiB)
+   build-frontend      rx   621817 (607.2 KiB)   tx 270844 (264.5 KiB)
+   update-image-tags   rx 10757450 (10.3 MiB)    tx 100963 (98.6 KiB)
+   sum                 rx 33086729 (31.6 MiB)    tx 888960 (868.1 KiB)
+   Prometheus (last scraped value per job pod, raw output above): received 31.6 MiB,
+   sent 868.3 KiB. The pods match the jobs by value (k32qj5ta = lint-chart,
+   47eh6zfu = build-backend, dbbb8ulm = build-frontend, v68lbeom =
+   update-image-tags).
+   The builds move only about 0.6 MiB in and 0.25 MiB out each: every layer comes
+   from the registry build cache and the image already exists, so nothing large is
+   pushed. Most of the warm pipeline is the tool downloads of lint-chart (Helm and
+   apk packages) and update-image-tags (apk packages and the git fetch).
+
+   Compared with the node, whole run (20:10:47 -> 20:16:02 UTC, 315 s between the
+   samples; raw values rounded to 0.1 MiB):
+   received: node 31.9 MiB - baseline 115.4 KiB = 31.8 MiB ESTIMATE;
+             job pods 31.6 MiB
+   sent:     node 1.1 MiB - baseline 54.8 KiB = 1.0 MiB ESTIMATE;
+             job pods 0.8 MiB (868.1 KiB)
+
+2. Deployment part
+   The deployment part (8.1 MiB received) is mostly the update-image-tags job: its
+   pod (v68lbeom) had its last sample at 20:13:28 UTC, after the split sample
+   20:13:17 UTC, and it received 10.3 MiB in total. The script reports
+   "Separation NOT SAFE" for this reason, so the 8.1 MiB is not the deployment.
+
+   Upper limit of the deployment = node whole run (ESTIMATE) - job pods (exact):
+   received: 31.787 MiB - 31.554 MiB = 0.23 MiB
+   sent:     1.046 MiB - 0.848 MiB = 0.20 MiB
+   Because the node values are rounded to 0.1 MiB (+-0.05 MiB), the range is
+   received 0.18 to 0.28 MiB and sent 0.15 to 0.25 MiB.
+   This upper limit also contains the runner manager's polling and log streaming
+   and ArgoCD's git fetches, so the deployment itself is less.
+
+3. Image pulls by containerd
+   The 72.1 MiB (helper 40.5 + backend 11.2 + frontend 20.4) is only an upper
+   limit and much too high here. "Image size" is the size of the whole image, also
+   when its layers are already on the node:
+   - backend and frontend 23b0a3b9 were pulled in about 1 s each. A code-unchanged
+     build gives the same layers as 900ca447, which were already on the node, so
+     only the manifest and the config were downloaded.
+   - the helper image was on the node since the cold run (4 pulls of about 1 s).
+   The node value in item 2 is the measured upper limit (below 0.3 MiB).

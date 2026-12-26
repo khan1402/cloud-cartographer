@@ -1,0 +1,109 @@
+CI/CD traffic measurement - label: cold-pipeline
+Date: 2026-12-26 10:56:34 UTC to 2026-12-26 11:04:13 UTC (duration 460 s)
+Users: 0 (no load test during the measurement)
+Prometheus: http://prometheus.192.168.0.122.nip.io, node device: eth0
+Baseline (average rate in the 10 min before the start, query sum(rate(node_network_*_bytes_total{device="eth0"}[10m]))): received 128199.72136752136 B/s, sent 3254.0444444444443 B/s
+
+ArgoCD: no sync started in this window (pipeline only).
+--- Pipeline (whole window): 2026-12-26 10:56:34 UTC -> 2026-12-26 11:04:13 UTC (460 s)
+  node eth0 received: 336.4 MiB   (counter difference, query: sum(node_network_receive_bytes_total{device="eth0"}))
+    ESTIMATE without baseline: 336.4 MiB - 56.2 MiB (128199.7 B/s x 460 s) = 280.2 MiB
+  node eth0 sent: 436.1 MiB   (counter difference, query: sum(node_network_transmit_bytes_total{device="eth0"}))
+    ESTIMATE without baseline: 436.1 MiB - 1.4 MiB (3254.0 B/s x 460 s) = 434.7 MiB
+  runner manager: received 6.4 MiB, sent 1.2 MiB
+  ArgoCD (all pods): received 198.3 KiB, sent 183.9 KiB
+  ArgoCD repo-server: received 43.1 KiB, sent 43.9 KiB
+
+--- Job pods in gitlab-runner-jobs (Prometheus, last scraped value per pod; query max by (pod) (max_over_time(container_network_*_bytes_total{namespace="gitlab-runner-jobs",interface!="lo"}[window])))
+  runner-j0gbqty-1-project-90757994-concurrent-0-8thvhgvx: received 20.1 MiB, sent 266.7 KiB
+  runner-j0gbqty-1-project-90757994-concurrent-0-kvlh4qr7: received 10.3 MiB, sent 99.8 KiB
+  runner-j0gbqty-1-project-90757994-concurrent-0-nesk441s: received 119.6 MiB, sent 187.2 MiB
+  runner-j0gbqty-1-project-90757994-concurrent-0-ozaqbpbn: received 148.5 MiB, sent 247.8 MiB
+  sum of job pods: received 298.5 MiB, sent 435.3 MiB
+
+--- Image pulls by containerd (kubelet 'Pulled' events; 'Image size' is the
+    compressed size of the WHOLE image, so it is an upper limit of the bytes pulled)
+  gitlab-runner-jobs: registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0: 40.5 MiB (10.268s (10.268s including waiting))
+  gitlab-runner-jobs: alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e: 3.7 MiB (1.864s (1.864s including waiting))
+  gitlab-runner-jobs: registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0: 0 B (already present on the node)
+  gitlab-runner-jobs: registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0: 40.5 MiB (1.068s (1.068s including waiting))
+  gitlab-runner-jobs: alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e: 0 B (already present on the node)
+  gitlab-runner-jobs: registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0: 0 B (already present on the node)
+  gitlab-runner-jobs: registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0: 40.5 MiB (1.093s (1.093s including waiting))
+  gitlab-runner-jobs: moby/buildkit:v0.35.2-rootless@sha256:0d706fe3ed5604c894881c3c2b15a15f786f90520c3e40d3954b93c03db52585: 0 B (already present on the node)
+  gitlab-runner-jobs: registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0: 0 B (already present on the node)
+  gitlab-runner-jobs: registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0: 40.5 MiB (1.264s (1.264s including waiting))
+  gitlab-runner-jobs: moby/buildkit:v0.35.2-rootless@sha256:0d706fe3ed5604c894881c3c2b15a15f786f90520c3e40d3954b93c03db52585: 0 B (already present on the node)
+  gitlab-runner-jobs: registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0: 0 B (already present on the node)
+  sum (upper limit): 165.7 MiB
+
+--- Exact job pod counters (TODO: paste the NETWORK-COUNTERS line of each job log here)
+  Each job prints its pod's eth0 counters in after_script. They are exact for the
+  pod up to that moment, also for pods shorter than the 15 s scrape interval.
+
+--- What the numbers include
+  node: ALL traffic between the Minikube node and the outside (internet and home
+    network): job pods, image pulls by containerd, ArgoCD, the runner, and the
+    normal background (polling, browsers). The ESTIMATE subtracts the background
+    rate of the 10 minutes before the start.
+  job pods: git clone, base images pulled by BuildKit, go/yarn/apk downloads,
+    layer push, build cache import and export, and the tag commit push. Not
+    included: the job log (sent by the runner manager) and the last seconds
+    after the last scrape.
+  runner manager: polling GitLab for jobs, streaming the job logs, and its
+    Kubernetes API calls (internal; cannot be separated).
+  ArgoCD: git fetches from GitLab (also the normal polling every 30 s) and its
+    Kubernetes API calls.
+  Not included anywhere: the laptop's own git push and the GitLab web UI (they do
+    not pass through the cluster), and work done inside GitLab.com.
+
+=== Correction (added 2026-12-26; the raw output above is unchanged) ===
+
+1. Baseline
+   The 10 min baseline above (received 128199.7 B/s, sent 3254.0 B/s) contains the
+   download of the runner images (runner install before the start), so it is wrong.
+   Clean baseline: the 5 min before the start, read from Prometheus manually:
+   received 181.3 B/s, sent 102.7 B/s.
+
+   Node eth0, 2026-12-26 10:56:34 to 11:04:13 UTC (460 s), counter difference from the
+   raw output (rounded there to 0.1 MiB):
+   received: 336.4 MiB - 181.3 B/s x 460 s (83398 B = 0.08 MiB) = 336.3 MiB  ESTIMATE
+   sent:     436.1 MiB - 102.7 B/s x 460 s (47242 B = 0.05 MiB) = 436.1 MiB  ESTIMATE
+   (the raw ESTIMATE values 280.2 MiB and 434.7 MiB are replaced by these)
+   Limit: the raw node values come from instant queries at the start and the end,
+   so each end can be shifted by up to one scrape interval (15 s). Both ends were
+   quiet (before the push, after the last job), so the effect is small.
+
+2. Exact job pod counters (NETWORK-COUNTERS lines of the job logs, eth0 of the pod,
+   whole pod up to the job's after_script), bytes:
+   lint-chart          rx  21093044 (20.1 MiB)   tx       273000 (0.3 MiB)
+   build-backend       rx 155713677 (148.5 MiB)  tx    259845746 (247.8 MiB)
+   build-frontend      rx 125438544 (119.6 MiB)  tx    196270720 (187.2 MiB)
+   update-image-tags   rx  10758801 (10.3 MiB)   tx       102169 (0.1 MiB)
+   sum                 rx 313004066 (298.5 MiB)  tx    456491635 (435.3 MiB)
+
+   Compared with Prometheus (last scraped value per job pod, raw output above):
+   received 298.5 MiB, sent 435.3 MiB. The pods match the jobs by value
+   (8thvhgvx = lint-chart, ozaqbpbn = build-backend, nesk441s = build-frontend,
+   kvlh4qr7 = update-image-tags). The difference is below 0.1 MiB per direction
+   (exact - Prometheus: received +0.004 MiB, sent +0.044 MiB), so in this run the
+   last seconds after the last scrape carried almost no traffic.
+
+3. Image pulls by containerd: counted once per image
+   The helper image was counted 4 times (4 x 40.5 MiB). Three of these pulls took
+   about 1 s, so the layers were already on the node; only the first pull (10.3 s)
+   downloaded them. BuildKit was already present.
+   Upper limit: helper 40.5 MiB + alpine 3.7 MiB = 44.2 MiB (replaces 165.7 MiB).
+
+4. Check of the parts (received; MiB)
+   node ESTIMATE 336.3 - job pods 298.5 - runner manager 6.4 - ArgoCD 0.2 = 31.2 MiB
+   remain for the image pulls by containerd, which is below their upper limit of
+   44.2 MiB. Consistent.
+   Sent: job pods 435.3 + runner manager 1.2 + ArgoCD 0.2 = 436.7 MiB, which is
+   0.7 MiB more than the node value 436.1 MiB. The pod counters also contain
+   Kubernetes API traffic, which stays inside the node, so the sum of the pods is
+   not all external. The node value is the external traffic.
+
+Result for the cold pipeline (first run, empty build cache, 4 jobs, 6 min 32 s):
+   external traffic of the node: received 336.3 MiB, sent 436.1 MiB  (ESTIMATE, item 1)
+   job pods, exact:              received 298.5 MiB, sent 435.3 MiB  (item 2)

@@ -1,0 +1,39 @@
+Code change ESTIMATE - bytes for one normal code change (backend binary, frontend build)
+Date: 2026-12-26 20:18:12 UTC
+Users: 0. Source: the image manifests of the running images on the node
+(crictl inspecti + ctr content get) and the public base image manifests (crane).
+Method: the layers of the image that are NOT layers of its base image are the layers
+the Dockerfile adds. A code change replaces them; the base layers stay cached.
+
+backend: image registry.gitlab.com/zeeshankhan-devops/cloud-cartographer/backend:23b0a3b9, base docker.io/library/alpine:3.21
+  layers: 5 in the image, 1 in the base, 4 added by the Dockerfile
+    sha256:39ba9bbb13d9  93 B
+    sha256:0642830cbd41  8085695 B
+    sha256:165436fc47dc  221 B
+    sha256:6b2d72af4f28  382 B
+  ESTIMATE pull per code change = 93 + 8085695 + 221 + 382 (added layers) + 1762 (config) + ~1066 (manifest) = 8089219 B (7.7 MiB)
+frontend: image registry.gitlab.com/zeeshankhan-devops/cloud-cartographer/frontend:23b0a3b9, base docker.io/library/nginx:1.27-alpine3.21
+  layers: 10 in the image, 8 in the base, 2 added by the Dockerfile
+    sha256:f2024c7e9bab  405247 B
+    sha256:088e924785b4  609 B
+  ESTIMATE pull per code change = 405247 + 609 (added layers) + 11554 (config) + ~1878 (manifest) = 419288 B (409.5 KiB)
+
+ESTIMATE total per code change (deployment pull, both images): 8508507 B (8.1 MiB)
+Upper side: every added layer is counted, also the small ones that a code change
+usually keeps (backend .env and migrations, frontend nginx.conf).
+Pipeline side: the push is at least the same bytes. The build cache export of the
+changed build-stage layers comes on top; it cannot be read without registry
+access (TODO: measure with a real code change).
+
+=== Correction (added 2026-12-26; the raw output above is unchanged) ===
+- Confirmed: the cold deployment received 8948370 B (8.5 MiB, node, ESTIMATE without
+  baseline, cicd-traffic-20261226T111856Z-cold-deploy.txt). This estimate gives
+  8508507 B (8.1 MiB) for the added layers of both images. The cold deployment is
+  439863 B (429.6 KiB) above it (other traffic in the 78 s window, for example ArgoCD's git fetch and the image manifests). So in the
+  cold deployment only the added layers were downloaded; the base layers were
+  already on the node from the locally built images.
+- The "TODO: measure with a real code change" above cannot be done: app/ is the
+  school's original code and stays unchanged. Documented limit instead: the
+  pipeline traffic of a code change lies between the warm run (build cache hit,
+  job pods 31.6 MiB received, 0.8 MiB sent) and the cold run (empty cache, job
+  pods 298.5 MiB received, 435.3 MiB sent).

@@ -164,6 +164,8 @@ would break every later upgrade.
 - Prometheus keeps 30d and 8GB. Whether 8GB lasts 30 days is decided after
   the live test: `check-metrics.sh` prints the head series, the ingestion
   rate and the calculated GB for 30 days.
+  Result (2026-12-26, after about one day): see "Prometheus storage" in the
+  CI/CD live results: 6.11 GB for 30 days, below the 8 GB limit.
 - Loki in monolithic mode (one process), filesystem storage, 5Gi volume.
   Off: caches, gateway, canary, ruler, rules sidecar, chart tests.
   - Retention: 30 days for all logs, 1 year for `{namespace="sample-app"}`
@@ -436,8 +438,8 @@ that RAM is the working set (`container_memory_working_set_bytes`).
 - Credentials:
   - Runner authentication token (`glrt-`): project runner, tag
     `cloud-cartographer`, created in Settings > CI/CD > Runners. Secret
-    `gitlab-runner/gitlab-runner-token`. Expiry on GitLab.com: TODO, read it
-    on the runner's page after creation.
+    `gitlab-runner/gitlab-runner-token`. Expiry on GitLab.com: "Never
+    expires" (runner page, checked 2026-12-26).
   - CI_JOB_TOKEN: registry push and the tag commit, valid only while the job
     runs, not stored.
   - Deploy token `argocd-repo` (`read_repository`), Secret
@@ -534,8 +536,13 @@ that RAM is the working set (`container_memory_working_set_bytes`).
 - One job pod at a time: at most 6 GB build state, deleted with the pod.
 - Worst case: 11 + 1.2 + 6 = about 18 GB of the 30 GB limit.
 - The kubelet removes unused images only above 85 % disk use (above the
-  30 GB limit), so old images are removed manually after the measurements:
-  `ssh carto-vm "minikube ssh -- sudo crictl rmi --prune"`.
+  30 GB limit).
+- No `crictl rmi --prune` now: it would also delete the local images
+  `sample-app/backend:1.0.0` and `sample-app/frontend:1.0.0`, which the
+  Helm release revision of the way back (`helm rollback`) uses. Old images
+  are removed only when the way back to Helm is no longer needed (end of the
+  project), and only after a disk check. Measured disk use: see the live
+  results.
 
 **Problem** - the chart's default runner Role allows every resource in the
 core API group.
@@ -581,5 +588,132 @@ containerd v2.3.4 source:
 RuntimeDefault stays. Unconfined for the build container and the preflight
 works in both cases.
 
-**Live results** - TODO: live steps (preflight, install, first pipeline,
-handover, warm run, traffic measurements).
+**Problem** - the deployment part of the cold-deploy measurement showed 0 B
+for the node and the runner. The 14 s sync lay between two scrapes (15 s),
+so the instant queries at its start and end read the same sample.
+**Fix** - `measure-cicd-traffic.py` now reads the raw samples and uses, per
+series, the last sample at or before the start and the first sample at or
+after the end. It prints this real window. Pipeline part and deployment part
+share one split sample (no byte in both parts). If a job pod was still
+running near the split sample, it prints "Separation NOT SAFE". Without a new
+sample it prints "TODO: measure", never 0 B. The two raw result files keep
+their output and have a "Correction" section.
+
+**Problem** - the helper image was counted 4 times in the image pulls
+(165.7 MiB). Three of the pulls took about 1 s: the layers were already on
+the node.
+**Fix** - the script counts each image once and lists its events.
+
+**Problem** - the 10 min baseline of the cold pipeline contained the
+download of the runner images (installed just before), 128199.7 B/s
+received instead of about 181 B/s.
+**Fix** - the script compares the 10, 5 and 2 min rates before the start and
+warns (and asks) when they differ by more than 2x and 2 KiB/s. The cold
+pipeline result was calculated again with the clean 5 min baseline.
+
+Offline test of the new script (fake Prometheus with raw samples, fake
+kubectl): 21/21 checks passed, among them a 14 s deployment inside one 15 s
+scrape interval (deployment part = burst + background over the real
+window, exactly; pipeline part + deployment part = whole, exactly), a
+duplicate cAdvisor series counted once, a job pod near the split sample
+(NOT SAFE reported), the helper image counted once, the noisy baseline
+warning before the start, and a missing end sample (TODO, no 0 B).
+
+**Live results** (2026-12-26, users: 0)
+- Preflight: `PREFLIGHT OK`. Rootless BuildKit works in the job namespace
+  without a sysctl change.
+- First pipeline (cold, empty build cache): 4 jobs green, 6 min 32 s. Image
+  tag `900ca447`. The tag commit `23b0a3b` was pushed with the job token to
+  the protected branch main and started no second pipeline.
+- Handover to ArgoCD: Synced and Healthy, revision
+  `23b0a3b953953614ea186430a09448356eb7388a`. Sync and rollout took 14 s
+  (11:19:03 -> 11:19:17 UTC). postgres-0 did not restart, the PVC UID is
+  unchanged (`3b5cc454-c1e9-4a01-b2d6-5be840567fe8`), smoke test 7/7.
+- Traffic, cold pipeline (2026-12-26 10:56:34 to 11:04:13 UTC, 460 s;
+  `docs/measurements/cicd-traffic-20261226T105634Z-cold-pipeline.txt`,
+  section "Correction"):
+  - node eth0 (all external traffic), ESTIMATE without the clean 5 min
+    baseline (181.3 B/s received, 102.7 B/s sent): received 336.3 MiB,
+    sent 436.1 MiB.
+  - job pods, exact (NETWORK-COUNTERS), received / sent: lint-chart 20.1 /
+    0.3 MiB, build-backend 148.5 / 247.8 MiB, build-frontend 119.6 / 187.2
+    MiB, update-image-tags 10.3 / 0.1 MiB; sum 298.5 / 435.3 MiB.
+    Prometheus' last scraped values differ by less than 0.1 MiB.
+  - image pulls by containerd, each image once (upper limit): helper 40.5
+    MiB + alpine 3.7 MiB = 44.2 MiB.
+  - runner manager: received 6.4 MiB, sent 1.2 MiB. ArgoCD: received 0.2
+    MiB, sent 0.2 MiB (both include Kubernetes API traffic inside the node).
+- Traffic, cold deployment (node eth0, counter difference read manually,
+  2026-12-26 11:18:56 to 11:20:14 UTC, 78 s;
+  `docs/measurements/cicd-traffic-20261226T111856Z-cold-deploy.txt`, section
+  "Correction"):
+  - received 9031206 B (8.6 MiB), sent 1046820 B (1.0 MiB). ESTIMATE without
+    the baseline (1062 B/s received, 1149 B/s sent): 8.5 MiB received, 0.9
+    MiB sent.
+  - full compressed image size (kubelet events): backend 11.2 MiB + frontend
+    20.4 MiB = 31.6 MiB. Reason for the lower node value: the base layers
+    were already on the node from the locally built images. CONFIRMED by the
+    code change estimate: the added layers of both images are 8508507 B
+    (8.1 MiB); the cold deployment received 8948370 B (8.5 MiB, without
+    baseline), 439863 B more (other traffic in the window).
+  - for the cost analysis: 8.6 MiB = deployment on an existing node,
+    31.6 MiB = upper limit for a new node.
+- Warm run = "redeploy without code change" (2026-12-26 20:10:58 to
+  20:16:00 UTC, 302 s; users: 0;
+  `docs/measurements/cicd-traffic-20261226T201058Z-warm-redeploy.txt`,
+  section "Correction"): manual pipeline on main, green; ArgoCD sync to
+  `b3584ff`, image tag `23b0a3b9`, Synced and Healthy, smoke test 7/7. Start
+  of the measurement to the sync: about 2.5 min.
+  - job pods, exact (NETWORK-COUNTERS), received / sent: lint-chart 20.1 MiB
+    / 266.6 KiB, build-backend 608.4 / 238.4 KiB, build-frontend 607.2 /
+    264.5 KiB, update-image-tags 10.3 MiB / 98.6 KiB; sum 33086729 B (31.6
+    MiB) / 888960 B (868.1 KiB). Prometheus: 31.6 MiB / 868.3 KiB.
+  - node eth0, whole run, ESTIMATE without baseline: received 31.8 MiB,
+    sent 1.0 MiB.
+  - deployment: the script's deployment part (8.1 MiB) is mostly the
+    update-image-tags job ("Separation NOT SAFE"). Upper limit = node whole
+    run - job pods: received 0.23 MiB (0.18 to 0.28), sent 0.20 MiB (0.15
+    to 0.25), because the node values are rounded to 0.1 MiB.
+  - image pulls: the 72.1 MiB of the events is only an upper limit. Backend
+    and frontend were pulled in about 1 s: their layers were already on the
+    node.
+- Code change ESTIMATE (2026-12-26 20:18:12 UTC;
+  `docs/measurements/code-change-estimate-20261226T201812Z.txt`): layers
+  added by the Dockerfiles, plus config and manifest: backend 8089219 B
+  (7.7 MiB), frontend 419288 B (409.5 KiB), total 8508507 B (8.1 MiB).
+- Limit (documented, not measured): a real code change cannot be measured,
+  because `app/` stays unchanged. The pipeline traffic of a code change lies
+  between the warm run (build cache hit) and the cold run (empty cache).
+  The measurement script and the result file say the same.
+- Prometheus storage (2026-12-26, after about one day): 40850 series, 2708
+  samples/s, 0.87 B/sample. 2708 x 86400 x 30 x 0.87 B = 6.11 GB for 30
+  days (without the index), below the limit of 8 GB.
+- VM disk after the measurements: 13G of 39G used.
+- Not done: `crictl rmi --prune` (see "Disk estimate": the local images
+  `sample-app/*:1.0.0` are needed for the way back to Helm).
+
+**Traffic numbers for the report** (2026-12-26, users: 0; details above)
+- Cold pipeline (first run, empty build cache, 4 jobs, 6 min 32 s): node
+  ESTIMATE received 336.3 MiB, sent 436.1 MiB; job pods exact 298.5 MiB /
+  435.3 MiB.
+- Warm pipeline (no code change, build cache hit): job pods exact 31.6 MiB
+  received, 868.1 KiB sent; node whole run ESTIMATE 31.8 MiB / 1.0 MiB.
+- Pipeline after a code change: not measured; between the warm and the cold
+  pipeline (documented limit).
+- Deployment after a code change, on an existing node: ESTIMATE 8508507 B
+  (8.1 MiB) from the image layers; confirmed by the cold deployment, 8948370
+  B (8.5 MiB) received (without baseline), 0.9 MiB sent.
+- Deployment without code change (warm redeploy): upper limit 0.23 MiB
+  received, 0.20 MiB sent.
+- Deployment on a new node (no layers cached): upper limit 31.6 MiB (full
+  compressed images, backend 11.2 + frontend 20.4 MiB).
+- Runner token expiry: "Never expires" (GitLab runner page, checked
+  2026-12-26). Note for the risk document: the token has no end date, so it
+  must be replaced manually (rotation is not automatic). To revoke it, delete
+  the runner in GitLab.
+- Registry cleanup policy, set in GitLab: runs weekly, keeps the 5 most
+  recent tags, keeps tags matching `buildcache`, removes tags older than 7
+  days.
+- Job durations of the warm run (runner page, in the order the jobs were
+  started): 19 s, 23 s, 19 s and 12 s, together 73 s. Needed later for the
+  GitLab CI cost comparison (compute minutes on hosted runners).
