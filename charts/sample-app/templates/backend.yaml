@@ -18,6 +18,11 @@ spec:
         {{- include "sample-app.labels" $ctx | nindent 8 }}
     spec:
       automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      # Login for the private GitLab registry
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       {{- if .Values.backend.waitForDatabase.enabled }}

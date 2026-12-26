@@ -1,7 +1,8 @@
 # tools.yaml - browser access to ArgoCD.
 #   http://argocd.192.168.0.122.nip.io/
-# Applied after ArgoCD is installed (Group 3): the namespace "argocd" must
-# exist first. The Grafana and Prometheus Ingress is in monitoring.yaml.
+# Applied by scripts/install-argocd.sh after the ArgoCD chart, because the
+# namespace "argocd" must exist first. The Grafana and Prometheus Ingress is in
+# monitoring.yaml.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

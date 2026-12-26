@@ -35,6 +35,11 @@ spec:
         checksum/config: {{ include "sample-app.frontendConfigJs" . | sha256sum }}
     spec:
       automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      # Login for the private GitLab registry
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:

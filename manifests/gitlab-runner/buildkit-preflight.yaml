@@ -1,0 +1,68 @@
+# buildkit-preflight.yaml - one test Pod: can rootless BuildKit build an image
+# on this node with exactly the settings the CI build container gets?
+# Runs in the namespace gitlab-runner-jobs (apply namespaces.yaml first).
+# WSL laptop:
+#   kubectl apply -f manifests/gitlab-runner/namespaces.yaml
+#   kubectl apply -f manifests/gitlab-runner/buildkit-preflight.yaml
+#   kubectl logs -f -n gitlab-runner-jobs buildkit-preflight
+#   kubectl delete -f manifests/gitlab-runner/buildkit-preflight.yaml
+#
+# It builds a 2-line Dockerfile without any --output (like BuildKit's own
+# example examples/kubernetes/job.rootless.yaml): the result stays in the
+# pod's build cache, nothing is pushed and no token is needed. The only
+# download is the small alpine base image.
+# The last log line is "PREFLIGHT OK" when everything works.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: buildkit-preflight
+  namespace: gitlab-runner-jobs
+  labels:
+    app.kubernetes.io/part-of: cloud-cartographer
+    app.kubernetes.io/name: buildkit-preflight
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  containers:
+    - name: buildkit
+      # Same pinned image as in .gitlab-ci.yml
+      image: moby/buildkit:v0.35.2-rootless@sha256:0d706fe3ed5604c894881c3c2b15a15f786f90520c3e40d3954b93c03db52585
+      env:
+        # No PID namespace and no new /proc inside the build: Kubernetes has no
+        # setting to allow that mount (BuildKit docs/rootless.md)
+        - name: BUILDKITD_FLAGS
+          value: --oci-worker-no-process-sandbox
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          set -eu
+          mkdir -p /tmp/ctx
+          printf 'FROM alpine:3.25.1\nRUN echo built > /built.txt\n' > /tmp/ctx/Dockerfile
+          buildctl-daemonless.sh build \
+            --frontend dockerfile.v0 \
+            --local context=/tmp/ctx \
+            --local dockerfile=/tmp/ctx
+          echo "PREFLIGHT OK"
+      # The same settings as the CI build container (manifests/gitlab-runner/
+      # gitlab-runner-values.yaml): only seccomp and AppArmor are Unconfined.
+      # allowPrivilegeEscalation and the default capabilities stay, because
+      # rootless BuildKit maps user IDs with the setuid helpers newuidmap and
+      # newgidmap.
+      securityContext:
+        seccompProfile:
+          type: Unconfined
+        appArmorProfile:
+          type: Unconfined
+        runAsUser: 1000
+        runAsGroup: 1000
+      resources:
+        requests: { cpu: 100m, memory: 256Mi }
+        limits: { memory: 1Gi }
+      volumeMounts:
+        # BuildKit's state; the image's own VOLUME is replaced by an emptyDir
+        - name: buildkitd
+          mountPath: /home/user/.local/share/buildkit
+  volumes:
+    - name: buildkitd
+      emptyDir:
+        sizeLimit: 2Gi

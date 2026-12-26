@@ -342,3 +342,244 @@ that RAM is the working set (`container_memory_working_set_bytes`).
   Usage show data.
 - Grafana memory: the Grafana container uses 296 MiB of its 512 MiB memory
   limit. The two sidecars use 80 MiB and 77 MiB.
+
+---
+
+## Group 3 - CI/CD (GitLab, registry, ArgoCD)
+
+**Did**
+- `.gitlab-ci.yml` on GitLab.com (Free plan, private project
+  https://gitlab.com/zeeshankhan-devops/cloud-cartographer):
+  - `lint-chart`: `helm lint` and `helm template` of `charts/sample-app`.
+  - `build-backend`, `build-frontend`: rootless BuildKit, push to the
+    project's registry as `<component>:<short commit SHA>`, never `latest`.
+  - `update-image-tags`: writes both tags into
+    `charts/sample-app/image-tags.yaml` and pushes that commit to main
+    (`scripts/ci-update-image-tags.sh`).
+  - ArgoCD sees the commit and deploys it. The pipeline never runs kubectl
+    or helm against the cluster.
+- GitLab Runner chart 0.96.0 (Runner 19.7.0) with the Kubernetes executor:
+  `manifests/gitlab-runner/`, `scripts/install-gitlab-runner.sh`.
+- ArgoCD chart 10.20.14 (ArgoCD v3.6.7): `scripts/install-argocd.sh` also
+  applies the ArgoCD Ingress. Application and AppProject now point to GitLab.
+- `scripts/create-cicd-secrets.sh`: the three token Secrets, one at a time.
+- `scripts/measure-cicd-traffic.py`: traffic of one pipeline run and one
+  deployment, and the code change ESTIMATE.
+- Component Usage dashboard: rows for the runner manager, the CI job pods
+  and ArgoCD.
+- Versions checked in the official sources on 2026-12-26:
+  - https://charts.gitlab.io/index.yaml (gitlab-runner 0.96.0)
+  - https://argoproj.github.io/argo-helm/index.yaml (argo-cd 10.20.14)
+  - https://github.com/moby/buildkit/releases/tag/v0.35.2, image
+    `moby/buildkit:v0.35.2-rootless@sha256:0d706fe3...2585` (Docker Hub)
+  - `alpine:3.25.1@sha256:deacde40...dc2e` (Docker Hub, official image)
+  - https://github.com/helm/helm/releases/tag/v4.3.3: SHA-256 of
+    `helm-v4.3.3-linux-amd64.tar.gz` = `6cdf79e6...0656`, the same on
+    get.helm.sh. The value is pinned in `.gitlab-ci.yml`.
+
+**Decisions**
+- Image build with rootless BuildKit (`buildctl-daemonless.sh`), the way
+  GitLab documents it (https://docs.gitlab.com/ci/docker/using_buildkit/).
+  - Docker-in-Docker was rejected: it needs a privileged container.
+  - Buildah needs the same unconfined profiles, and GitLab's example uses
+    the `vfs` driver (a full copy per layer: bad for the tight disk).
+  - Kaniko is archived (read-only since 2025-06).
+- Rootless BuildKit on Kubernetes needs seccomp and AppArmor "Unconfined"
+  (BuildKit `docs/rootless.md`, `examples/kubernetes/job.rootless.yaml`).
+  - Only the build container gets them. The helper container keeps
+    seccomp RuntimeDefault and has no AppArmor setting (see the Problem
+    below). The container is not privileged.
+  - Pod Security "baseline" forbids an explicit Unconfined, so the job
+    namespace `gitlab-runner-jobs` has the level privileged (warn and audit:
+    baseline). The runner manager is in `gitlab-runner` (restricted).
+  - Only the runner can create pods there, only with the two pinned images
+    (`allowed_images`), and job pods get no Kubernetes API token.
+- Runner RBAC: a Role in `gitlab-runner-jobs` only, with the rights from
+  https://docs.gitlab.com/runner/executors/kubernetes/#configure-runner-api-permissions.
+  No cluster-wide rights.
+- `concurrent = 1`: one job at a time. Less disk in use at the same moment,
+  and the traffic of each job can be measured on its own.
+- Resources: no CPU limits (runner, job pods, ArgoCD), so the real peaks are
+  measured. Memory limits everywhere. A job pod: 4Gi memory, 6Gi ephemeral
+  storage, BuildKit state in an emptyDir with a 6Gi size limit.
+- Build only when `app/**` or `.gitlab-ci.yml` changes, or on a manual
+  "Run pipeline". Any other push runs the lint job only.
+- Registry build cache on (`<component>:buildcache`, mode=max). The
+  registry cleanup policy must keep this tag.
+- Tag commit with `CI_JOB_TOKEN` and the project setting "Allow Git push
+  requests to the repository" (Free tier, GA since GitLab 18.4,
+  https://docs.gitlab.com/ci/jobs/ci_job_token/):
+  - "When you use a job token to push to the project, no CI/CD pipelines are
+    triggered": no loop. `[ci skip]` in the message as a second guard.
+  - The token has the same access as the user who started the job. The docs
+    do not describe protected branches for job token pushes; the first run
+    confirms it (main is protected by default, no force push).
+  - The job token is read by a Git credential helper from the environment.
+    It never appears in a URL, a remote, a file or the log.
+  - Two pipelines at the same time: `resource_group: image-tags` (one at a
+    time), "Auto-cancel redundant pipelines" with interruptible build jobs,
+    and a guard: if main has a newer change to `app/`, `.gitlab-ci.yml` or
+    the tag file after the pipeline's commit, the job stops successfully. A
+    rejected push is retried after a new fetch (at most 3 times).
+  - Job retry: when main already has the same tags, the job ends
+    successfully without a commit.
+- Tags are always quoted in `image-tags.yaml`. The chart refuses an empty
+  tag (`required`) and a tag that is not a string (`kindIs "string"`).
+  Before the first pipeline the tags are empty, so ArgoCD would show a
+  render error instead of deploying an image that does not exist.
+  `lint-chart` uses test tags with `--set-string` for that reason.
+- Chart version stays 0.1.0: it is in the `helm.sh/chart` label of every pod
+  template, so a new version would restart PostgreSQL.
+- The registry pull Secret is used only by the backend and frontend pods.
+  The PostgreSQL pod template does not change, so the handover does not
+  restart PostgreSQL.
+- Credentials:
+  - Runner authentication token (`glrt-`): project runner, tag
+    `cloud-cartographer`, created in Settings > CI/CD > Runners. Secret
+    `gitlab-runner/gitlab-runner-token`. Expiry on GitLab.com: TODO, read it
+    on the runner's page after creation.
+  - CI_JOB_TOKEN: registry push and the tag commit, valid only while the job
+    runs, not stored.
+  - Deploy token `argocd-repo` (`read_repository`), Secret
+    `argocd/repo-gitlab-cloud-cartographer`, expires 2027-02-28.
+  - Deploy token `sample-app-pull` (`read_registry`), Secret
+    `sample-app/gitlab-registry`, expires 2027-02-28.
+  - Never the name `gitlab-deploy-token`: GitLab gives a token with that
+    name to every CI job.
+  - The laptop's own git push token is not used by any script.
+- Instance runners off for the project: no job runs on GitLab's hosted
+  runners (Free: 400 compute minutes per month).
+- ArgoCD: no CPU limits (like the monitoring stack). The Application has no
+  `resources-finalizer` and no CreateNamespace; the AppProject allows no
+  cluster-wide objects.
+- Helm's release Secrets stay until the end of the project (way back).
+
+**Handover from Helm to ArgoCD**
+- ArgoCD renders the chart with `helm template`. The release name is the
+  Application name `sample-app` = the Helm release, `Release.Service` is
+  always "Helm" (Helm source `pkg/chart/common/util/values.go`). So all
+  labels and selectors stay the same.
+- ArgoCD 3.6 tracks with the annotation `argocd.argoproj.io/tracking-id`
+  (default). Pruning deletes only tracked objects that are no longer in
+  Git. Not tracked, so never pruned: `sample-app-secrets`, `gitlab-registry`,
+  the PVC `data-postgres-0` and Helm's release Secrets.
+- Offline check: the chart of commit c871ee7 and the new chart, rendered
+  and compared. Same: the Deployment selectors, the StatefulSet selector,
+  serviceName, volumeClaimTemplates and podManagementPolicy, all Services,
+  and the whole PostgreSQL pod template. Changed: only the backend and
+  frontend image and `imagePullSecrets`.
+- Way back (Helm 4.3.3 source `pkg/action/rollback.go`,
+  `pkg/action/upgrade.go`):
+  - `helm rollback` with the default `--server-side=auto` uses the apply
+    method of the release. A Helm 4 install uses server-side apply by
+    default (`pkg/cmd/install.go`: `--server-side` default true).
+  - With server-side apply, fields that ArgoCD has changed belong to
+    ArgoCD's field manager, and the rollback fails with a conflict. The
+    flag `--force-conflicts` takes them over. With client-side apply this
+    flag is an error ("forceConflicts enabled when serverSideApply
+    disabled").
+  - `helm get metadata sample-app -n sample-app` shows `APPLY_METHOD`.
+  - Fields only ArgoCD added (`imagePullSecrets`) stay after the rollback:
+    harmless, the Secret exists.
+- Order, so that no browser traffic is in the measurement:
+  1. apply the AppProject, and the Application with automated sync off
+     (`sed 's/enabled: true/enabled: false/' ... | kubectl apply -f -`)
+  2. check the diff in the ArgoCD UI, then close the page
+  3. start `measure-cicd-traffic.py run cold-deploy`
+  4. apply `argocd/apps/sample-app.yaml` unchanged: automated sync on
+     starts the sync
+  5. wait with `kubectl wait` until the Application is Synced and Healthy,
+     then press Enter
+- Wait commands (WSL laptop). `REV` is the commit ArgoCD must deploy: for the
+  handover the current GitLab main, for the warm run the new tag commit
+  (read after the pipeline has finished):
+  ```
+  git fetch gitlab && REV=$(git rev-parse gitlab/main)
+  kubectl wait application/sample-app -n argocd --for=jsonpath='{.status.operationState.syncResult.revision}'="$REV" --timeout=15m
+  kubectl wait application/sample-app -n argocd --for=jsonpath='{.status.operationState.phase}'=Succeeded --timeout=10m
+  kubectl rollout status deployment/backend -n sample-app --timeout=10m
+  kubectl rollout status deployment/frontend -n sample-app --timeout=10m
+  kubectl wait application/sample-app -n argocd --for=jsonpath='{.status.sync.status}'=Synced --timeout=5m
+  kubectl wait application/sample-app -n argocd --for=jsonpath='{.status.health.status}'=Healthy --timeout=5m
+  ```
+  The first wait matters in the warm run: before the sync of the new
+  commit, the old state is already Synced and Healthy.
+- The warm run waits the same way for the new tag commit. The GitLab UI
+  ("Run pipeline") is allowed during a run: it talks to gitlab.com only and
+  is not in the VM counters. The ArgoCD UI goes through the VM's Ingress.
+
+**Traffic measurement (method)**
+- Job pods: each job prints its pod's eth0 counters at the end
+  (`NETWORK-COUNTERS ...` in the job log). Exact for the whole pod (all
+  containers share one counter). Prometheus' last scraped value per pod is
+  the cross-check; it misses the last seconds and pods shorter than 15 s.
+- Image pulls by containerd (job images, app images) are not in any pod
+  counter:
+  - kubelet "Pulled" events: "Image size" is the compressed size of the
+    whole image (containerd v2.3.4 `internal/cri/store/image/image.go`), so
+    an upper limit. Events are kept for 1 hour.
+  - node counters (node-exporter, device eth0) minus the baseline of the
+    10 minutes before the run: an ESTIMATE of all external traffic.
+- BuildKit pulls the base images itself, inside the job pod: they are in the
+  job pod counters, not in the pull events.
+- Cases: cold (first pipeline, first deployment = handover sync) and warm
+  ("Run pipeline" again). Warm deployment = "redeploy without code change".
+  A normal code change is calculated as an ESTIMATE from the image
+  manifests on the node (`code-change-estimate`).
+
+**Disk estimate (ESTIMATE, before the live test)**
+- New images, compressed (registry manifests, linux/amd64): runner 69 MiB,
+  helper 40 MiB, BuildKit 119 MiB, alpine 3 MiB, ArgoCD 217 MiB, redis
+  32 MiB = 480 MiB. Unpacked about x2 to x2.5 = about 1.0 to 1.2 GB.
+- One job pod at a time: at most 6 GB build state, deleted with the pod.
+- Worst case: 11 + 1.2 + 6 = about 18 GB of the 30 GB limit.
+- The kubelet removes unused images only above 85 % disk use (above the
+  30 GB limit), so old images are removed manually after the measurements:
+  `ssh carto-vm "minikube ssh -- sudo crictl rmi --prune"`.
+
+**Problem** - the chart's default runner Role allows every resource in the
+core API group.
+**Fix** - explicit `rbac.rules` with the documented minimum, in the job
+namespace only.
+
+**Problem** - an unquoted tag is read by YAML as a number: offline,
+`12345678`, `1234e56`, `12e4` and `00123456` became float64.
+(`1234e567` stayed a string only because the number is too large.)
+**Fix** - the tags are always written in quotes, and the chart fails with a
+clear message when a tag is not a string. Tested offline with
+"12345678", "1234e567" and "0abc1234".
+
+**Problem** - the first version of the image helper rendered a line break
+in front of the image name.
+**Fix** - `{{- end -}}` after the guard. Found by the offline render.
+
+**Problem** - BuildKit v0.35.2 has no "cacheonly" exporter, which the
+first preflight version used.
+**Fix** - the preflight builds without any `--output`, as in BuildKit's own
+Kubernetes example.
+
+**Problem** - kubeconform finds no schema for CustomResourceDefinition
+(tested with the Kubernetes versions 1.36.0, 1.37.0 and master).
+**Fix** - the 3 ArgoCD CRDs from the upstream chart are not validated. The
+Application and AppProject are validated with schemas generated from those
+CRDs.
+
+**Problem** - with an explicit AppArmor RuntimeDefault, a container fails
+to start when containerd does not detect AppArmor. Checked in the
+containerd v2.3.4 source:
+- `pkg/apparmor/apparmor_linux.go` `hostSupports()`: AppArmor counts as
+  supported only if `/sys/kernel/security/apparmor` exists, the variable
+  `container` is NOT set in containerd's environment, `/sbin/apparmor_parser`
+  exists and `/sys/module/apparmor/parameters/enabled` starts with "Y". The
+  Minikube node is itself a Docker container, so whether these checks pass
+  there is not known offline.
+- `internal/cri/sputil/apparmor_linux.go` `GenerateApparmorSpecOpts()`:
+  when AppArmor is not detected, any profile other than Unconfined returns
+  the error "apparmor is not supported". With no profile set, nothing is
+  applied. When AppArmor is detected, no profile means RuntimeDefault.
+**Fix** - the AppArmor setting of the helper container is removed. Seccomp
+RuntimeDefault stays. Unconfined for the build container and the preflight
+works in both cases.
+
+**Live results** - TODO: live steps (preflight, install, first pipeline,
+handover, warm run, traffic measurements).

@@ -7,8 +7,10 @@
 # Safe to run again: every run starts from a fresh copy and cleans up at the end.
 #
 # Images: sample-app/backend:TAG and sample-app/frontend:TAG
-# This is the local way until Group 3, where the GitLab pipeline builds the
-# images and pushes them to the GitLab registry.
+# Local fallback only: normally the GitLab pipeline (.gitlab-ci.yml) builds the
+# images and pushes them to the GitLab registry, and ArgoCD deploys them. Local
+# images need the repository and tag overrides of the chart, for example
+#   --set backend.image.repository=sample-app/backend --set backend.image.tag=TAG
 #
 # Disk is the tight resource on the VM, so the cleanup removes the copied
 # source, the built images and their base images, the build cache and the

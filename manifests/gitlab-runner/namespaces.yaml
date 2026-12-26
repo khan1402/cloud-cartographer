@@ -1,0 +1,37 @@
+# namespaces.yaml - the two namespaces of the GitLab Runner.
+# Applied by scripts/install-gitlab-runner.sh (WSL laptop), or manually:
+#   kubectl apply -f manifests/gitlab-runner/namespaces.yaml
+#
+# Two namespaces on purpose:
+# - gitlab-runner: only the runner manager. It runs as non-root without
+#   capabilities, so the strictest level "restricted" works.
+# - gitlab-runner-jobs: only the short-lived job pods. Rootless BuildKit needs
+#   seccomp and AppArmor "Unconfined" in the build container (to create a user
+#   namespace and to mount). The levels "baseline" and "restricted" forbid an
+#   explicit Unconfined, so this namespace needs "privileged".
+#   The containers themselves are NOT privileged (privileged = false in the
+#   runner config). Only the runner's ServiceAccount may create pods here, and
+#   only with the images listed in allowed_images.
+#   warn and audit stay at "baseline", so every job pod that goes beyond
+#   baseline is visible as a warning.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitlab-runner
+  labels:
+    app.kubernetes.io/part-of: cloud-cartographer
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitlab-runner-jobs
+  labels:
+    app.kubernetes.io/part-of: cloud-cartographer
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/warn-version: latest
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/audit-version: latest

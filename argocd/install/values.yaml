@@ -1,5 +1,10 @@
-# values.yaml - settings for the official argo-cd Helm chart 10.20.9.
-# Installed by scripts/install-argocd.sh.
+# values.yaml - settings for the official argo-cd Helm chart 10.20.14
+# (ArgoCD v3.6.7), https://argoproj.github.io/argo-helm
+# Installed by scripts/install-argocd.sh (WSL laptop).
+#
+# No CPU limits, the same as for the monitoring stack: the usage of ArgoCD is
+# measured as well, and a limit would hide its real peak. Every container keeps
+# a memory request and a memory limit.
 
 global:
   domain: argocd.192.168.0.122.nip.io
@@ -26,35 +31,35 @@ configs:
 controller:
   resources:
     requests: { cpu: 250m, memory: 512Mi }
-    limits: { cpu: "1", memory: 1Gi }
+    limits: { memory: 1Gi }
 
 repoServer:
   resources:
     requests: { cpu: 100m, memory: 256Mi }
-    limits: { cpu: "1", memory: 1Gi }
+    limits: { memory: 1Gi }
 
 server:
-  # The Ingress is in manifests/ingress/tools.yaml
+  # The Ingress is in manifests/ingress/tools.yaml (applied by install-argocd.sh)
   ingress:
     enabled: false
   resources:
     requests: { cpu: 50m, memory: 128Mi }
-    limits: { cpu: 500m, memory: 256Mi }
+    limits: { memory: 256Mi }
 
 applicationSet:
   resources:
     requests: { cpu: 50m, memory: 64Mi }
-    limits: { cpu: 200m, memory: 256Mi }
+    limits: { memory: 256Mi }
 
 redis:
   resources:
     requests: { cpu: 50m, memory: 64Mi }
-    limits: { cpu: 200m, memory: 128Mi }
+    limits: { memory: 128Mi }
 
 redisSecretInit:
   resources:
     requests: { cpu: 50m, memory: 64Mi }
-    limits: { cpu: 200m, memory: 128Mi }
+    limits: { memory: 128Mi }
 
 # Not used: single sign-on and notifications
 dex:

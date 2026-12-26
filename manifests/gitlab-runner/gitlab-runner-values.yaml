@@ -1,0 +1,143 @@
+# gitlab-runner-values.yaml - settings for the official gitlab-runner Helm chart
+# 0.96.0 (GitLab Runner 19.7.0), https://charts.gitlab.io
+# Installed by scripts/install-gitlab-runner.sh (WSL laptop).
+#
+# One project runner for the GitLab.com project of this repository, with the
+# Kubernetes executor:
+# - the runner manager runs in the namespace gitlab-runner (restricted)
+# - every CI job runs as its own short-lived pod in gitlab-runner-jobs
+#   (privileged level, see manifests/gitlab-runner/namespaces.yaml)
+# The runner authentication token is NOT here: it is in the Secret
+# gitlab-runner-token, created by scripts/create-cicd-secrets.sh.
+
+gitlabUrl: https://gitlab.com/
+
+# Keys runner-token and runner-registration-token (empty, deprecated)
+runners:
+  secret: gitlab-runner-token
+  jobNamespace: gitlab-runner-jobs
+  # The full runner configuration (config.toml). The chart adds the URL, the
+  # token and the executor itself.
+  config: |
+    [[runners]]
+      [runners.kubernetes]
+        namespace = "{{ .Values.runners.jobNamespace }}"
+        # Only the pinned images of .gitlab-ci.yml may be used
+        image = "alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e"
+        allowed_images = [
+          "alpine:3.25.1@sha256:*",
+          "moby/buildkit:v0.35.2-rootless@sha256:*",
+        ]
+        allowed_services = []
+        # Images already on the node are not pulled again: less traffic.
+        # The tags are pinned with a digest, so a cached image cannot be a
+        # different image.
+        pull_policy = ["if-not-present"]
+        allowed_pull_policies = ["if-not-present"]
+        privileged = false
+        # Job pods get no Kubernetes API token: the pipeline never talks to
+        # the cluster (ArgoCD deploys).
+        automount_service_account_token = false
+        # No CPU limits: the real peak of a build must be measurable.
+        # Memory and disk limits protect the single node.
+        cpu_request = "500m"
+        memory_request = "1Gi"
+        memory_limit = "4Gi"
+        ephemeral_storage_request = "1Gi"
+        ephemeral_storage_limit = "6Gi"
+        helper_cpu_request = "50m"
+        helper_memory_request = "64Mi"
+        helper_memory_limit = "256Mi"
+        # Default profiles for the whole pod (and so for the helper container)
+        [runners.kubernetes.pod_security_context]
+          [runners.kubernetes.pod_security_context.seccomp_profile]
+            type = "RuntimeDefault"
+        # No AppArmor setting for the helper container: when containerd does
+        # not detect AppArmor in the Minikube node, an explicit RuntimeDefault
+        # fails the container ("apparmor is not supported", containerd v2.3.4
+        # internal/cri/sputil/apparmor_linux.go). Without the setting, the
+        # runtime uses its own default.
+        [runners.kubernetes.helper_container_security_context]
+          [runners.kubernetes.helper_container_security_context.seccomp_profile]
+            type = "RuntimeDefault"
+        # Only the build container: rootless BuildKit must create a user
+        # namespace (unshare) and mount (BuildKit docs/rootless.md). The
+        # container stays unprivileged. The lint and tag jobs use the same
+        # build container settings, because a runner has one configuration.
+        [runners.kubernetes.build_container_security_context]
+          [runners.kubernetes.build_container_security_context.seccomp_profile]
+            type = "Unconfined"
+          [runners.kubernetes.build_container_security_context.app_armor_profile]
+            type = "Unconfined"
+        # BuildKit's state (layers while building): deleted with the pod.
+        # The size limit protects the node disk; the kubelet evicts the pod
+        # when a build writes more.
+        [[runners.kubernetes.volumes.empty_dir]]
+          name = "buildkit-state"
+          mount_path = "/home/user/.local/share/buildkit"
+          size_limit = "6Gi"
+
+# One job at a time: less disk in use at the same moment, and the traffic of
+# each job can be measured on its own.
+concurrent: 1
+checkInterval: 3
+
+# The Role is created in runners.jobNamespace (chart template role.yaml) and
+# bound to the runner's ServiceAccount. Only the rights the Kubernetes executor
+# needs, from https://docs.gitlab.com/runner/executors/kubernetes/#configure-runner-api-permissions
+# (features that need more rights are not used). The chart default would be
+# every resource in the core API group.
+rbac:
+  create: true
+  clusterWideAccess: false
+  rules:
+    - apiGroups: [""]
+      resources: ["pods"]
+      verbs: ["create", "delete", "get", "list", "watch"]
+    - apiGroups: [""]
+      resources: ["pods/attach", "pods/exec"]
+      verbs: ["create", "delete", "get", "patch"]
+    - apiGroups: [""]
+      resources: ["pods/log"]
+      verbs: ["get", "list"]
+    - apiGroups: [""]
+      resources: ["secrets"]
+      verbs: ["create", "delete", "get", "update"]
+    - apiGroups: [""]
+      resources: ["serviceaccounts"]
+      verbs: ["get"]
+    - apiGroups: [""]
+      resources: ["services"]
+      verbs: ["create", "get"]
+    - apiGroups: [""]
+      resources: ["events"]
+      verbs: ["list", "watch"]
+
+serviceAccount:
+  create: true
+
+# The runner manager: non-root, no capabilities, default seccomp
+# (= Pod Security "restricted")
+podSecurityContext:
+  runAsUser: 100
+  fsGroup: 65533
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  privileged: false
+  capabilities:
+    drop: ["ALL"]
+
+# No CPU limit, so its own usage is measured as it is
+resources:
+  requests: { cpu: 50m, memory: 128Mi }
+  limits: { memory: 256Mi }
+
+# Not used
+metrics:
+  enabled: false
+sessionServer:
+  enabled: false

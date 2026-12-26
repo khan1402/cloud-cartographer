@@ -4,4 +4,6 @@ name: sample-app
 description: Sample application - React frontend and Go backend
 type: application
 version: 0.1.0
-appVersion: "1.0.0"      # default image tag when no tag is set
+appVersion: "1.0.0"      # informational only: the image tags come from image-tags.yaml
+# The chart version stays 0.1.0 on purpose: it is in the helm.sh/chart label of
+# every pod template, so a new version would restart PostgreSQL.

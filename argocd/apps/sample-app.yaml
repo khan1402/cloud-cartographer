@@ -1,23 +1,39 @@
-# sample-app.yaml - Application: keeps the cluster equal to the Helm chart in Git.
+# sample-app.yaml - Application: keeps the namespace sample-app equal to the
+# Helm chart charts/sample-app on the main branch of the GitLab repository.
+# Applied manually (WSL laptop):  kubectl apply -f argocd/apps/sample-app.yaml
+# The first time, it is applied with automated sync switched off (so the diff
+# can be checked in the UI without syncing), then applied again unchanged:
+# automated sync on starts the first sync (see docs/build-log.md, CI/CD section).
+#
+# No "resources-finalizer": deleting this Application never deletes the
+# application's resources. That is the way back to plain Helm.
+# Objects that are not in the chart are never tracked and so never pruned:
+# the Secrets sample-app-secrets and gitlab-registry, the PostgreSQL volume
+# (created by the StatefulSet) and Helm's release Secrets.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: sample-app
+  name: sample-app            # = the Helm release name, so the selectors stay the same
   namespace: argocd
   labels:
     app.kubernetes.io/part-of: cloud-cartographer
 spec:
   project: sample-app
   source:
-    repoURL: https://gitea.kood.tech/zeeshankhan/cloud-cartographer.git
+    # Read with the read_repository deploy token (Secret in namespace argocd)
+    repoURL: https://gitlab.com/zeeshankhan-devops/cloud-cartographer.git
     targetRevision: main
     path: charts/sample-app
+    helm:
+      # image-tags.yaml is written by the pipeline and wins over values.yaml
+      valueFiles:
+        - values.yaml
+        - image-tags.yaml
   destination:
     server: https://kubernetes.default.svc
-    namespace: sample-app
+    namespace: sample-app     # created by scripts/create-secrets.sh, not by ArgoCD
   syncPolicy:
     automated:
-      prune: true        # removed from Git = removed from the cluster
-      selfHeal: true     # manual changes in the cluster are reverted
-    syncOptions:
-      - CreateNamespace=true
+      enabled: true
+      prune: true             # removed from Git = removed from the cluster
+      selfHeal: true          # manual changes in the cluster are reverted

@@ -17,10 +17,19 @@ app.kubernetes.io/name: {{ .component }}
 app.kubernetes.io/instance: {{ .root.Release.Name }}
 {{- end }}
 
-{{/* Full image name: repository:tag */}}
+{{/*
+Full image name: repository:tag
+The tag is required and has no default: before the first pipeline has pushed
+an image, rendering fails, so ArgoCD shows an error instead of deploying an
+image that does not exist. The tag must be a string: unquoted, a short SHA
+such as 12345678 or 1234e567 would be read by YAML as a number.
+*/}}
 {{- define "sample-app.image" -}}
 {{- $image := (index .root.Values .component).image -}}
-{{ $image.repository }}:{{ $image.tag | default .root.Chart.AppVersion }}
+{{- if not (kindIs "string" $image.tag) }}
+{{- fail (printf "%s.image.tag must be a quoted string, got %s (image-tags.yaml)" .component (kindOf $image.tag)) }}
+{{- end -}}
+{{ $image.repository }}:{{ required (printf "%s.image.tag is empty: image-tags.yaml is written by the pipeline (job update-image-tags)" .component) $image.tag }}
 {{- end }}
 
 {{/* PostgreSQL image: used by the database and by the backend's init container */}}

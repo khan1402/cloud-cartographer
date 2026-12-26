@@ -314,6 +314,12 @@ COMPONENTS = [
     ("alloy", "monitoring", "alloy-.*"),
     ("postgres-exporter", "monitoring", "postgres-exporter-.*"),
     ("other monitoring", "monitoring", "kps-(operator|kube-state-metrics|prometheus-node-exporter)-.*"),
+    # CI/CD tools
+    ("gitlab-runner manager", "gitlab-runner", "gitlab-runner-.*"),
+    # All job pods together. A job pod exists only while a job runs, so "avg" is
+    # the average while jobs run, not over the whole time range.
+    ("CI job pods", "gitlab-runner-jobs", ".*"),
+    ("argocd", "argocd", "argocd-.*"),
 ]
 # node-exporter uses the NODE's network (hostNetwork). Its network counters are the
 # traffic of the whole node, so it is left out of the network numbers.
@@ -425,7 +431,8 @@ usage = dashboard(
                          "peak = highest 1-minute average in it. CPU in millicores (1000 = one full core). "
                          "RAM = working set (container_memory_working_set_bytes): memory in use "
                          "minus the cache that the kernel can free. "
-                         "Network for 'other monitoring' leaves out node-exporter, which uses the node's network."),
+                         "Network for 'other monitoring' leaves out node-exporter, which uses the node's network. "
+                         "'CI job pods' exist only while a job runs: avg is the average while jobs run."),
         row("Over time", 13),
         ts("CPU per component", [(per_component("cpu"), "{{component}}")], suffix("cores"), 0, 14),
         ts("RAM per component (working set)", [(per_component("ram"), "{{component}}")], "bytes", 12, 14),
@@ -473,7 +480,7 @@ usage = dashboard(
            desc="ESTIMATE. The ingress pod receives from the clients AND from the pods behind it. "
                 "The upstream side is subtracted with the counters of those pods. Includes TCP/IP "
                 "overhead. Only valid while Grafana and Prometheus are not used from the browser. "
-                "See docs/build-log.md, Group 2."),
+                "See docs/build-log.md, section 'Monitoring and logging'."),
         ts("External out, estimate: ingress tx - frontend rx - (backend rx - postgres tx)",
            [(EXT_OUT_EST, "external out (estimate)")], "Bps", 12, 64,
            desc="ESTIMATE, same limits as 'External in'."),

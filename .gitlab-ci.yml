@@ -1,0 +1,148 @@
+# .gitlab-ci.yml - the CI pipeline on GitLab.com.
+# Runs on the self-managed runner in the Minikube cluster (job tag
+# "cloud-cartographer"); instance runners are switched off for the project.
+#
+# Flow:
+#   1. lint-chart         helm lint and helm template of charts/sample-app
+#   2. build-backend      build with rootless BuildKit and push
+#      build-frontend     <registry>/<component>:<short commit SHA>, never "latest"
+#   3. update-image-tags  write both tags into charts/sample-app/image-tags.yaml
+#                         and push that commit to main
+#   4. ArgoCD (not part of this file) sees the commit and deploys it.
+# The pipeline never talks to the cluster: no kubectl, no helm install.
+#
+# When:
+#   - push to main: lint always; build and tag commit only when app/** or
+#     this file changed
+#   - manual start (Build > Pipelines > Run pipeline, branch main): everything
+# The tag commit itself starts no pipeline (it is pushed with the job token).
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "web"
+    - when: never
+
+stages: [lint, build, update]
+
+variables:
+  # Enough history for the check in the tag commit job; the clone stays small
+  GIT_DEPTH: "50"
+
+default:
+  tags: [cloud-cartographer]
+  # A newer pipeline on main cancels this one ("Auto-cancel redundant
+  # pipelines"), except while the tag commit runs
+  interruptible: true
+
+# The pod's network counters at the end of each job: the exact bytes of this
+# job pod up to this moment (all containers of a pod share one counter, so the
+# git clone of the helper container is included). Used by the traffic
+# measurement (scripts/measure-cicd-traffic.py, docs/build-log.md).
+.net-counters:
+  after_script:
+    - |
+      sed 's/:/ /' /proc/net/dev | awk -v job="$CI_JOB_NAME" -v pod="$HOSTNAME" \
+        '$1 == "eth0" { print "NETWORK-COUNTERS job=" job " pod=" pod " rx_bytes=" $2 " tx_bytes=" $10 }'
+
+# Pinned images (versions and digests checked on 2026-12-26)
+.alpine:
+  image: alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+
+# Build and tag commit: only for a manual start, or when the application or
+# this pipeline changed
+.build-rules:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "push"
+      changes:
+        paths:
+          - app/**/*
+          - .gitlab-ci.yml
+
+lint-chart:
+  extends: [.alpine, .net-counters]
+  stage: lint
+  variables:
+    HELM_VERSION: v4.3.3
+    # SHA-256 of helm-v4.3.3-linux-amd64.tar.gz, from the release notes of
+    # https://github.com/helm/helm/releases/tag/v4.3.3 (the same value is on
+    # get.helm.sh). Pinned here, so a changed file on the server is detected.
+    HELM_SHA256: 6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656
+  script:
+    - wget -q -O /tmp/helm.tar.gz "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz"
+    - echo "${HELM_SHA256}  /tmp/helm.tar.gz" | sha256sum -c -
+    - tar -xzf /tmp/helm.tar.gz -C /tmp linux-amd64/helm
+    # Test tags in this job only: image-tags.yaml is empty before the first
+    # pipeline has pushed images, and the chart refuses empty tags on purpose.
+    # The file is still read, so a broken image-tags.yaml fails here.
+    - |
+      /tmp/linux-amd64/helm lint charts/sample-app \
+        -f charts/sample-app/values.yaml -f charts/sample-app/image-tags.yaml \
+        --set-string backend.image.tag=lint-test --set-string frontend.image.tag=lint-test
+    - |
+      /tmp/linux-amd64/helm template sample-app charts/sample-app --namespace sample-app \
+        -f charts/sample-app/values.yaml -f charts/sample-app/image-tags.yaml \
+        --set-string backend.image.tag=lint-test --set-string frontend.image.tag=lint-test \
+        > /dev/null
+
+# Rootless BuildKit: no Docker daemon and no privileged container
+# (https://docs.gitlab.com/ci/docker/using_buildkit/). The runner gives the
+# build container seccomp and AppArmor "Unconfined" for the user namespace.
+.build:
+  extends: [.build-rules, .net-counters]
+  stage: build
+  image:
+    name: moby/buildkit:v0.35.2-rootless@sha256:0d706fe3ed5604c894881c3c2b15a15f786f90520c3e40d3954b93c03db52585
+    # Without this override the image starts buildkitd and the job hangs
+    entrypoint: [""]
+  variables:
+    BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
+  before_script:
+    # Registry login with the job token (CI_REGISTRY_PASSWORD), valid only
+    # while the job runs. GitLab's documented way for BuildKit; the file is
+    # only in this job pod and is deleted with it. The log shows the command
+    # with the variable names, not the values.
+    - mkdir -p ~/.docker && chmod 700 ~/.docker
+    - |
+      printf '{"auths":{"%s":{"username":"%s","password":"%s"}}}' \
+        "$CI_REGISTRY" "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" > ~/.docker/config.json
+  script:
+    # The school's Dockerfiles, unchanged. The registry cache (mode=max also
+    # keeps the layers of the build stage) lets a build of unchanged code
+    # download and push almost nothing.
+    - |
+      buildctl-daemonless.sh build \
+        --frontend dockerfile.v0 \
+        --local context="app/$COMPONENT" \
+        --local dockerfile="app/$COMPONENT" \
+        --import-cache "type=registry,ref=$CI_REGISTRY_IMAGE/$COMPONENT:buildcache" \
+        --export-cache "type=registry,ref=$CI_REGISTRY_IMAGE/$COMPONENT:buildcache,mode=max" \
+        --output "type=image,name=$CI_REGISTRY_IMAGE/$COMPONENT:$CI_COMMIT_SHORT_SHA,push=true" \
+        --metadata-file /tmp/metadata.json
+    - echo "PUSHED $CI_REGISTRY_IMAGE/$COMPONENT:$CI_COMMIT_SHORT_SHA"
+    - |
+      grep -o '"containerimage.digest": *"[^"]*"' /tmp/metadata.json || true
+    # The login is not needed any more
+    - rm -f ~/.docker/config.json
+
+build-backend:
+  extends: .build
+  variables:
+    COMPONENT: backend
+
+build-frontend:
+  extends: .build
+  variables:
+    COMPONENT: frontend
+
+update-image-tags:
+  extends: [.alpine, .build-rules, .net-counters]
+  stage: update
+  needs: [build-backend, build-frontend]
+  # One at a time, and never cancelled halfway
+  resource_group: image-tags
+  interruptible: false
+  script:
+    - apk add --no-cache bash git
+    - bash scripts/ci-update-image-tags.sh

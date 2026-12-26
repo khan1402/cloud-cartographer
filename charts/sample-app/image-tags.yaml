@@ -1,0 +1,12 @@
+# image-tags.yaml - the image tags of the backend and frontend.
+# Written by the CI job update-image-tags (.gitlab-ci.yml); do not edit manually.
+# Empty until the first pipeline has pushed both images: the chart then refuses
+# to render, so nothing is deployed with an image that does not exist.
+# The tags are always quoted: a short SHA such as 12345678 or 1234e567 would
+# otherwise be read by YAML as a number.
+backend:
+  image:
+    tag: ""
+frontend:
+  image:
+    tag: ""

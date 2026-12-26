@@ -1,8 +1,19 @@
 # values.yaml - default settings of the sample-app chart.
-# Used by: helm upgrade --install sample-app charts/sample-app -n sample-app
-# (Group 1 installs it with plain Helm, Group 3 hands it over to ArgoCD.)
+# ArgoCD renders the chart with this file and then image-tags.yaml
+# (argocd/apps/sample-app.yaml). image-tags.yaml holds only the two image tags
+# and is written by the pipeline (.gitlab-ci.yml, job update-image-tags).
+# A manual render needs both files:
+#   helm template sample-app charts/sample-app -n sample-app \
+#     -f charts/sample-app/values.yaml -f charts/sample-app/image-tags.yaml
 
 imagePullPolicy: IfNotPresent
+
+# The backend and frontend images are in the private GitLab registry. This
+# Secret (type kubernetes.io/dockerconfigjson, read_registry deploy token) is
+# created by scripts/create-cicd-secrets.sh, never stored in Git.
+# Only the backend and frontend pods use it: PostgreSQL comes from Docker Hub.
+imagePullSecrets:
+  - name: gitlab-registry
 
 # The school's images are built to run as root, so runAsNonRoot is not set.
 podSecurityContext:
@@ -13,8 +24,8 @@ securityContext:
 
 backend:
   image:
-    repository: sample-app/backend      # changes to the GitLab registry in Group 3
-    tag: ""                             # empty = appVersion
+    repository: registry.gitlab.com/zeeshankhan-devops/cloud-cartographer/backend
+    tag: ""                             # set in image-tags.yaml, required
   replicaCount: 1
   port: 8080
   # No CPU limit: a limit would hide the real peak in the load test
@@ -32,8 +43,8 @@ backend:
 
 frontend:
   image:
-    repository: sample-app/frontend
-    tag: ""
+    repository: registry.gitlab.com/zeeshankhan-devops/cloud-cartographer/frontend
+    tag: ""                             # set in image-tags.yaml, required
   replicaCount: 1
   port: 3000
   resources:
