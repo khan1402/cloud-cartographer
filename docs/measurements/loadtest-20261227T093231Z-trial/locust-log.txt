@@ -1,0 +1,39 @@
+[2026-12-27 11:32:33,326] student/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-27 11:32:33,377] student/INFO/locust.runners: student_c2af3d280a724c8da9a22789795a71bf (index 0) reported as ready. 1 workers connected.
+[2026-12-27 11:32:33,378] student/INFO/locust.runners: student_95792596b18c428197ede1c613969803 (index 1) reported as ready. 2 workers connected.
+[2026-12-27 11:32:33,384] student/INFO/locust.runners: student_c30ae10212ac4ced8f14bdfa8541f85c (index 2) reported as ready. 3 workers connected.
+[2026-12-27 11:32:33,384] student/INFO/locust.runners: student_3f4dd0a89d80486aa64f49c5107a7126 (index 3) reported as ready. 4 workers connected.
+[2026-12-27 11:32:34,382] student/INFO/locust.runners: Shape test starting.
+[2026-12-27 11:32:34,383] student/INFO/locust.runners: Shape worker starting
+[2026-12-27 11:32:34,384] student/INFO/locust.runners: Shape test updating to 1 users at 5.00 spawn rate
+[2026-12-27 11:32:34,384] student/INFO/locust.runners: Sending spawn jobs of 1 users at 5.00 spawn rate to 4 ready workers
+[2026-12-27 11:32:34,409] student/INFO/locust.runners: All users spawned: {"BrowserUser": 0, "CanaryUser": 1} (1 total users)
+[2026-12-27 11:33:35,759] student/INFO/locust.runners: Shape test updating to 11 users at 5.00 spawn rate
+[2026-12-27 11:33:35,764] student/INFO/locust.runners: Sending spawn jobs of 11 users at 5.00 spawn rate to 4 ready workers
+[2026-12-27 11:33:36,778] student/INFO/locust.runners: All users spawned: {"BrowserUser": 10, "CanaryUser": 1} (11 total users)
+[2026-12-27 11:35:36,802] student/INFO/locust.runners: Shape test updating to 101 users at 5.00 spawn rate
+[2026-12-27 11:35:36,803] student/INFO/locust.runners: Sending spawn jobs of 101 users at 5.00 spawn rate to 4 ready workers
+[2026-12-27 11:35:38,916] student/INFO/locust.runners: Discard spawn message with older or equal timestamp than timestamp of previous spawn message
+[2026-12-27 11:35:38,916] student/INFO/locust.runners: Discard spawn message with older or equal timestamp than timestamp of previous spawn message
+[2026-12-27 11:35:38,916] student/INFO/locust.runners: Discard spawn message with older or equal timestamp than timestamp of previous spawn message
+[2026-12-27 11:35:38,916] student/INFO/locust.runners: Discard spawn message with older or equal timestamp than timestamp of previous spawn message
+[2026-12-27 11:35:51,972] student/INFO/locust.runners: All users spawned: {"BrowserUser": 100, "CanaryUser": 1} (101 total users)
+[2026-12-27 11:37:52,655] student/INFO/locust.runners: Shape test updating to 1 users at 50.00 spawn rate
+[2026-12-27 11:37:52,656] student/INFO/locust.runners: Sending spawn jobs of 1 users at 50.00 spawn rate to 4 ready workers
+[2026-12-27 11:37:53,681] student/INFO/locust.runners: All users spawned: {"BrowserUser": 0, "CanaryUser": 1} (1 total users)
+[2026-12-27 11:38:54,086] student/INFO/locust.runners: Shape test stopping
+[2026-12-27 11:38:54,088] student/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-27 11:38:54,088] student/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-27 11:38:54,088] student/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-27 11:38:54,088] student/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-27 11:38:54,145] student/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-27 11:38:54,146] student/INFO/locust.runners: Worker 'student_c30ae10212ac4ced8f14bdfa8541f85c' (index 2) quit. 0 workers ready.
+[2026-12-27 11:38:54,152] student/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-27 11:38:54,153] student/INFO/locust.runners: Worker 'student_95792596b18c428197ede1c613969803' (index 1) quit. 0 workers ready.
+[2026-12-27 11:38:54,158] student/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-27 11:38:54,159] student/INFO/locust.runners: Worker 'student_3f4dd0a89d80486aa64f49c5107a7126' (index 3) quit. 0 workers ready.
+[2026-12-27 11:38:54,159] student/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-27 11:38:54,159] student/INFO/locust.runners: Worker 'student_c2af3d280a724c8da9a22789795a71bf' (index 0) quit. 0 workers ready.
+[2026-12-27 11:38:54,160] student/INFO/locust.runners: The last worker quit, stopping test.
+[2026-12-27 11:38:54,601] student/INFO/locust.main: Shape test completed, shutting down
+[2026-12-27 11:38:55,700] student/INFO/locust.main: Shutting down (exit code 0)

@@ -717,3 +717,671 @@ warning before the start, and a missing end sample (TODO, no 0 B).
 - Job durations of the warm run (runner page, in the order the jobs were
   started): 19 s, 23 s, 19 s and 12 s, together 73 s. Needed later for the
   GitLab CI cost comparison (compute minutes on hosted runners).
+- Job durations of the cold run (2026-12-26 10:56-11:04 UTC, GitLab jobs
+  page): lint-chart 25 s, build-backend 147 s, build-frontend 203 s,
+  update-image-tags 16 s, together 391 s. Input for
+  `python3 scripts/collect-loadtest-results.py ci-jobs --cold-durations 25,147,203,16`.
+
+## Group 4 - Load test and performance baseline
+
+**Did**
+- `loadtest/locustfile.py` (Locust 2.48.0, FastHttpUser):
+  - browser-like users and the load steps
+  - the canary user (`/api/ping` once per second)
+  - the stop rules, and the phase records `phases.csv`, `phase-stats.csv` and
+    `phase-failures.csv`
+  - a status line every minute and the laptop sampler
+- `loadtest/requirements.txt`: Locust and its 36 libraries, exact versions with
+  SHA-256 hashes, generated with uv 0.14.0.
+- `loadtest/growth-inputs.toml`: the growth assumptions, in one place.
+- `loadtest/README.md`: setup, user model, profiles, run and result files.
+- `scripts/loadtest-create-accounts.py`: 50 test accounts in batches of 10, with a
+  backend restart after each batch. It records:
+  - the connection counts as evidence of the leak
+  - one register with an existing email
+  - the users table sizes (input for the database growth)
+- `scripts/run-loadtest.sh`:
+  - preconditions, then a backend restart
+  - the database and node CPU samplers, started before the idle phase
+  - Locust, then the disk snapshots and the next commands
+- `scripts/collect-loadtest-results.py`:
+  - average and peak per component and phase (queries from
+    `scripts/build-dashboards.py`)
+  - node, database, external and internal traffic
+  - laptop proof, bottlenecks, checks and the growth ESTIMATE
+  - mode `ci-jobs`: CPU and RAM of the CI job pods of the two measured pipelines
+- Versions checked in the official sources on 2026-12-27:
+  - https://pypi.org/project/locust/2.48.0/ (Locust 2.48.0, needs Python 3.11 or newer;
+    the laptop has 3.12.3)
+  - https://pypi.org/project/uv/ (uv 0.14.0, used only to generate the hashes). The
+    SHA-256 of the GitHub release tarball was checked:
+    `5ef09943...216b9`.
+
+**Decisions**
+- User model (assumptions):
+  - think time 5 to 15 s
+  - one visit = arrival + login + 3 reloads of `/session` + logout
+  - 30 % new visitors with an empty cache; each user's first visit is always one
+  - no register requests during the run
+  - the page's 401 on arrival without a token is expected (the frontend sends
+    "Authorization: undefined")
+- Checks on the content, not only the status:
+  - session must return the account's own email
+  - login of a known account must return a token
+  - Reason: when the database fails, the backend answers 200 with an empty user
+    and 401 on login.
+- Load profile, full (about 1 h 45 min):
+  - idle 15 min, 100 users 15 min, 250 / 500 / 750 users 10 min each, 1000 users
+    30 min, cooldown 10 min
+  - ramp 5 users/s; the measured window starts 60 s after the target is reached
+- Trial profile (about 6 min) for the chain test. Its label is always "trial", its
+  summary has a banner, and its numbers are never used in the documents.
+- Success per step: failures below 1 %, p95 of login at most 2 s, other p95 at most 1 s.
+- Automatic stop:
+  - when: more than 10 % failures, or p95 above 10 s, or laptop CPU above 90 %, for 2 min
+  - what follows: the remaining load steps are skipped, the cooldown still runs, and
+    `phases.csv` stays complete
+  - the laptop CPU rule was replaced by the busiest Locust process, see "Load generator on
+    carto-vm" below
+- CPU utilisation is measured against 14 cores (`minikube start --cpus=14`, read with
+  `docker inspect minikube`), not the 16 of the VM. Throttling of the node container
+  comes from its `cpu.stat`. Replaced by 16 cores, see "Change of plan" below.
+- The samplers (database via `kubectl exec`, node CPU via ssh) start before the idle
+  phase, so their own load is part of the baseline.
+- The database sampler counts connections with `ps` in the postgres container:
+  - This works also when all 100 connections are used.
+  - SQL values (WAL, sessions, commits) only when a connection is still possible.
+- Locust runs with `--processes 4` on the laptop (12 logical CPUs). Its CPU and the
+  laptop CPU are recorded, and Locust's CPU warning is checked. Moved to carto-vm, see
+  "Load generator on carto-vm" below.
+- Growth (ESTIMATE, `loadtest/growth-inputs.toml`):
+  - 5000 new accounts per month
+  - daily profile: 8 h at 1000 users + 16 h at 100 users
+  - upper bound: 24 h at 1000 users, always shown next to the profile
+- Test accounts are deleted after the last run. The password file is kept until then.
+- The test logs may stay in Loki (365 days for `sample-app`, 30 days for the ingress).
+
+**Problem**
+- Correction of the plan's code facts: one register request leaks ONE connection, not
+  two.
+  - For a new email, `rows.Next()` of the existence check returns false, and
+    database/sql closes those rows itself. The INSERT through `Query()` is never closed:
+    1 leak.
+  - For an existing email, the SELECT rows are never closed: 1 leak.
+  - Invalid input leaks nothing.
+- On the Locust master, `user_classes_count` is all zeros.
+- The automatic stop takes effect only after the running ramp ends: Locust's `start()`
+  finishes a started ramp (at most 50 s in the full profile).
+- In the collector test, a sampler row exactly at a phase boundary was counted in two
+  phases.
+- `du` in the disk snapshot returns an error when Prometheus or Loki deletes a file while
+  du reads the folder. With `set -e` and `pipefail`, the run script then stopped, before
+  the test or after it, without the next steps.
+- Trial run (2026-12-27 09:32-09:39 UTC, label trial, not for the report):
+  - Node container CPU, throttling and RAM were "TODO: measure" in every phase.
+    kube-prometheus-stack drops cAdvisor series without a pod
+    (cAdvisorMetricRelabelings, "Drop cgroup metrics with no pod"), so `id="/"` never exists.
+  - Docker CPU limit of the node container: NanoCpus 0, and `nr_periods` stayed 0. So
+    Docker sets no CPU quota on the node container: 14 cores is the calculation basis
+    (`minikube start --cpus=14`), not an enforced limit, and throttling cannot happen.
+  - CI job pods without a series were shown as "TODO: measure", and the TODO list had queries
+    of several thousand characters.
+  - Idle: Locust 33 requests, access log 52 (5 page loads more). Cooldown: Locust 110,
+    access log 64.
+  - Check with the trial files:
+    - Cooldown: Locust's reporting delay. Workers report every 3 s. After the cooldown start
+      (09:37:53), the Locust total still rose by 48 within 2 s with only the canary running:
+      these were requests of the last seconds of users-100.
+    - Idle: not Locust (Locust has no request at start-up, and its idle count was right).
+      The 5 extra requests were the first page loads (/, config.js, css, js, all 200) of the
+      users-10 ramp. Locust starts the 5 users of the first second in one batch (5 at
+      09:33:36). The phase times are whole seconds, and the VM clock was up to 0.361 s behind
+      the laptop (the measured offset includes the ssh delay). So these page loads fell inside the server-side idle window.
+
+**Fix**
+- The leak fact is corrected here and in the account script.
+- Browser users = `user_count - 1` (the canary).
+- The stop delay is documented in `loadtest/README.md`. The skipped phases are marked
+  "not run" with the reason.
+- Sampler windows are half-open (start <= time < end).
+- Node container from the cgroup sampler of `run-loadtest.sh` (the monitoring is unchanged).
+  One `docker exec` per 15 s reads `cpu.stat`, `cpu.max`, `memory.current` and
+  `memory.stat` (anon, file, inactive_file).
+  - CPU = usage_usec rate; the peak is the highest average over a span of at least 60 s.
+  - Utilisation is calculated against 14 cores.
+  - Throttling = throttled_usec rate; with cpu.max "max" the summary says "no CPU quota".
+  - RAM = memory.current - inactive_file.
+  - The summary names this source. `run-info.json` records the CPU basis (14) and the
+    Docker limit as found, separately.
+  - Tested offline: the read and parse chain with fake cgroup files, and the collector
+    with known sampler values.
+- CI job pods without a series: "no job running", not in the TODO list. The TODO list
+  cuts each query at 150 characters; the full query stays in `collected-queries.json`.
+- Phase borders:
+  - every server-side window ends 5 s before the phase end
+  - the cooldown window starts 10 s after its hold (`locustfile.py` and the collector)
+  - idle and cooldown requests/s and failures come from `locust_stats_history.csv` in
+    the same window as the server side
+  - windows shorter than 20 s are skipped (the trial idle window, now 25 s, is kept)
+- Collector test with a local Prometheus and Loki: 68 of 68 checks passed. Rerun on a copy
+  of the trial files (live Prometheus over HTTP, no Loki, no kubectl):
+  - idle 27 requests in 25 s and cooldown 48 in 46 s: only the canary
+  - node CPU 1.122 / 1.223 / 1.641 / 1.090 cores (8.01 to 11.72 % of 14)
+  - throttling 0.00 % (no CPU quota)
+  - RAM TODO, because the trial sampler did not yet save the memory files
+- `disk_snapshot` keeps the sizes that du printed, writes du's error lines as comments
+  and a `# WARNING` line (exit code) into the snapshot file, prints a warning and goes on.
+  The same for a failed df. Tested offline with a fake du error (exit code 1) and a fake
+  df error (exit code 255): the script went on, and the collection script read only the
+  real sizes.
+
+**Offline tests** (2026-12-27; no cluster)
+- Locust file against a local mock of the app:
+  - modes: normal, empty user, login 401, 502, slow; ETag and 304
+  - trial at time scale 6: all phases done
+  - full at time scale 20 with 502s from users-500:
+    - automatic stop at 50.1 % failures
+    - users-750 and users-1000 marked "not run"
+    - the cooldown done; Locust exit code 1
+  - empty user and login 401 counted as failures with their own names
+  - interrupt with Ctrl+C: the running phase "interrupted", the rest "not run"
+  - trial at real speed, end to end with the collector
+- Collector against a local Prometheus 3.17.0 (TSDB built with `promtool tsdb
+  create-blocks-from openmetrics`) and a local Loki 3.7.11, both with known values,
+  and a fake kubectl:
+  - 57 of 57 checks passed: every value was checked, together with the "TODO: measure"
+    and "no series" cases, the trial banner, the growth calculations and the ci-jobs mode.
+- ruff, shellcheck and `bash -n`: clean.
+
+**Change of plan: one short run over Wi-Fi** (2026-12-27)
+
+*Did*
+- New profile "short", the default of `run-loadtest.sh` and of `locustfile.py`:
+  - idle 5 min, 100 users 5 min, 500 users 5 min, 1000 users 15 min, cooldown 5 min
+  - warm-up 60 s; the user model and the stop rules are unchanged
+  - measured windows: 235 s per step, 835 s at 1000 users, cooldown 285 s
+  - Locust takes about 39 min (2100 s of holds + 220 s of ramps); the whole script
+    about 42 min
+  - `--full` keeps the full profile; `--trial` is unchanged
+- PASS/FAIL from the server times. Per path in the ingress access log, the p95 of
+  `upstream_response_time` must be at most 2 s for `/api/login` and at most 1 s for every
+  other path. The p95 of `request_time` is shown next to it.
+  - The Locust tables stay in the summary, marked "includes Wi-Fi".
+  - The onset of the p95 limit is also calculated from the server times: a Loki range query,
+    every 10 s, of the p95 per path over the last 30 s, above the limit for 30 s in a row.
+  - The failure onset stays on the Locust history; the summary says that it includes both
+    kinds of failure.
+- Failures split into two groups:
+  - HTTP errors (the server answered with an error code or a wrong content) decide, with the
+    same 1 % limit as before
+  - connection errors (no complete answer) are shown apart and do not decide
+  - `locustfile.py` writes "connection error: <type>: <text>" for them
+  - a new summary section compares the connection errors of each phase with the server
+    side: Locust requests against access log lines, status 499, ingress `[error]` lines, and
+    frontend `[error]` and `worker_connections` lines. It names "fits the Wi-Fi" only when
+    the server logs show no trace.
+- Preflight of `run-loadtest.sh`:
+  - 100 pings to carto-vm (0.2 s apart, 20 s). Loss and rtt min / avg / max / mdev go to
+    `run-info.json` (`network_to_vm`) and the summary header. A warning only, from 1 % loss
+    or 20 ms average.
+  - One read of the node cgroup files with the sampler's own command and parser. A missing
+    value of the 9 stops the run before the start, so no second trial run is needed. The
+    values go to `run-info.json` (`node_cgroup_preflight`).
+- CPU basis 16 cores instead of 14 (`run-loadtest.sh`, collector default and texts).
+- `run-loadtest.sh` prints the next steps also when Locust stopped before it wrote
+  `phases.csv`.
+- `loadtest/README.md`: short profile, the new rule, the failure groups, the preflight, and
+  the section "Limits of this method".
+
+*Decisions*
+- Response times from the server log, because the load generator is on Wi-Fi (ping to
+  carto-vm 3 to 160 ms, about 2 % loss). A client time with such a network would decide
+  PASS/FAIL by the Wi-Fi, not by the application.
+- Connection errors do not decide. They are shown in every table, and their share is added to
+  the result of a step from 1 %. Reason: the request did not get an answer, so the server time
+  cannot be judged, and the cause is checked in the server logs first.
+- CPU basis 16 cores: the node container has no CPU quota (Docker NanoCpus 0, cpu.max "max",
+  nr_periods stays 0 in the trial). So it can use all 16 vCPUs of the VM, and
+  `minikube start --cpus=14` is not applied as a limit. With 14, the utilisation would be too
+  high by a factor of 16 / 14.
+- The stop rules stay on the Locust values: they protect the run (and the laptop), they are
+  not the result.
+
+*Limits of this method*
+- One short run: each step is measured once (235 s; 835 s at 1000 users). No second run
+  shows how much the values vary.
+- The load generator is on Wi-Fi. The Locust times and the connection errors include this
+  network.
+- Response times come from the server log. `upstream_response_time` is the time from the
+  ingress to the answer of the frontend or backend. `request_time` also includes reading the
+  request and sending the answer. Neither includes the network between the laptop and the
+  ingress, so the time a real user waits is not measured.
+- "Fits the Wi-Fi" for connection errors is a conclusion from missing server traces, not a
+  proof.
+
+*Problem*
+- Offline test: the expected 401 of `/api/session` without a token was reported as a
+  connection error. FastHttpUser sets `r.error` also for HTTP error codes
+  (`LocustBadStatusCode`, which is a subclass of ConnectionError, with the real status code).
+- Offline test with a mock that closes 20 % of the connections without an answer: most of
+  the dropped GETs did not become failures. geventhttpclient sends an idempotent request
+  (GET) once more when the connection closes without an answer (RFC 9110 9.2.2), and does not
+  do this for a POST. So a GET connection error means that both tries failed, and the access
+  log can have more lines than Locust has requests.
+- `run-loadtest.sh` ended without the next steps when `phases.csv` was missing (Locust
+  stopped at once): `column` and `cat` failed under `set -e`.
+
+*Fix*
+- Connection error = status 0, or an error that is not `LocustBadStatusCode`. The collector
+  sorts the error texts with the "connection error:" prefix and, for texts without it, with
+  the names of the connection exceptions.
+- The retry is documented in `loadtest/README.md`. The "Locust minus access log" column of
+  the connection section shows the difference in both directions.
+- `run-loadtest.sh` checks that `phases.csv` exists before it prints it.
+
+*Offline tests* (2026-12-27; no cluster)
+- Collector against the local Prometheus 3.17.0 and Loki 3.7.11 with known values: 111 of
+  111 checks passed, among them:
+  - server rule: users-100 PASS with a Locust login p95 of 2500 ms, because the server p95 is
+    0.500 s; users-250 FAIL with server login p95 2.500 s > 2 s and HTTP errors 15.00 %
+  - rule borders: HTTP 0.99 % and login 2.000 s and ping 1.000 s = PASS; HTTP 1.00 % = FAIL;
+    `/api/session` 1.001 s = FAIL; login 2.001 s = FAIL; 90 % connection errors only = PASS
+    with the note; no server times = TODO
+  - split: users-100 5 HTTP errors (0.032 %) and 234 connection errors (1.500 %), with and
+    without the "connection error:" prefix; users-250 1500 and 30
+  - connection section: users-100 "no trace" (no 499, no error lines); users-250
+    "server-side trace: 3 x 499, 1 ingress [error]"
+  - p95 onset from the server times at T0+1900 with 250 users (the Locust p95 above 2 s at
+    T0+1100 is no longer the onset)
+  - CPU basis 16: 7 cores = 43.75 %; the ping line in the header
+  - growth tables with the short profile's 100 / 500 / 1000 users: 5,184,000 user requests
+    per day in the daily profile, 12,960,000 in the upper bound, no TODO
+- Locust file against the mock app (trial profile, time scale 6, 2 processes): mode "reset"
+  gave only connection errors (34), mode "err502" only HTTP errors (111 and 742); the split of
+  the collector agreed with Locust's failure count in both.
+- `run-loadtest.sh` with a fake ssh, kubectl, ping and cgroup files: ping 2 % loss = warning,
+  run goes on; `inactive_file` missing = stop; no cgroup files = stop with the 9 names;
+  `run-info.json` with `network_to_vm`, `node_cgroup_preflight` and the basis 16.
+
+**Run loadtest-20261227T175636Z-run: TEST SETUP LIMITED (Wi-Fi and VM nginx) - NOT FOR THE REPORT** (2026-12-27)
+
+*Did*
+- The short run from the laptop over Wi-Fi, 2026-12-27 17:56:39 to 18:21:44 UTC. The
+  1000-user step was stopped automatically 30 s into its measured window (18:16:29 UTC,
+  "p95 11000 ms > 10000 ms for 120 s").
+- The files in `docs/measurements/loadtest-20261227T175636Z-run/` are kept unchanged. The
+  summary starts with the banner "TEST SETUP LIMITED (Wi-Fi and VM nginx) - NOT FOR THE
+  REPORT" (first "NETWORK-LIMITED", corrected after the nginx log was read). The collector adds it
+  again on every new collect (`NOT_FOR_REPORT` in `scripts/collect-loadtest-results.py`). Its
+  numbers are not used in the documents.
+
+*Problem* (evidence from the summary of this run and from the VM nginx log)
+- Result: up to 500 users the Wi-Fi was the limit (slow downloads, no nginx errors). During
+  the ramp to 1000 users and at 1000 users there were two limits: the Wi-Fi and the
+  connections of the VM nginx. The application was not the limit (no HTTP 5xx, login p95
+  0.216 s).
+- Server side normal: server login p95 0.239 s at 500 users and 0.216 s at 1000 users, no
+  HTTP errors, node container CPU peak 23.41 % of 16 cores at 1000 users.
+- Client side slow: the Locust p95 of all requests at 1000 users was 22000 ms, the login p95
+  7200 ms (server `request_time` 216 ms).
+- Throughput too low for the user model (about 0.29 requests/s per user): 122.7 requests/s
+  at 500 users and 147.1 requests/s at 1000 users. The user model gives about 145 and 290.
+  This is an ESTIMATE: 0.29 x 500 = 145, 0.29 x 1000 = 290.
+- The laptop received 121.12 MiB in the 235 s window at 500 users and 13.24 MiB in the 25 s
+  window at 1000 users. That is 121.12 / 235 = 0.52 MiB/s and 13.24 / 25 = 0.53 MiB/s: no
+  more at twice the users.
+- The laptop was not busy: CPU peak 2 % (500 users) and 4 % (1000 users) of all cores,
+  busiest Locust process 3 % and 4 %.
+- Ping before the run: 0 % loss, average 5.483 ms. So the ping did not show the limit; it was
+  the throughput of the Wi-Fi under load.
+- The VM nginx (TCP forwarder) was also a limit, from the ramp to 1000 users on.
+  `/var/log/nginx/error.log` on carto-vm (read manually, it is not in Loki) has 791 lines
+  "worker_connections are not enough", all from this run, per minute (UTC): 18:13 51,
+  18:14 311, 18:15 202, 18:16 227. None earlier, so none during the 100 and 500 user steps.
+  The ramp from 500 to 1000 users started at 18:13:19. The limit was 768 connections per
+  worker, 16 workers (Ubuntu default). Each forwarded connection uses 2 of them.
+- A second problem in the same run: the database sampler wrote 0 connections when
+  `kubectl exec ... ps` failed. Rows at 18:13:40, 18:14:02, 18:14:41, 18:15:13 and 18:15:55
+  show 0. At 18:14:22 `ps` gave 0 while the SQL query worked (`numbackends` 5). A failed read
+  looked like a measured 0. The kubectl failures are in the same minutes as the nginx
+  errors, and kubectl uses the same VM nginx (port 8443 to the Kubernetes API). This is a
+  likely cause, not proven.
+
+*Fix*
+- The load generator moves to carto-vm, see the next block.
+- The VM nginx limits are raised (live change below) and checked before every run.
+- The database sampler writes empty values when kubectl fails or `ps` gives no output. The
+  collector shows "unknown" for an empty value.
+
+**Load generator on carto-vm** (2026-12-27)
+
+*Did*
+- Locust runs on carto-vm itself (user devops), outside the Minikube container, in the tmux
+  session "loadtest". The run goes on when the laptop sleeps or loses Wi-Fi. The short
+  profile and the user model are unchanged.
+- New `scripts/loadtest-vm.sh` (on the laptop): `setup`, `start [--trial|--full] [--label]`,
+  `status`, `attach`, `fetch [RUN]`, `disk-later RUN`, `cleanup [--force]`.
+  - `setup` installs into the home folder of devops: uv 0.14.0 (SHA-256 checked before the
+    install), Python 3.12.16 through uv, the hash-pinned Locust venv, the files the test needs,
+    `VERSION.json` and the accounts file (mode 600, through ssh stdin). It adds a marked
+    block with `app.192.168.0.122.nip.io` and `prometheus.192.168.0.122.nip.io` to
+    `/etc/hosts`, so the test needs no internet DNS.
+  - `cleanup` removes all of this again.
+- `scripts/run-loadtest.sh` runs completely on carto-vm, with local docker, kubectl and
+  minikube instead of ssh. It refuses to run outside tmux or without the local Minikube
+  container.
+- Stop rule: the busiest Locust process above 90 % of one core (instead of the laptop CPU),
+  together with the unchanged rules (failures above 10 %, p95 above 10 s, 2 min in a row).
+- New sampler `loadgen-sampler.csv` every 5 s: CPU and RAM of carto-vm and of all Locust
+  processes (count, CPU sum, busiest process, RSS sum, largest RSS). The summary has a section
+  "Load generator (Locust on carto-vm)". It says that the node-exporter VM values include
+  Locust and the per-pod and node cgroup values do not.
+- `run-info.json` has `load_generator` (host, path, include / exclude flags). The collector
+  writes its texts from it. A run without this key is the laptop over Wi-Fi, so old runs keep
+  their old texts. For carto-vm runs, "includes Wi-Fi" and the laptop network columns are
+  gone. External traffic comes from the access log and the ingress counters.
+- PASS/FAIL stays on the server times. On carto-vm, connection errors count in the 1 % rule
+  together with the HTTP errors.
+- Preflight: the ping is replaced by
+  - the open-files limit for Locust (hard at least 10000; the soft limit is raised to 10000)
+  - the VM nginx: `worker_connections` and "Max open files" of each worker, the local port
+    range and the conntrack table
+  - the name check (both names point to 192.168.0.122)
+  The clock check is gone: Locust and the cluster use the same clock.
+- `loadtest/README.md`: method, preflight, limits and cleanup.
+
+*Decisions*
+- The names point to 192.168.0.122, not to the Minikube IP. So Locust uses the same way as an
+  external user (VM nginx, then Ingress), and the ingress access log and counters see all of
+  the traffic.
+- Connection errors count in the rule: without Wi-Fi in between, a lost connection is a
+  problem of the VM nginx, the Ingress or the application.
+- Forwarder rule per worker: each forwarded connection uses 2 nginx connections, and nginx
+  does not guarantee an even spread over its workers. So each worker must hold
+  2 x (users + 1 canary) x 1.25 = 2503 connections for 1000 users. The Ubuntu default
+  `worker_connections 768` is too low; the script stops and prints the fix
+  (`worker_rlimit_nofile 8192;`, `worker_connections 4096;`, `sudo nginx -t`, reload).
+  The change of nginx is a manual live change; `scripts/setup-cluster.sh` is not changed.
+- Python 3.12 from uv in the home folder: the system Python 3.10 of carto-vm stays unchanged
+  and no sudo is needed for it.
+- Versions (checked 2026-12-27):
+  - uv 0.14.0, newest on PyPI (https://pypi.org/project/uv/). SHA-256 of
+    `uv-x86_64-unknown-linux-gnu.tar.gz`
+    `5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9`, from
+    https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz.sha256
+  - Python 3.12.16, newest 3.12 on https://www.python.org/downloads/. uv downloads the
+    python-build-standalone 20261215 build and checks its SHA-256
+    (`482ab7e324d42b0701f9ae88a8a86e9591b84a9a89d69e91d760796474609aad`), the same value
+    as the SHA256SUMS of that release.
+
+*Limits of this method*
+- Locust shares carto-vm with the cluster: CPU, RAM and the VM nginx. The Locust sampler
+  shows its share.
+- No internet path: the time a real user waits on the internet is not measured.
+- One short run, each step measured once.
+
+*Problem*
+- Offline test: `VERSION.json` said "no" uncommitted changes when Git was not available.
+- Offline test: `cleanup` left `~/.local/share/uv` (the Python builds of uv).
+- Offline test: `cleanup` ended without a message when carto-vm had no run folder: `ls`
+  failed, and `pipefail` with `set -e` stopped the script.
+
+*Fix*
+- `VERSION.json` says "unknown" without Git.
+- `cleanup` also removes `~/.local/share/uv` and `~/.cache/uv`, but only if `setup`
+  installed uv (marker file).
+- The run listing of `cleanup` ends with `|| true`, with a comment why.
+
+*Offline tests* (2026-12-27; no cluster, no carto-vm)
+- Collector against the local Prometheus 3.17.0 and Loki 3.7.11: 132 of 132 checks passed,
+  among them:
+  - carto-vm rule borders: 50 HTTP + 49 connection errors = PASS; 50 + 50 = FAIL with both
+    parts; 100 connection errors only = FAIL
+  - a carto-vm run: no "includes Wi-Fi", no laptop columns, the load generator section with
+    known values (CPU 1.506 / 2.500 cores, busiest process 85 %, RSS 400.0 / 400.0 MiB, 5
+    processes, VM CPU 20 / 35 %), the include / exclude texts, the nginx log in the
+    connection finding, "unknown" backend connections
+  - the "not for the report" banner only on `loadtest-20261227T175636Z-run`
+  - the laptop-mode checks of before still pass
+- `run-loadtest.sh` on a fake carto-vm (fake docker, kubectl, minikube, nginx config and
+  `/proc`): all OK (soft limit 1024 raised to 10000); stop with the fix hint for nginx 768,
+  nginx open files 1024, no nginx, wrong DNS, no tmux, hard limit 4096 and a full conntrack
+  table; trial (100 users need 253) OK with nginx 768. Full fake runs: `run-info.json` with
+  `load_generator`, `open_files`, `forwarder` and the Git values of `VERSION.json`;
+  `db-sampler.csv` with counts when `ps` works and empty counts when it fails.
+- `loadtest-vm.sh` with a fake ssh (local fake home, sudo, getent, tmux on its own socket, a
+  local mirror for uv and Python): setup installs everything, the accounts file is mode 600
+  and never in the ssh log; a second setup changes nothing and leaves one hosts block; a
+  wrong uv hash stops the install; start, status, fetch (refused while running), disk-later
+  and cleanup ("no" removes nothing, "yes" removes everything) work.
+- Locust against the mock app (trial profile, time scale 6, `--processes 4`):
+  `loadgen-sampler.csv` shows 5 processes; with the limit set to 0.5 % in a copy, the stop
+  "busiest Locust process CPU 2 % > 0 % for 20 s" came, and the cooldown still ran.
+- ruff, shellcheck and `bash -n`: clean.
+
+**Fixes before the live run on carto-vm** (2026-12-27)
+
+*Problem*
+- Forwarder check: `pgrep -f '^nginx: worker process'` on carto-vm also finds the nginx
+  workers of the ingress controller and of the frontend. They run in the Minikube container,
+  but their processes are visible on the VM, with other open-files limits. The check could
+  stop because of a foreign worker, or count the wrong workers.
+- `run-loadtest.sh` needs jq (and column, getent, timeout and others) on carto-vm, but the
+  tool check of `loadtest-vm.sh setup` did not look for them. The run would only stop after
+  the setup, in tmux.
+- A new VM from `scripts/setup-cluster.sh` gets the Ubuntu nginx defaults
+  (`worker_connections 768`, 1024 open files per worker), too low for 1000 users.
+
+*Fix*
+- `run-loadtest.sh` takes the master PID of the VM nginx from its pid file (the `pid` line of
+  `/etc/nginx/nginx.conf`, else `/run/nginx.pid`). The workers are the processes with this
+  parent PID (`PPid` in `/proc/<pid>/status`) whose title starts with "nginx: worker process",
+  without "shutting down" (old workers after a reload). It stops when the pid file has no
+  running master or the master has no worker. `pgrep` is no longer used.
+- `run-loadtest.sh` has one `TOOLS=(...)` line. `loadtest-vm.sh setup` reads this line and
+  adds its own tools (tmux, sudo, tee, mktemp, install, tar, gzip, sha256sum, head, tail,
+  sort, basename). If one is missing on carto-vm, the setup stops before it copies anything
+  and prints the install command, for example
+  `ssh -t carto-vm 'sudo apt-get install -y bsdextrautils jq'`. docker, kubectl and minikube
+  are named as tools of `scripts/setup-cluster.sh`.
+- `scripts/setup-cluster.sh` sets `worker_rlimit_nofile 8192;` (main context) and
+  `worker_connections 4096;` (events block) in `/etc/nginx/nginx.conf`: a line that exists
+  gets the value, a missing line is added. Then `nginx -t` and the restart as before.
+
+*Offline tests* (2026-12-27; no cluster, no carto-vm)
+- Fake `/proc`: VM nginx master 100 with workers 101 and 102 (8192 open files), an old worker
+  103 "shutting down" (1024), and a foreign master 200 (the ingress controller) with workers
+  201 and 202 (1024):
+  - short profile (1000 users, need 2503): 2 workers found (101, 102), 4096 usable, OK
+  - pid file of the foreign master: stop, "open files 1024 -> 1008 usable, need 2503"
+  - worker 101 at 1024: stop with the same message and the fix
+  - only the shutting-down worker left: stop, "has no worker process"
+  - pid file with a PID that does not run, and no pid file: stop, "VM nginx not running"
+  - pid file from the `pid` line of the config and from `NGINX_PID_FILE`: both work
+- `loadtest-vm.sh setup` with a fake ssh and a fake PATH on "carto-vm": without jq and
+  column it stops with `sudo apt-get install -y bsdextrautils jq`; without docker it names
+  `scripts/setup-cluster.sh`; nothing is copied in both cases. With all tools it goes on to
+  the copy.
+- The nginx part of `setup-cluster.sh` (without sudo, on copies): the Ubuntu default config,
+  a config without `worker_connections` and one without an `events` block all get both
+  values; a second run gives the same file. Not tested with a real `nginx -t` (no nginx
+  offline); the script runs `nginx -t` before the restart.
+- shellcheck and `bash -n`: clean.
+
+**Live change on carto-vm** (2026-12-27 19:00 UTC, made manually)
+- jq 1.6 installed (Ubuntu package), because `run-loadtest.sh` needs it.
+- `/etc/nginx/nginx.conf`: `worker_rlimit_nofile 8192;` and `worker_connections 4096;`. Backup
+  of the old file: `/etc/nginx/nginx.conf.bak`. nginx reloaded.
+- Checked after the reload: all 16 workers of the VM nginx have 8192 open files.
+- `scripts/setup-cluster.sh` sets the same values, so a new VM gets them too.
+- Offline check of jq 1.6: `run-loadtest.sh` has two jq commands (the forwarder values and
+  `run-info.json`). jq 1.6 refused `$label`: "label" is a keyword in jq 1.6 (not in 1.7 and
+  later), so the script would have stopped at the start. The variable is now `$lbl` and the
+  key is quoted. With the official jq 1.6 binary
+  (https://github.com/jqlang/jq/releases/download/jq-1.6/jq-linux64) and jq 1.8.2 on the
+  fake carto-vm, `run-info.json` is identical (without the time fields).
+
+**Live results: run loadtest-20261227T191339Z-run** (valid, for the report)
+
+Source of every number in this block:
+`docs/measurements/loadtest-20261227T191339Z-run-summary.md` (raw files in
+`docs/measurements/loadtest-20261227T191339Z-run/`). Values computed from it are marked
+ESTIMATE with the calculation.
+
+- Date: 2026-12-27 19:13:42 to 19:52:20 UTC. Profile short: idle 5 min, 100, 500 and 1000
+  users (5, 5 and 15 min), cooldown 5 min. Locust 2.48.0 on carto-vm, 4 worker processes.
+- Measured windows (window start to 5 s before the phase end): 236 s at 100 users, 235 s at
+  500 users, 836 s at 1000 users (19:33:04 to 19:47:00 UTC).
+- Requests: 348,580 in the whole run (Locust, `locust_stats.csv`, row "Aggregated"), 0
+  failures. HTTP errors 0 and connection errors 0 in every step.
+- Result: PASS at 100, 500 and 1000 users. No limit was reached: the failure onset and the
+  p95 onset were "not reached in this run", no HTTP 5xx, no "too many clients", no
+  `worker_connections` lines of the frontend, no ingress `[error]` lines. The VM nginx log
+  still has only the 791 lines of the earlier run, so no new ones.
+- No second run is planned. Each step was measured once (see "Limits of this method").
+
+Load and server times (ingress access log, p95 of `upstream_response_time`):
+
+| users | requests/s (Locust) | logins/s | p95 `/api/login` | highest p95 of another path |
+|---|---|---|---|---|
+| 100 | 29.3 | 1.648 | 0.212 s | `/static/js/main.caa52fa9.js` 0.006 s |
+| 500 | 144.5 | 8.281 | 0.211 s | `/static/js/main.caa52fa9.js` 0.006 s |
+| 1000 | 286.9 | 16.580 | 0.214 s | `/api/session` 0.007 s |
+
+logins/s = `/api/login` lines of the access log / window: 389 / 236, 1946 / 235,
+13861 / 836 (ESTIMATE of the rate, calculation shown). The growth table of the summary uses
+16.589 logins/s at 1000 users (Locust).
+
+CPU and RAM per component at 1000 users (average / peak; CPU in millicores, RAM in MiB;
+every phase is in the summary):
+
+| component | CPU idle avg | CPU 1000 users avg / peak | RAM 1000 users avg / peak |
+|---|---|---|---|
+| backend | 2.6 | 3316.9 / 3559.1 | 9.6 / 10.2 |
+| frontend | 0.2 | 55.2 / 59.2 | 4.2 / 4.7 |
+| postgres | 64.4 | 109.1 / 119.1 | 42.2 / 44.2 |
+| ingress-nginx | 6.8 | 271.9 / 286.2 | 226.6 / 227.3 |
+| prometheus | 84.7 | 81.0 / 94.6 | 309.5 / 315.7 |
+| grafana | 44.3 | 41.4 / 49.9 | 560.6 / 560.8 |
+| loki | 24.4 | 37.7 / 43.4 | 162.5 / 176.6 |
+| alloy | 55.2 | 115.9 / 122.7 | 96.3 / 96.5 |
+| postgres-exporter | 6.1 | 5.9 / 8.0 | 11.4 / 12.4 |
+| other monitoring (operator, kube-state-metrics, node-exporter) | 20.4 | 18.9 / 22.9 | 62.9 / 64.9 |
+| gitlab-runner manager | 14.8 | 12.8 / 22.9 | 97.4 / 101.7 |
+| argocd | 23.3 | 26.1 / 86.0 | 229.3 / 261.8 |
+| coredns | 6.6 | 8.2 / 9.3 | 24.3 / 26.1 |
+| kube-apiserver | 166.2 | 152.7 / 198.0 | 690.9 / 730.0 |
+| etcd | 66.8 | 62.0 / 71.1 | 87.0 / 93.1 |
+
+No CI job ran during the run ("no job running" in every phase).
+
+Node and VM (average / peak):
+- Node container CPU: 1.149 / 1.180 cores idle, 5.188 / 5.328 cores at 1000 users, that is
+  32.43 % / 33.30 % of 16 cores. No throttling (no CPU quota).
+- Node container RAM (memory.current - inactive_file): 3316.7 / 3351.2 MiB idle,
+  3353.4 / 3424.7 MiB at 1000 users.
+- VM CPU busy (node-exporter, includes Locust): 5.879 / 6.041 cores at 1000 users. VM RAM
+  used 4539.8 / 4600.3 MiB. CPU pressure 0.026 / 0.029, memory and I/O pressure 0.
+- Locust at 1000 users: 0.445 / 0.504 cores for all 5 processes, busiest process 14 % of
+  one core, RSS 265.2 / 265.7 MiB. So Locust was not the limit.
+- Disk sda at 1000 users: write 451.2 / 505.0 KiB/s, busy 0.018 / 0.021.
+- Database: 87.058 / 89.200 transactions/s at 1000 users; at most 4 of 100 connections
+  (ps); cache hit ratio 1.000; size 7.46 MiB; WAL 0 B/s (the test only reads).
+
+External traffic (client <-> ingress, window of each step; access log):
+
+| users | requests (access log) | response bodies | requests incl. headers | ingress out ESTIMATE (pod counters) |
+|---|---|---|---|---|
+| 100 | 6914 | 22.44 MiB | 2.43 MiB | 28.81 MiB |
+| 500 | 33977 | 139.94 MiB | 12.05 MiB | 152.15 MiB |
+| 1000 | 239771 | 960.52 MiB | 85.26 MiB | 1.00 GiB |
+
+Peak of the ingress ESTIMATE at 1000 users: 574.5 KiB/s in, 1411.3 KiB/s out.
+
+Growth (ESTIMATE, `loadtest/growth-inputs.toml`, calculations in the summary):
+- Daily profile (8 h at 1000 users, 16 h at 100 users): 9,863,194 user requests per day,
+  300,005,472 per month; response bodies 37.66 GiB per day, 1145.57 GiB per month; requests
+  3.45 GiB per day, 104.84 GiB per month; sample-app logs 40.14 GiB per month uncompressed,
+  481.65 GiB kept for 365 days; Prometheus 6.51 GiB for 30 days.
+- Upper bound (24 h at 1000 users): 2948.66 GiB of response bodies and 261.73 GiB of requests
+  per month; sample-app logs 1201.95 GiB kept for 365 days.
+- Database: 204.0 B per account, 996.09 KiB per month with 5000 new accounts.
+- TODO: measure - Loki stored / received (compression ratio). Command, at least 2 h 15 min
+  after the end, on the WSL laptop:
+  `bash scripts/loadtest-vm.sh disk-later loadtest-20261227T191339Z-run`, then
+  `python3 scripts/collect-loadtest-results.py run docs/measurements/loadtest-20261227T191339Z-run`.
+  (The summary text still names the old command `run-loadtest.sh --disk-later`.)
+
+Note on "uncommitted changes: no" in the header of this summary: wrong. The copied files
+(`loadtest/locustfile.py`, `loadtest/requirements.txt`, `scripts/run-loadtest.sh`) were not
+in Git yet (untracked), and `loadtest-vm.sh` checked only tracked files
+(`git status --untracked-files=no`). The SHA-256 values in `run-info.json`
+(`files_version.sha256`) identify the files that ran: they are the same as the files in the
+working tree on 2026-12-27 after the run (`d8829986…`, `7effdd1a…`, `8fadcd11…`). The run
+files stay unchanged.
+- Fix: `loadtest-vm.sh` uses `--untracked-files=all`, so an untracked copied file counts as
+  uncommitted. Offline test with the extracted VERSION.json code: this repo (files untracked)
+  = "yes"; a test repo with the files committed = "no"; one file changed = "yes"; only another
+  untracked file = "no"; no commit = "unknown".
+
+**Bottlenecks and scaling limits** (run loadtest-20261227T191339Z-run, unless named)
+
+None of these limits was reached in the test (0 failures, p95 within its limit, no
+saturation signal). Each one is the next limit when the load grows.
+
+1. Backend CPU, from bcrypt at login (measured trend; limit not reached).
+   - Evidence: backend CPU average 340.3, 1733.2 and 3316.9 millicores at 1.648, 8.281 and
+     16.580 logins/s. Per login (ESTIMATE, all backend CPU counted as login CPU, so an upper
+     bound): 0.3403 / 1.648 = 0.206, 1.7332 / 8.281 = 0.209, 3.3169 / 16.580 = 0.200 CPU s.
+     The value stays the same at every step, so the CPU grows linearly with the logins.
+   - Cause: `app/backend/packages/utils/utils.go` checks the password with
+     `bcrypt.CompareHashAndPassword`; the hashes are made with cost 10.
+   - The other backend paths are cheap: p95 of `/api/session` 0.007 s, `/api/logout`
+     0.004 s at 1000 users. The login p95 stayed at 0.211 to 0.214 s, so no queue formed.
+   - Not reached: the backend has no CPU limit and one replica, and it used 3.3 cores of the
+     16 of the VM. The test did not show where one replica stops scaling.
+2. The JavaScript file is most of the external traffic, and it is not compressed (measured).
+   - Evidence: at 1000 users `/static/js/main.caa52fa9.js` sent 934.07 MiB of the
+     960.52 MiB response bodies of the access log: 934.07 / 960.52 = 97.2 %. Per download
+     934.07 MiB / 4212 = 227.1 KiB, the same in every step (21.73 MiB / 98, 136.16 MiB / 614).
+   - Cause: `app/frontend/config/nginx.conf` replaces the whole nginx config and has no `gzip`
+     line (the nginx default is off). Locust sends `Accept-Encoding: gzip, deflate, br` like a
+     browser, so the size is what a browser gets. The ingress does not compress either.
+   - Effect: external traffic (egress cost) grows with the new visitors (30 % of the visits)
+     and not with the API calls. This is a cost driver, not a speed limit: the p95 of the
+     file was 0.006 s. Not changed: `app/` stays as it is.
+3. Database connection leak (measured before the run; not reached in the test).
+   - Evidence: `docs/measurements/loadtest-accounts-20261227T092948Z.txt`: every register
+     request kept one more backend connection (+10 per batch of 10, +1 for an existing
+     email). `max_connections` is 100 (PostgreSQL default; the summary shows "of 100").
+   - The backend logs in as the superuser "postgres", so the leak can use all 100
+     connections and also block the exporter and admin logins.
+   - Not reached: the test sends no register requests (accounts made before), and it used at
+     most 4 of 100 connections. In real use about 100 registrations between two backend
+     restarts fill the database. This limit depends on the registrations, not on the users.
+4. One replica per component, and the frontend nginx with its defaults (configuration; not
+   reached).
+   - Evidence: `charts/sample-app/values.yaml` `replicaCount: 1` for backend and frontend,
+     `charts/sample-app/templates/postgres.yaml` `replicas: 1`. `app/frontend/config/nginx.conf`
+     has no `worker_processes` (default 1) and an empty `events` block (default
+     `worker_connections 512`).
+   - Effect: no redundancy (a pod restart is downtime) and no scaling across nodes. One
+     frontend worker can hold at most 512 connections at the same time.
+   - Not reached: 0 `worker_connections` lines in the frontend log, frontend CPU 55.2 / 59.2
+     millicores at 1000 users. The number of open frontend connections was not measured.
+
+Limits of the test setup, not of the application: Locust and the VM nginx were checked and
+were not the limit (busiest Locust process 14 %, no new nginx errors, `worker_connections
+4096`).
+
+
+**After the last run** (commands for later, on the WSL laptop):
+```bash
+bash scripts/loadtest-vm.sh cleanup
+kubectl delete pod -n sample-app -l app.kubernetes.io/name=backend --wait=true
+kubectl rollout status deployment/backend -n sample-app --timeout=180s
+kubectl exec -n sample-app postgres-0 -c postgres -- sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DELETE FROM users WHERE email ~ '"'"'^loadtest-[0-9]{2}@example\.com$'"'"';"'
+rm -f loadtest/test-accounts.secret
+```
+The restart first frees connections leaked earlier, so the psql login gets a
+connection. Expected: `DELETE 50`.

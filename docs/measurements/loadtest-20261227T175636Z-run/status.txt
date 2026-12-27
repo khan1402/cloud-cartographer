@@ -1,0 +1,27 @@
+2026-12-27 17:57:39 UTC STATUS phase idle (hold) | users 0 | 1.0 req/s | failures 0.00 % | client p95 23 ms (incl. Wi-Fi) | db connections 2 | laptop CPU 1 %
+2026-12-27 17:58:39 UTC STATUS phase idle (hold) | users 0 | 1.0 req/s | failures 0.00 % | client p95 46 ms (incl. Wi-Fi) | db connections 2 | laptop CPU 1 %
+2026-12-27 17:59:39 UTC STATUS phase idle (hold) | users 0 | 0.9 req/s | failures 0.00 % | client p95 610 ms (incl. Wi-Fi) | db connections 2 | laptop CPU 0 %
+2026-12-27 18:00:39 UTC STATUS phase idle (hold) | users 0 | 0.9 req/s | failures 0.00 % | client p95 510 ms (incl. Wi-Fi) | db connections 2 | laptop CPU 1 %
+2026-12-27 18:01:39 UTC STATUS phase idle (hold) | users 0 | 1.0 req/s | failures 0.00 % | client p95 120 ms (incl. Wi-Fi) | db connections 2 | laptop CPU 0 %
+2026-12-27 18:02:39 UTC STATUS phase users-100 (hold) | users 100 | 24.9 req/s | failures 0.00 % | client p95 9700 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:03:39 UTC STATUS phase users-100 (hold) | users 100 | 28.4 req/s | failures 0.00 % | client p95 790 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:04:39 UTC STATUS phase users-100 (hold) | users 100 | 28.7 req/s | failures 0.00 % | client p95 350 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:05:39 UTC STATUS phase users-100 (hold) | users 100 | 29.2 req/s | failures 0.00 % | client p95 380 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:06:39 UTC STATUS phase users-100 (hold) | users 100 | 28.4 req/s | failures 0.00 % | client p95 220 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:07:39 UTC STATUS phase users-500 (ramp) | users 300 | 39.4 req/s | failures 0.00 % | client p95 2100 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 2 %
+2026-12-27 18:08:39 UTC STATUS phase users-500 (hold) | users 500 | 49.0 req/s | failures 0.58 % | client p95 20000 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 2 %
+2026-12-27 18:09:39 UTC STATUS phase users-500 (hold) | users 500 | 105.3 req/s | failures 0.30 % | client p95 19000 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 2 %
+2026-12-27 18:10:39 UTC STATUS phase users-500 (hold) | users 500 | 124.7 req/s | failures 0.00 % | client p95 1100 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:11:39 UTC STATUS phase users-500 (hold) | users 500 | 134.6 req/s | failures 0.00 % | client p95 510 ms (incl. Wi-Fi) | db connections 5 | laptop CPU 1 %
+2026-12-27 18:12:39 UTC STATUS phase users-500 (hold) | users 500 | 120.5 req/s | failures 0.00 % | client p95 1400 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:13:39 UTC STATUS phase users-1000 (ramp) | users 600 | 104.3 req/s | failures 0.03 % | client p95 3300 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 2 %
+2026-12-27 18:14:39 UTC STATUS phase users-1000 (ramp) | users 900 | 102.1 req/s | failures 1.04 % | client p95 8400 ms (incl. Wi-Fi) | db connections 0 | laptop CPU 3 %
+2026-12-27 18:15:39 UTC STATUS phase users-1000 (hold) | users 1000 | 118.9 req/s | failures 2.79 % | client p95 32000 ms (incl. Wi-Fi) | db connections 0 | laptop CPU 2 %
+2026-12-27 18:16:29 UTC STOP automatic stop at 2026-12-27 18:16:29 UTC: p95 11000 ms > 10000 ms for 120 s
+2026-12-27 18:16:39 UTC STATUS phase cooldown (ramp) | users 500 | 144.2 req/s | failures 2.53 % | client p95 30000 ms (incl. Wi-Fi) | db connections 0 | laptop CPU 3 %
+2026-12-27 18:17:39 UTC STATUS phase cooldown (hold) | users 0 | 11.7 req/s | failures 0.85 % | client p95 20000 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:18:39 UTC STATUS phase cooldown (hold) | users 0 | 1.0 req/s | failures 0.00 % | client p95 30 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:19:39 UTC STATUS phase cooldown (hold) | users 0 | 1.0 req/s | failures 0.00 % | client p95 36 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:20:39 UTC STATUS phase cooldown (hold) | users 0 | 1.0 req/s | failures 0.00 % | client p95 80 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:21:39 UTC STATUS phase cooldown (hold) | users 0 | 1.0 req/s | failures 0.00 % | client p95 760 ms (incl. Wi-Fi) | db connections 4 | laptop CPU 1 %
+2026-12-27 18:21:49 UTC END all phases done

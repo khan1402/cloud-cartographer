@@ -1,0 +1,18 @@
+Load test accounts and register connection leak - 2026-12-27 09:27:48 UTC
+App: http://app.192.168.0.122.nip.io. Users: 0 (no load test). Accounts to create: 50, batch size 10.
+Connections = client processes of PostgreSQL (ps -o args in the postgres container),
+per user. 'postgres' = the backend (it logs in as the superuser), 'postgres_exporter' =
+the exporter.
+
+Batch 1: 10 new accounts, HTTP {200: 10}. Backend connections 1 -> 11 (+10); after the restart 1. Activities after the batch: {'idle': 12}
+Batch 2: 10 new accounts, HTTP {200: 10}. Backend connections 1 -> 11 (+10); after the restart 1. Activities after the batch: {'idle': 12}
+Batch 3: 10 new accounts, HTTP {200: 10}. Backend connections 2 -> 11 (+9); after the restart 1. Activities after the batch: {'idle': 12}
+Batch 4: 10 new accounts, HTTP {200: 10}. Backend connections 1 -> 11 (+10); after the restart 1. Activities after the batch: {'idle': 12}
+Batch 5: 10 new accounts, HTTP {200: 10}. Backend connections 1 -> 11 (+10); after the restart 1. Activities after the batch: {'idle': 12}
+Existing email: HTTP 400 ({"errors":["email already exists"],"success":false}). Backend connections 1 -> 2 (+1).
+
+Final restart: backend connections 1.
+Login check: 50 of 50 accounts log in.
+users table (SQL: pg_column_size, pg_relation_size, pg_indexes_size, pg_total_relation_size):
+  {"test_rows": 50.0, "avg_row_bytes": 144.0, "avg_email_bytes": 24.0, "all_rows": 52.0, "heap_bytes": 8192.0, "index_bytes": 32768.0, "total_bytes": 49152.0}
+  avg_row_bytes = pg_column_size of the whole row of the test accounts (row value incl. header).

@@ -1,0 +1,31 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,favicon.ico,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/favicon.ico: 0, original=timed out')",23,2026-12-27T18:08:10Z,2026-12-27T18:16:34Z
+GET,api logout,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/logout: 0, original=timed out')",11,2026-12-27T18:14:17Z,2026-12-27T18:16:42Z
+GET,page /session,CatchResponseError('connection error: gaierror: [Errno -3] Temporary failure in name resolution'),3,2026-12-27T18:15:48Z,2026-12-27T18:15:49Z
+GET,"api session (no token, 401 expected)","CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/session: 0, original=timed out')",24,2026-12-27T18:08:41Z,2026-12-27T18:16:33Z
+GET,api logout (after arrival),CatchResponseError('connection error: gaierror: [Errno -3] Temporary failure in name resolution'),3,2026-12-27T18:15:48Z,2026-12-27T18:15:52Z
+GET,page /session,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/session: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",1,2026-12-27T18:16:23Z,2026-12-27T18:16:23Z
+GET,config.js,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/config.js: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",1,2026-12-27T18:16:23Z,2026-12-27T18:16:23Z
+GET,api ping (canary),CatchResponseError('connection error: gaierror: [Errno -3] Temporary failure in name resolution'),1,2026-12-27T18:15:48Z,2026-12-27T18:15:48Z
+GET,api ping (canary),"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/ping: 0, original=timed out')",1,2026-12-27T18:15:36Z,2026-12-27T18:15:36Z
+GET,api logout (after arrival),"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/logout: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",1,2026-12-27T18:15:15Z,2026-12-27T18:15:15Z
+GET,favicon.ico,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/favicon.ico: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",1,2026-12-27T18:16:23Z,2026-12-27T18:16:23Z
+GET,static js,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/static/js/main.caa52fa9.js: 0, original=timed out')",11,2026-12-27T18:08:35Z,2026-12-27T18:16:05Z
+GET,favicon.ico,CatchResponseError('connection error: gaierror: [Errno -3] Temporary failure in name resolution'),2,2026-12-27T18:15:48Z,2026-12-27T18:15:50Z
+POST,api login,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/login: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",1,2026-12-27T18:16:23Z,2026-12-27T18:16:23Z
+POST,api login,CatchResponseError('connection error: HTTPConnectionClosed: connection closed.'),8,2026-12-27T18:14:49Z,2026-12-27T18:16:29Z
+GET,"api session (no token, 401 expected)",CatchResponseError('connection error: gaierror: [Errno -3] Temporary failure in name resolution'),1,2026-12-27T18:15:52Z,2026-12-27T18:15:52Z
+GET,manifest.json,CatchResponseError('connection error: gaierror: [Errno -3] Temporary failure in name resolution'),26,2026-12-27T18:15:48Z,2026-12-27T18:15:50Z
+GET,api logout (after arrival),"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/logout: 0, original=timed out')",23,2026-12-27T18:08:15Z,2026-12-27T18:16:44Z
+POST,api login,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/login: 0, original=timed out')",9,2026-12-27T18:08:16Z,2026-12-27T18:16:13Z
+GET,manifest.json,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/manifest.json: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",13,2026-12-27T18:08:58Z,2026-12-27T18:16:23Z
+GET,api session,CatchResponseError('connection error: gaierror: [Errno -3] Temporary failure in name resolution'),1,2026-12-27T18:15:48Z,2026-12-27T18:15:48Z
+GET,static css,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/static/css/main.9ab1826b.css: 0, original=timed out')",12,2026-12-27T18:07:59Z,2026-12-27T18:15:44Z
+GET,static js,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/static/js/main.caa52fa9.js: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",1,2026-12-27T18:15:28Z,2026-12-27T18:15:28Z
+GET,page /session,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/session: 0, original=timed out')",31,2026-12-27T18:08:41Z,2026-12-27T18:16:15Z
+GET,page /,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/: 0, original=timed out')",110,2026-12-27T18:07:58Z,2026-12-27T18:16:31Z
+GET,api session,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/session: 0, original=timed out')",44,2026-12-27T18:08:28Z,2026-12-27T18:16:39Z
+GET,config.js,CatchResponseError('connection error: gaierror: [Errno -3] Temporary failure in name resolution'),3,2026-12-27T18:15:48Z,2026-12-27T18:15:50Z
+GET,manifest.json,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/manifest.json: 0, original=timed out')",80,2026-12-27T18:08:53Z,2026-12-27T18:16:47Z
+GET,page /,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",7,2026-12-27T18:08:13Z,2026-12-27T18:15:15Z
+GET,config.js,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/config.js: 0, original=timed out')",73,2026-12-27T18:08:13Z,2026-12-27T18:16:45Z

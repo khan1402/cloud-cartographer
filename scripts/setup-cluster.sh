@@ -85,6 +85,25 @@ sudo rm -f /etc/nginx/sites-enabled/default
 if ! grep -q 'stream.d' /etc/nginx/nginx.conf; then
   printf '\nstream {\n    include /etc/nginx/stream.d/*.conf;\n}\n' | sudo tee -a /etc/nginx/nginx.conf >/dev/null
 fi
+# Connection limits of the forwarder. Every forwarded connection uses 2 nginx connections
+# (client side and Minikube side), and one worker may get most of them. The Ubuntu default
+# (worker_connections 768, 1024 open files per worker) is too low for the load test with
+# 1000 users, which needs about 2500 per worker. Each line is set to its value whether it
+# exists or not, so running this again changes nothing.
+NGINX_CONF=/etc/nginx/nginx.conf
+if grep -qE '^[[:space:]]*worker_rlimit_nofile[[:space:]]' "$NGINX_CONF"; then
+  sudo sed -i -E 's/^([[:space:]]*)worker_rlimit_nofile[[:space:]]+[^;]*;/\1worker_rlimit_nofile 8192;/' "$NGINX_CONF"
+else
+  # Main context: the first line of the file is outside every block.
+  sudo sed -i '1i worker_rlimit_nofile 8192;' "$NGINX_CONF"
+fi
+if grep -qE '^[[:space:]]*worker_connections[[:space:]]' "$NGINX_CONF"; then
+  sudo sed -i -E 's/^([[:space:]]*)worker_connections[[:space:]]+[^;]*;/\1worker_connections 4096;/' "$NGINX_CONF"
+elif grep -qE '^[[:space:]]*events[[:space:]]*\{' "$NGINX_CONF"; then
+  sudo sed -i -E '/^[[:space:]]*events[[:space:]]*\{/a\    worker_connections 4096;' "$NGINX_CONF"
+else
+  printf '\nevents {\n    worker_connections 4096;\n}\n' | sudo tee -a "$NGINX_CONF" >/dev/null
+fi
 sudo nginx -t
 sudo systemctl enable nginx
 sudo systemctl restart nginx

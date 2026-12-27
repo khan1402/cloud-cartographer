@@ -1,0 +1,20 @@
+phase,method,name,error,count
+users-500,GET,manifest.json,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/manifest.json: 0, original=timed out')",2
+users-500,GET,page /session,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/session: 0, original=timed out')",1
+users-1000,GET,api logout,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/logout: 0, original=timed out')",1
+users-1000,GET,api logout (after arrival),"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/logout: 0, original=timed out')",4
+users-1000,GET,api session,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/session: 0, original=timed out')",6
+users-1000,GET,"api session (no token, 401 expected)","CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/session: 0, original=timed out')",1
+users-1000,GET,config.js,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/config.js: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",1
+users-1000,GET,config.js,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/config.js: 0, original=timed out')",6
+users-1000,GET,favicon.ico,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/favicon.ico: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",1
+users-1000,GET,favicon.ico,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/favicon.ico: 0, original=timed out')",3
+users-1000,GET,manifest.json,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/manifest.json: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",4
+users-1000,GET,manifest.json,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/manifest.json: 0, original=timed out')",4
+users-1000,GET,page /,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/: 0, original=timed out')",2
+users-1000,GET,page /session,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/session: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",1
+users-1000,GET,page /session,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/session: 0, original=timed out')",6
+users-1000,GET,static js,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/static/js/main.caa52fa9.js: 0, original=timed out')",1
+users-1000,POST,api login,CatchResponseError('connection error: HTTPConnectionClosed: connection closed.'),3
+users-1000,POST,api login,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/login: 0, original=connecting to app.192.168.0.122.nip.io:80 timed out')",1
+users-1000,POST,api login,"CatchResponseError('connection error: RetriesExceeded: URL http://app.192.168.0.122.nip.io/api/login: 0, original=timed out')",4

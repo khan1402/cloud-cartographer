@@ -1,0 +1,17 @@
+{
+  "label": "trial",
+  "profile": "trial",
+  "trial": true,
+  "start_utc": "2026-12-27 09:32:32",
+  "app_url": "http://app.192.168.0.122.nip.io",
+  "prom_url": "http://prometheus.192.168.0.122.nip.io",
+  "locust_version": "2.48.0",
+  "accounts": 50,
+  "node_cpu_limit_cores": "0.0",
+  "throttling_source": "docker exec minikube cat /sys/fs/cgroup/cpu.stat",
+  "clock_offset_s": 0.361,
+  "vm_disk_pct_at_start": 32,
+  "backend_connections_at_start": "1",
+  "git_commit": "c176142",
+  "git_dirty": "yes"
+}

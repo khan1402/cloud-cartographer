@@ -1,0 +1,56 @@
+{
+  "profile": "short",
+  "time_scale": 1.0,
+  "phases": {
+    "warmup_s": 60,
+    "phases": [
+      [
+        "idle",
+        "idle",
+        0,
+        300
+      ],
+      [
+        "users-100",
+        "load",
+        100,
+        300
+      ],
+      [
+        "users-500",
+        "load",
+        500,
+        300
+      ],
+      [
+        "users-1000",
+        "load",
+        1000,
+        900
+      ],
+      [
+        "cooldown",
+        "cooldown",
+        0,
+        300
+      ]
+    ]
+  },
+  "think_s": [
+    5.0,
+    15.0
+  ],
+  "reloads_per_visit": 3,
+  "new_visitor_share": 0.3,
+  "spawn_rate_up": 5.0,
+  "spawn_rate_down": 50.0,
+  "cooldown_settle_s": 10,
+  "stop": {
+    "fail_ratio": 0.1,
+    "p95_ms": 10000,
+    "locust_proc_cpu_pct": 90.0,
+    "sustain_s": 120
+  },
+  "runner": "MasterRunner",
+  "accounts": 50
+}

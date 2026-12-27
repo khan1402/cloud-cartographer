@@ -1,0 +1,35 @@
+# growth-inputs.toml - inputs for the growth ESTIMATE of the load test results.
+# Read by scripts/collect-loadtest-results.py (section "Growth rates" of the summary).
+# Change a value here and run the collection again: nothing else needs to change.
+#
+# Everything in [assumptions] is an ASSUMPTION (decided for the cost analysis), not a
+# measurement. The summary marks every value calculated from it as ESTIMATE and shows
+# the calculation. [measured] holds measured values from earlier steps, with the source.
+
+[assumptions]
+# Same month as in the cost documents: 730 hours.
+hours_per_month = 730
+# New user accounts per month in production (database growth).
+new_accounts_per_month = 5000
+
+# Daily profile of production: hours per day at a number of simultaneous users.
+# The hours must add up to 24. Each user count needs a measured load step with the
+# same number of users (phase "users-<N>" in the load test).
+daily_profile = [
+  { hours = 8, users = 1000 },
+  { hours = 16, users = 100 },
+]
+# Upper bound, always shown next to the profile: 1000 users all day.
+upper_bound = [
+  { hours = 24, users = 1000 },
+]
+
+# Retention, as configured (docs/build-log.md, monitoring section).
+app_log_retention_days = 365      # Loki retention_stream for {namespace="sample-app"}
+other_log_retention_days = 30     # Loki retention_period 720h for all other logs
+metrics_retention_days = 30       # Prometheus retention 30d
+
+[measured]
+# Prometheus bytes per sample after compaction, measured 2026-12-26 (docs/build-log.md,
+# "Prometheus storage"): prometheus_tsdb_compaction_chunk_size_bytes / samples.
+prometheus_bytes_per_sample = 0.87

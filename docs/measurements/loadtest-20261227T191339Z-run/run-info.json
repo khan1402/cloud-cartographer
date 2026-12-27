@@ -1,0 +1,67 @@
+{
+  "label": "run",
+  "profile": "short",
+  "trial": false,
+  "start_utc": "2026-12-27 19:13:40",
+  "app_url": "http://app.192.168.0.122.nip.io",
+  "prom_url": "http://prometheus.192.168.0.122.nip.io",
+  "locust_version": "2.48.0",
+  "accounts": 50,
+  "load_generator": {
+    "host": "cloud-cartographer",
+    "where": "carto-vm, outside the Minikube container (user devops, tmux)",
+    "path": "Locust -> VM nginx (TCP forwarder, 192.168.0.122:80) -> Ingress, all on carto-vm; no Wi-Fi",
+    "names": "app and Prometheus names from /etc/hosts on carto-vm",
+    "in_vm_values": true,
+    "in_pod_and_node_cgroup_values": false
+  },
+  "open_files": {
+    "soft": "10000",
+    "hard": "1048576",
+    "locust_minimum": 10000
+  },
+  "forwarder": {
+    "nginx_workers": 16,
+    "worker_connections": 4096,
+    "worker_open_files_min": 8192,
+    "usable_per_worker": 4096,
+    "needed": 2503,
+    "max_users": 1000,
+    "local_port_range": "32768-60999",
+    "conntrack_free": "262088"
+  },
+  "node_cpu_basis_cores": 16,
+  "node_docker_cpu_limit_cores": "0.0",
+  "vm_cpus": "16",
+  "node_cpu_basis_reason": "no CPU quota on the node container (Docker NanoCpus 0, cpu.max max, nr_periods 0): it can use all VM CPUs",
+  "node_cgroup_source": "docker exec minikube sh -c 'cat /sys/fs/cgroup/cpu.stat; echo \"cpu_max $(cut -d\" \" -f1 /sys/fs/cgroup/cpu.max 2>/dev/null)\"; echo \"memory_current $(cat /sys/fs/cgroup/memory.current 2>/dev/null)\"; grep -E \"^(anon|file|inactive_file) \" /sys/fs/cgroup/memory.stat 2>/dev/null'",
+  "node_cgroup_preflight": {
+    "usage_usec": "17407192040",
+    "nr_periods": "0",
+    "nr_throttled": "0",
+    "throttled_usec": "0",
+    "cpu_max": "max",
+    "memory_current": "5843697664",
+    "anon": "2807988224",
+    "file": "2874970112",
+    "inactive_file": "2355290112"
+  },
+  "clock": "Locust and the cluster use the clock of carto-vm",
+  "clock_offset_s": 0,
+  "vm_disk_pct_at_start": 33,
+  "backend_connections_at_start": "1",
+  "git_commit": "c176142",
+  "git_dirty": "no",
+  "files_version": {
+    "git_commit": "c176142",
+    "git_dirty": "no",
+    "copied_utc": "2026-12-27 19:12:19",
+    "uv": "0.14.0",
+    "python": "3.12.16",
+    "sha256": {
+      "loadtest/locustfile.py": "d8829986d31436f755c6619778d996be1f38d3fc1c4bb443d3c810252705db3f",
+      "loadtest/requirements.txt": "7effdd1ae0958441b202f0cbbec790eb13d66efa45c50834fb927262df5a11b2",
+      "scripts/run-loadtest.sh": "8fadcd110098126e5a235218e4e74271ac7fa64c21317a93f22d75fc3c568fab"
+    }
+  }
+}

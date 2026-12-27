@@ -1,0 +1,38 @@
+[2026-12-27 19:13:41,588] cloud-cartographer/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-27 19:13:41,624] cloud-cartographer/INFO/locust.runners: cloud-cartographer_facf60bc57b5429b942b728ff2fb850f (index 0) reported as ready. 1 workers connected.
+[2026-12-27 19:13:41,627] cloud-cartographer/INFO/locust.runners: cloud-cartographer_cd037fcad696402596d40f83ac125be7 (index 1) reported as ready. 2 workers connected.
+[2026-12-27 19:13:41,628] cloud-cartographer/INFO/locust.runners: cloud-cartographer_73656c4fb9834a129c4470951680b3ed (index 2) reported as ready. 3 workers connected.
+[2026-12-27 19:13:41,628] cloud-cartographer/INFO/locust.runners: cloud-cartographer_e7f638eacaaf4553bdb2043f74d730a9 (index 3) reported as ready. 4 workers connected.
+[2026-12-27 19:13:42,621] cloud-cartographer/INFO/locust.runners: Shape test starting.
+[2026-12-27 19:13:42,623] cloud-cartographer/INFO/locust.runners: Shape worker starting
+[2026-12-27 19:13:42,624] cloud-cartographer/INFO/locust.runners: Shape test updating to 1 users at 5.00 spawn rate
+[2026-12-27 19:13:42,625] cloud-cartographer/INFO/locust.runners: Sending spawn jobs of 1 users at 5.00 spawn rate to 4 ready workers
+[2026-12-27 19:13:42,666] cloud-cartographer/INFO/locust.runners: All users spawned: {"BrowserUser": 0, "CanaryUser": 1} (1 total users)
+[2026-12-27 19:18:44,418] cloud-cartographer/INFO/locust.runners: Shape test updating to 101 users at 5.00 spawn rate
+[2026-12-27 19:18:44,418] cloud-cartographer/INFO/locust.runners: Sending spawn jobs of 101 users at 5.00 spawn rate to 4 ready workers
+[2026-12-27 19:19:03,630] cloud-cartographer/INFO/locust.runners: All users spawned: {"BrowserUser": 100, "CanaryUser": 1} (101 total users)
+[2026-12-27 19:24:04,389] cloud-cartographer/INFO/locust.runners: Shape test updating to 501 users at 5.00 spawn rate
+[2026-12-27 19:24:04,390] cloud-cartographer/INFO/locust.runners: Sending spawn jobs of 501 users at 5.00 spawn rate to 4 ready workers
+[2026-12-27 19:25:24,178] cloud-cartographer/INFO/locust.runners: All users spawned: {"BrowserUser": 500, "CanaryUser": 1} (501 total users)
+[2026-12-27 19:30:24,861] cloud-cartographer/INFO/locust.runners: Shape test updating to 1001 users at 5.00 spawn rate
+[2026-12-27 19:30:24,861] cloud-cartographer/INFO/locust.runners: Sending spawn jobs of 1001 users at 5.00 spawn rate to 4 ready workers
+[2026-12-27 19:32:04,761] cloud-cartographer/INFO/locust.runners: All users spawned: {"BrowserUser": 1000, "CanaryUser": 1} (1001 total users)
+[2026-12-27 19:47:05,672] cloud-cartographer/INFO/locust.runners: Shape test updating to 1 users at 50.00 spawn rate
+[2026-12-27 19:47:05,673] cloud-cartographer/INFO/locust.runners: Sending spawn jobs of 1 users at 50.00 spawn rate to 4 ready workers
+[2026-12-27 19:47:24,857] cloud-cartographer/INFO/locust.runners: All users spawned: {"BrowserUser": 0, "CanaryUser": 1} (1 total users)
+[2026-12-27 19:52:25,612] cloud-cartographer/INFO/locust.runners: Shape test stopping
+[2026-12-27 19:52:25,614] cloud-cartographer/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-27 19:52:25,615] cloud-cartographer/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-27 19:52:25,615] cloud-cartographer/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-27 19:52:25,615] cloud-cartographer/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-27 19:52:25,764] cloud-cartographer/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-27 19:52:25,765] cloud-cartographer/INFO/locust.runners: Worker 'cloud-cartographer_cd037fcad696402596d40f83ac125be7' (index 1) quit. 0 workers ready.
+[2026-12-27 19:52:25,774] cloud-cartographer/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-27 19:52:25,775] cloud-cartographer/INFO/locust.runners: Worker 'cloud-cartographer_e7f638eacaaf4553bdb2043f74d730a9' (index 3) quit. 0 workers ready.
+[2026-12-27 19:52:25,776] cloud-cartographer/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-27 19:52:25,777] cloud-cartographer/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-27 19:52:25,777] cloud-cartographer/INFO/locust.runners: Worker 'cloud-cartographer_73656c4fb9834a129c4470951680b3ed' (index 2) quit. 0 workers ready.
+[2026-12-27 19:52:25,777] cloud-cartographer/INFO/locust.runners: Worker 'cloud-cartographer_facf60bc57b5429b942b728ff2fb850f' (index 0) quit. 0 workers ready.
+[2026-12-27 19:52:25,778] cloud-cartographer/INFO/locust.runners: The last worker quit, stopping test.
+[2026-12-27 19:52:26,118] cloud-cartographer/INFO/locust.main: Shape test completed, shutting down
+[2026-12-27 19:52:27,335] cloud-cartographer/INFO/locust.main: Shutting down (exit code 0)

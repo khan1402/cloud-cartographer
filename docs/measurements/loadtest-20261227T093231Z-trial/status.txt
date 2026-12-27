@@ -1,0 +1,6 @@
+2026-12-27 09:33:38 UTC STATUS phase users-10 (hold) | users 10 | 2.0 req/s | failures 0.00 % | p95 820 ms | db connections 2 | laptop CPU 1 %
+2026-12-27 09:34:44 UTC STATUS phase users-10 (hold) | users 10 | 4.0 req/s | failures 0.00 % | p95 250 ms | db connections 3 | laptop CPU 1 %
+2026-12-27 09:35:51 UTC STATUS phase users-100 (ramp) | users 95 | 9.0 req/s | failures 0.00 % | p95 2700 ms | db connections 3 | laptop CPU 2 %
+2026-12-27 09:36:57 UTC STATUS phase users-100 (hold) | users 100 | 29.4 req/s | failures 0.00 % | p95 1600 ms | db connections 4 | laptop CPU 1 %
+2026-12-27 09:38:03 UTC STATUS phase cooldown (hold) | users 0 | 29.5 req/s | failures 0.00 % | p95 240 ms | db connections 4 | laptop CPU 1 %
+2026-12-27 09:38:54 UTC END all phases done

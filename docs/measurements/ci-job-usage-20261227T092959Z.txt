@@ -1,0 +1,36 @@
+CI job pods - CPU and RAM per job, from Prometheus (data of 2026-12-26, retention 30 days)
+Collected: 2026-12-27 09:29:58 UTC. Users: 0 (no load test). Namespace gitlab-runner-jobs.
+Method: raw samples (every 15 s) of container_cpu_usage_seconds_total and
+container_memory_working_set_bytes per pod and container. The CPU counter of a new
+container starts at 0, so its last sample = CPU seconds used up to that sample (the last
+seconds after it are missing: a lower limit). Average cores = CPU seconds / job duration
+(GitLab). Peak cores = the highest rate between two samples (needs 2 samples).
+
+=== cold run 2026-12-26 10:56:34 -> 2026-12-26 11:04:13 UTC (source cicd-traffic-20261226T105634Z-cold-pipeline.txt)
+  lint-chart: CPU 5.129 s (all containers); average 5.129 s / 25 s = 0.205 cores; RAM peak (sum of the containers' peaks) 69.9 MiB
+    build      samples  3  CPU 3.261 s  peak 0.270 cores  RAM avg 36.8 MiB  peak 54.8 MiB
+    helper     samples  3  CPU 1.868 s  peak 0.141 cores  RAM avg 10.2 MiB  peak 15.1 MiB
+  build-backend: CPU 214.347 s (all containers); average 214.347 s / 147 s = 1.458 cores; RAM peak (sum of the containers' peaks) 473.8 MiB
+    build      samples 11  CPU 212.304 s  peak 5.261 cores  RAM avg 231.6 MiB  peak 459.1 MiB
+    helper     samples 12  CPU 2.043 s  peak 0.139 cores  RAM avg 13.2 MiB  peak 14.7 MiB
+  build-frontend: CPU 245.484 s (all containers); average 245.484 s / 203 s = 1.209 cores; RAM peak (sum of the containers' peaks) 908.8 MiB
+    build      samples 15  CPU 243.367 s  peak 2.144 cores  RAM avg 499.2 MiB  peak 889.9 MiB
+    helper     samples 15  CPU 2.117 s  peak 0.023 cores  RAM avg 14.3 MiB  peak 18.8 MiB
+  update-image-tags: CPU 4.297 s (all containers); average 4.297 s / 16 s = 0.269 cores; RAM peak (sum of the containers' peaks) 24.4 MiB
+    build      samples  3  CPU 2.378 s  peak 0.162 cores  RAM avg 6.0 MiB  peak 8.8 MiB
+    helper     samples  2  CPU 1.918 s  peak 0.098 cores  RAM avg 8.0 MiB  peak 15.5 MiB
+
+=== warm run 2026-12-26 20:10:58 -> 2026-12-26 20:16:00 UTC (source cicd-traffic-20261226T201058Z-warm-redeploy.txt)
+  lint-chart: CPU 5.392 s (all containers); average 5.392 s / 19 s = 0.284 cores; RAM peak (sum of the containers' peaks) 90.4 MiB
+    build      samples  4  CPU 3.260 s  peak 0.211 cores  RAM avg 32.4 MiB  peak 55.5 MiB
+    helper     samples  3  CPU 2.132 s  peak 0.115 cores  RAM avg 21.5 MiB  peak 34.9 MiB
+  build-backend: CPU 5.541 s (all containers); average 5.541 s / 23 s = 0.241 cores; RAM peak (sum of the containers' peaks) 94.1 MiB
+    build      samples  4  CPU 3.682 s  peak 0.217 cores  RAM avg 47.5 MiB  peak 79.1 MiB
+    helper     samples  3  CPU 1.859 s  peak 0.089 cores  RAM avg 10.2 MiB  peak 15.0 MiB
+  build-frontend: CPU 4.755 s (all containers); average 4.755 s / 19 s = 0.250 cores; RAM peak (sum of the containers' peaks) 15.5 MiB
+    build      samples  3  CPU 2.898 s  peak 0.182 cores  RAM avg 0.8 MiB  peak 1.0 MiB
+    helper     samples  3  CPU 1.856 s  peak 0.110 cores  RAM avg 9.8 MiB  peak 14.5 MiB
+  update-image-tags: CPU 4.166 s (all containers); average 4.166 s / 12 s = 0.347 cores; RAM peak (sum of the containers' peaks) 28.2 MiB
+    build      samples  3  CPU 2.293 s  peak 0.127 cores  RAM avg 5.9 MiB  peak 8.7 MiB
+    helper     samples  2  CPU 1.872 s  peak 0.041 cores  RAM avg 17.4 MiB  peak 19.5 MiB
+

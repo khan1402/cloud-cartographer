@@ -1,0 +1,8 @@
+utc 2026-12-27 17:56:37
+# df -B1 / on carto-vm: used available use%
+13282029568 28130885632  33%
+# du -sb per volume on the Minikube node
+58101036	/tmp/hostpath-provisioner/monitoring/grafana
+380579874	/tmp/hostpath-provisioner/monitoring/prometheus-kps-prometheus-db-prometheus-kps-prometheus-0
+6984304	/tmp/hostpath-provisioner/monitoring/storage-loki-0
+40625876	/tmp/hostpath-provisioner/sample-app/data-postgres-0
