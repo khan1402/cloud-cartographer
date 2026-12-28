@@ -1,0 +1,5 @@
+provider,service,item,id,price_type,term,region,tier_min,unit,price,source_url,match,checked
+GitLab,GitLab.com,Free tier,-,page,-,global,0,user-month,0,https://about.gitlab.com/pricing/,400 compute minutes per top-level group per month,2026-12-28
+GitLab,GitLab.com,Premium tier,-,page,-,global,0,user-month,29,https://about.gitlab.com/pricing/,$ 29,2026-12-28
+GitLab,GitLab.com,extra compute minutes,-,page,-,global,0,"1,000 minutes",10,https://about.gitlab.com/pricing/,"$ 10 per 1,000 minutes",2026-12-28
+GitLab,GitLab.com,extra storage (Premium and Ultimate),-,page,-,global,0,10 GiB-month,5,https://about.gitlab.com/pricing/,$ 5 per month for 10GiB of storage,2026-12-28

@@ -1,0 +1,64 @@
+provider,service,item,id,price_type,term,region,tier_min,unit,price,source_url,match,checked
+AWS,EC2,c6i.xlarge Linux,4A9AS9PVTFGQBXKM,OnDemand,-,eu-north-1,0,hour,0.182,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,c6i.xlarge Linux,4A9AS9PVTFGQBXKM,Reserved,1yr No Upfront standard,eu-north-1,0,hour,0.12039,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,c6i.xlarge Linux,4A9AS9PVTFGQBXKM,Reserved,3yr No Upfront standard,eu-north-1,0,hour,0.08256,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,c6i.large Linux,7P55W4SHB7GJ8FSH,OnDemand,-,eu-north-1,0,hour,0.091,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,c6i.large Linux,7P55W4SHB7GJ8FSH,Reserved,1yr No Upfront standard,eu-north-1,0,hour,0.0602,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,c6i.large Linux,7P55W4SHB7GJ8FSH,Reserved,3yr No Upfront standard,eu-north-1,0,hour,0.04128,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,m6i.large Linux,JCAK6843H8RZPBND,OnDemand,-,eu-north-1,0,hour,0.102,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,m6i.large Linux,JCAK6843H8RZPBND,Reserved,1yr No Upfront standard,eu-north-1,0,hour,0.06747,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,m6i.large Linux,JCAK6843H8RZPBND,Reserved,3yr No Upfront standard,eu-north-1,0,hour,0.04627,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,c6i.2xlarge Linux (self-managed GitLab),6CGDP452W6JSUQ3M,OnDemand,-,eu-north-1,0,hour,0.364,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,c6i.2xlarge Linux (self-managed GitLab),6CGDP452W6JSUQ3M,Reserved,1yr No Upfront standard,eu-north-1,0,hour,0.24079,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,c7i.xlarge Linux (comparison),MUQ45PFHFRZYNY3F,OnDemand,-,eu-north-1,0,hour,0.1911,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2,t4g.nano Linux (WireGuard),F6DD8K39SJ98S623,OnDemand,-,eu-north-1,0,hour,0.0043,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EC2 Spot,c6i.xlarge Linux spot,c6i.xlarge,Spot,-,eu-north-1,0,hour,0.0649,https://website.spot.ec2.aws.a2z.com/spot.js,,2026-12-28
+AWS,EC2 Spot,c6i.large Linux spot,c6i.large,Spot,-,eu-north-1,0,hour,0.0308,https://website.spot.ec2.aws.a2z.com/spot.js,,2026-12-28
+AWS,EC2 Spot,m6i.large Linux spot,m6i.large,Spot,-,eu-north-1,0,hour,0.0355,https://website.spot.ec2.aws.a2z.com/spot.js,,2026-12-28
+AWS,EBS,gp3 storage,H33YTQG3Y9XKNSF3,OnDemand,-,eu-north-1,0,GB-month,0.0836,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EBS,snapshot storage,JAFNEA2DZUKPNWGT,OnDemand,-,eu-north-1,0,GB-month,0.0475,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,VPC,NAT gateway hour,BYQ4CZQVRHZ225T7,OnDemand,-,eu-north-1,0,hour,0.046,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,VPC,NAT gateway data processed,GRRDFYMQ5CUU37H4,OnDemand,-,eu-north-1,0,GB,0.046,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,VPC,Regional NAT gateway hour (per active zone),8UHFM5D64JF33FQ8,OnDemand,-,eu-north-1,0,hour,0.046,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,VPC,Regional NAT gateway data processed,J4KRJ6WS6C2DSNCT,OnDemand,-,eu-north-1,0,GB,0.046,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv,,2026-12-28
+AWS,EKS,"cluster, standard support",WQ9KHG4EAH8T7T5B,OnDemand,-,eu-north-1,0,hour,0.1,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/current/eu-north-1/index.json,,2026-12-28
+AWS,EKS,extended support (extra),PU2ETND259RWFCYM,OnDemand,-,eu-north-1,0,hour,0.5,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/current/eu-north-1/index.json,,2026-12-28
+AWS,RDS,db.m8g.large Multi-AZ PostgreSQL,C8KJREBG6KD6A2WK,OnDemand,-,eu-north-1,0,hour,0.354,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-north-1/index.json,,2026-12-28
+AWS,RDS,db.m8g.large Multi-AZ PostgreSQL,C8KJREBG6KD6A2WK,Reserved,1yr No Upfront standard,eu-north-1,0,hour,0.237,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-north-1/index.json,,2026-12-28
+AWS,RDS,db.m8g.large Multi-AZ PostgreSQL,C8KJREBG6KD6A2WK,Reserved,3yr No Upfront standard,eu-north-1,0,hour,0.1663,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-north-1/index.json,,2026-12-28
+AWS,RDS,db.t4g.micro Single-AZ PostgreSQL,BE43FJYR9D2ZCPA8,OnDemand,-,eu-north-1,0,hour,0.016,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-north-1/index.json,,2026-12-28
+AWS,RDS,db.t4g.micro Single-AZ PostgreSQL,BE43FJYR9D2ZCPA8,Reserved,1yr No Upfront standard,eu-north-1,0,hour,0.0116,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-north-1/index.json,,2026-12-28
+AWS,RDS,gp3 storage Single-AZ PostgreSQL,5KMSGBD4HCJXHFZ8,OnDemand,-,eu-north-1,0,GB-month,0.12,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-north-1/index.json,,2026-12-28
+AWS,RDS,gp3 storage Multi-AZ PostgreSQL,V6JTQP9RGZ27Q6GG,OnDemand,-,eu-north-1,0,GB-month,0.24,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-north-1/index.json,,2026-12-28
+AWS,RDS,backup storage above the free amount,H3CVP78CY7HBN3X2,OnDemand,-,eu-north-1,0,GB-month,0.09,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-north-1/index.json,,2026-12-28
+AWS,ECR,image storage,YZ2F5ZZ8QJ8MVBSF,OnDemand,-,eu-north-1,0,GB-month,0.1,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECR/current/eu-north-1/index.json,,2026-12-28
+AWS,S3,"Standard storage, first 50 TB",W3FCBWN4J47P9GU4,OnDemand,-,eu-north-1,0,GB-month,0.023,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/eu-north-1/index.json,,2026-12-28
+AWS,S3,"PUT, COPY, POST, LIST requests",GRMX7KKGXZWXWYA7,OnDemand,-,eu-north-1,0,request,0.000005,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/eu-north-1/index.json,,2026-12-28
+AWS,S3,GET and other requests,78XM3R8BT46YZKTU,OnDemand,-,eu-north-1,0,request,0.0000004,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/eu-north-1/index.json,,2026-12-28
+AWS,VPC,interface endpoint hour (per zone),RQDW4F29PDT7RYTA,OnDemand,-,eu-north-1,0,hour,0.0105,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/current/eu-north-1/index.json,,2026-12-28
+AWS,VPC,interface endpoint data processed,PUGDDHYKX88JEKYR,OnDemand,-,eu-north-1,0,GB,0.01,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/current/eu-north-1/index.json,,2026-12-28
+AWS,VPC,public IPv4 address in use,H24SU884XW7MB5WC,OnDemand,-,eu-north-1,0,hour,0.005,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/current/eu-north-1/index.json,,2026-12-28
+AWS,VPC,Client VPN subnet association,TYGPD435X2F5P8YC,OnDemand,-,eu-north-1,0,hour,0.15,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/current/eu-north-1/index.json,,2026-12-28
+AWS,VPC,Client VPN connection,NEAE27S62VAMFSXD,OnDemand,-,eu-north-1,0,hour,0.05,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/current/eu-north-1/index.json,,2026-12-28
+AWS,ELB,Network Load Balancer hour,TRECDNRTVX6SSW4U,OnDemand,-,eu-north-1,0,hour,0.02394,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/eu-north-1/index.json,,2026-12-28
+AWS,ELB,Network Load Balancer capacity unit,5PCGKRZDNVWXYNVZ,OnDemand,-,eu-north-1,0,NLCU-hour,0.0057,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/eu-north-1/index.json,,2026-12-28
+AWS,Route 53,"hosted zone, first 25",KVPGEJE88UW8S779,OnDemand,-,global,0,zone-month,0.5,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/current/index.json,,2026-12-28
+AWS,Route 53,"hosted zone, above 25",KVPGEJE88UW8S779,OnDemand,-,global,25,zone-month,0.1,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/current/index.json,,2026-12-28
+AWS,Route 53,"standard queries, first 1 billion",JHRA6QBEDT9FZVT5,OnDemand,-,global,0,query,0.0000004,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/current/index.json,,2026-12-28
+AWS,Route 53,Resolver endpoint network interface,HJE3E8W7YMMA8EBM,OnDemand,-,eu-north-1,0,hour,0.125,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/current/eu-north-1/index.json,,2026-12-28
+AWS,Data transfer,internet in,SX8GVDSYFRMFRK9T,OnDemand,-,eu-north-1,0,GB,0,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/eu-north-1/index.json,,2026-12-28
+AWS,Data transfer,"internet out, from 0 GB",DRTM7T5YA7E492Z3,OnDemand,-,eu-north-1,0,GB,0.09,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/eu-north-1/index.json,,2026-12-28
+AWS,Data transfer,"internet out, from 10240 GB",DRTM7T5YA7E492Z3,OnDemand,-,eu-north-1,10240,GB,0.085,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/eu-north-1/index.json,,2026-12-28
+AWS,Data transfer,"internet out, from 51200 GB",DRTM7T5YA7E492Z3,OnDemand,-,eu-north-1,51200,GB,0.07,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/eu-north-1/index.json,,2026-12-28
+AWS,Data transfer,"internet out, from 153600 GB",DRTM7T5YA7E492Z3,OnDemand,-,eu-north-1,153600,GB,0.05,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/eu-north-1/index.json,,2026-12-28
+AWS,Data transfer,between zones in the region (each direction),9SM7SWX5Q58YJD7K,OnDemand,-,eu-north-1,0,GB,0.01,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/eu-north-1/index.json,,2026-12-28
+AWS,KMS,customer managed key,FJZGZWXK3EGTGQXE,OnDemand,-,eu-north-1,0,key-month,1,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awskms/current/eu-north-1/index.json,,2026-12-28
+AWS,KMS,requests,2S77H5MZU5BVWEXS,OnDemand,-,eu-north-1,0,request,0.000003,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awskms/current/eu-north-1/index.json,,2026-12-28
+AWS,KMS,"free requests per month (0 to 20,000)",VTFSAGP364M6QE4A,OnDemand,-,eu-north-1,0,request,0,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awskms/current/eu-north-1/index.json,,2026-12-28
+AWS,Secrets Manager,secret,CMSG8A9ZU2DMCFPE,OnDemand,-,eu-north-1,0,secret-month,0.4,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/current/eu-north-1/index.json,,2026-12-28
+AWS,Secrets Manager,API requests,7VFSFM2SK8GV8DGV,OnDemand,-,eu-north-1,0,request,0.000005,https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/current/eu-north-1/index.json,,2026-12-28
+AWS,Data transfer,free internet out per month (100 GB),-,page,-,all,0,GB-month,0,https://aws.amazon.com/ec2/pricing/on-demand/,100 GB of free data transfer out,2026-12-28
+AWS,Data transfer,VPC peering across zones in the region (each direction),-,page,-,all,0,GB,0.01,https://aws.amazon.com/vpc/pricing/,crosses an Availability Zone within the same AWS Region is charged at $0.01/GB,2026-12-28
+AWS,Budgets,action-enabled budget after the first two,-,page,-,global,0,day,0.1,https://aws.amazon.com/aws-cost-management/aws-budgets/pricing/,$0.10 daily cost,2026-12-28
+AWS,Support,Business Support+ minimum,-,page,-,global,0,account-month,29,https://aws.amazon.com/premiumsupport/pricing/,$29/month per account,2026-12-28
+AWS,Free Tier,credits at sign-up,-,page,-,global,0,one time,100,https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html,USD $100 in credits,2026-12-28

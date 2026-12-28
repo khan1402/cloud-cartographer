@@ -1,0 +1,87 @@
+# Loki chunk flushes (one flushed chunk = one object write in a bucket)
+# Read from Prometheus over HTTP, read only, on 2026-12-28 12:21:49 UTC, from the WSL laptop.
+# Source run: loadtest-20261227T191339Z-run (docs/measurements/loadtest-20261227T191339Z-run-summary.md).
+# Windows (window start to 5 s before the phase end, as in the summary):
+#   idle       0 users    2026-12-27 19:14:43 to 19:18:39 UTC (236 s)
+#   users-1000 1000 users 2026-12-27 19:33:04 to 19:47:00 UTC (836 s)
+# Not the last 24 h: the VM was off for part of that time.
+# Part 1: raw counter values at the window borders (instant queries, time=...). Used in the document.
+#   flushed chunks = value at the end - value at the start (no extrapolation).
+# Part 2: increase() over each window, for comparison only (Prometheus extrapolates, so not whole numbers).
+# Endpoint: http://prometheus.192.168.0.122.nip.io/api/v1/query
+
+## Part 1: raw counters
+### time=2026-12-27T19:14:43Z | query: sum(loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798398883,"60"]}]}}
+### time=2026-12-27T19:14:43Z | query: sum by (reason) (loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"reason":"full"},"value":[1798398883,"1"]},{"metric":{"reason":"idle"},"value":[1798398883,"18"]},{"metric":{"reason":"max_age"},"value":[1798398883,"38"]},{"metric":{"reason":"synced"},"value":[1798398883,"3"]}]}}
+### time=2026-12-27T19:14:43Z | query: sum(loki_ingester_chunk_stored_bytes_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798398883,"4847365"]}]}}
+### time=2026-12-27T19:14:43Z | query: count(loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798398883,"4"]}]}}
+### time=2026-12-27T19:14:43Z | query: max(timestamp(loki_ingester_chunks_flushed_total))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798398883,"1798398874.497"]}]}}
+### time=2026-12-27T19:18:39Z | query: sum(loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399119,"61"]}]}}
+### time=2026-12-27T19:18:39Z | query: sum by (reason) (loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"reason":"full"},"value":[1798399119,"1"]},{"metric":{"reason":"idle"},"value":[1798399119,"18"]},{"metric":{"reason":"max_age"},"value":[1798399119,"39"]},{"metric":{"reason":"synced"},"value":[1798399119,"3"]}]}}
+### time=2026-12-27T19:18:39Z | query: sum(loki_ingester_chunk_stored_bytes_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399119,"4849303"]}]}}
+### time=2026-12-27T19:18:39Z | query: count(loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399119,"4"]}]}}
+### time=2026-12-27T19:18:39Z | query: max(timestamp(loki_ingester_chunks_flushed_total))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399119,"1798399114.497"]}]}}
+### time=2026-12-27T19:33:04Z | query: sum(loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399984,"65"]}]}}
+### time=2026-12-27T19:33:04Z | query: sum by (reason) (loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"reason":"full"},"value":[1798399984,"3"]},{"metric":{"reason":"idle"},"value":[1798399984,"19"]},{"metric":{"reason":"max_age"},"value":[1798399984,"39"]},{"metric":{"reason":"synced"},"value":[1798399984,"4"]}]}}
+### time=2026-12-27T19:33:04Z | query: sum(loki_ingester_chunk_stored_bytes_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399984,"7876717"]}]}}
+### time=2026-12-27T19:33:04Z | query: count(loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399984,"4"]}]}}
+### time=2026-12-27T19:33:04Z | query: max(timestamp(loki_ingester_chunks_flushed_total))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399984,"1798399969.497"]}]}}
+### time=2026-12-27T19:47:00Z | query: sum(loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798400820,"76"]}]}}
+### time=2026-12-27T19:47:00Z | query: sum by (reason) (loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"reason":"full"},"value":[1798400820,"9"]},{"metric":{"reason":"idle"},"value":[1798400820,"22"]},{"metric":{"reason":"max_age"},"value":[1798400820,"40"]},{"metric":{"reason":"synced"},"value":[1798400820,"5"]}]}}
+### time=2026-12-27T19:47:00Z | query: sum(loki_ingester_chunk_stored_bytes_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798400820,"17071643"]}]}}
+### time=2026-12-27T19:47:00Z | query: count(loki_ingester_chunks_flushed_total)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798400820,"4"]}]}}
+### time=2026-12-27T19:47:00Z | query: max(timestamp(loki_ingester_chunks_flushed_total))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798400820,"1798400809.497"]}]}}
+
+## Part 2: increase() per window
+### users-1000 | time=2026-12-27T19:47:00Z | query: sum by (reason) (increase(loki_ingester_chunks_flushed_total[836s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"reason":"full"},"value":[1798400820,"6.08"]},{"metric":{"reason":"idle"},"value":[1798400820,"3.04"]},{"metric":{"reason":"max_age"},"value":[1798400820,"1.0133333333333334"]},{"metric":{"reason":"synced"},"value":[1798400820,"1.0133333333333334"]}]}}
+### users-1000 | time=2026-12-27T19:47:00Z | query: sum(increase(loki_ingester_chunks_flushed_total[836s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798400820,"11.146666666666667"]}]}}
+### users-1000 | time=2026-12-27T19:47:00Z | query: sum(increase(loki_ingester_chunks_stored_total[836s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798400820,"11.146666666666668"]}]}}
+### users-1000 | time=2026-12-27T19:47:00Z | query: sum(increase(loki_chunk_store_stored_chunks_total[836s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798400820,"11.146666666666668"]}]}}
+### users-1000 | time=2026-12-27T19:47:00Z | query: sum(increase(loki_ingester_chunk_stored_bytes_total[836s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798400820,"9317525.013333334"]}]}}
+### users-1000 | time=2026-12-27T19:47:00Z | query: sum(increase(loki_ingester_chunks_created_total[836s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798400820,"8.106666666666667"]}]}}
+### users-1000 | time=2026-12-27T19:47:00Z | query: sum(loki_ingester_memory_chunks)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798400820,"15"]}]}}
+### idle | time=2026-12-27T19:18:39Z | query: sum by (reason) (increase(loki_ingester_chunks_flushed_total[236s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"reason":"full"},"value":[1798399119,"0"]},{"metric":{"reason":"idle"},"value":[1798399119,"0"]},{"metric":{"reason":"max_age"},"value":[1798399119,"1.048888888888889"]},{"metric":{"reason":"synced"},"value":[1798399119,"0"]}]}}
+### idle | time=2026-12-27T19:18:39Z | query: sum(increase(loki_ingester_chunks_flushed_total[236s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399119,"1.048888888888889"]}]}}
+### idle | time=2026-12-27T19:18:39Z | query: sum(increase(loki_ingester_chunks_stored_total[236s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399119,"1.048888888888889"]}]}}
+### idle | time=2026-12-27T19:18:39Z | query: sum(increase(loki_chunk_store_stored_chunks_total[236s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399119,"1.048888888888889"]}]}}
+### idle | time=2026-12-27T19:18:39Z | query: sum(increase(loki_ingester_chunk_stored_bytes_total[236s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399119,"2032.746666666667"]}]}}
+### idle | time=2026-12-27T19:18:39Z | query: sum(increase(loki_ingester_chunks_created_total[236s]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399119,"1.048888888888889"]}]}}
+### idle | time=2026-12-27T19:18:39Z | query: sum(loki_ingester_memory_chunks)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1798399119,"18"]}]}}
+
+## Result (raw counters)
+idle:       sum(loki_ingester_chunks_flushed_total) 61 - 60 = 1 chunk in 236 s (reason max_age); stored bytes 4849303 - 4847365 = 1938 B
+users-1000: sum(loki_ingester_chunks_flushed_total) 76 - 65 = 11 chunks in 836 s (full 6, idle 3, max_age 1, synced 1); stored bytes 17071643 - 7876717 = 9194926 B

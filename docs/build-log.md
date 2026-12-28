@@ -1553,3 +1553,154 @@ The load test is done.
   Gitea and GitHub (their Mermaid versions may differ).
 
 The Infrastructure Analysis Report is done.
+
+## Cloud Provider Comparison (done)
+
+**Did**
+- `docs/cloud-comparison.md`: why Azure and AWS, assumptions and units, service mapping,
+  AKS and EKS (control plane, network, system pods, usable capacity, system pool), chosen
+  node, database and disk types, free tier with several accounts, pricing models, storage,
+  transfer, load balancer, DNS, NAT and endpoint prices, VPN and DNS over the VPN, hidden
+  costs, GitLab options, a decision table, the points where the Infrastructure Analysis
+  Report does not fit a provider, a "Not confirmed" list, the sources and a table review
+  criterion -> section. Only unit prices and small examples, no project total.
+- `docs/pricing/aws-prices.csv` (63 rows), `docs/pricing/azure-prices.csv` (81 rows),
+  `docs/pricing/gitlab-prices.csv` (4 rows): every price used in the document, with SKU or
+  meter ID, region, unit, term, source URL and the check date (2026-12-28).
+- `scripts/check-prices.py`: read-only. Reads the AWS price list files, the AWS spot file,
+  the Azure Retail Prices API and the official pages again and compares them with the CSV
+  files. Prints OK, CHANGED or NOT FOUND per row; exit code 1 if a row is not OK.
+- Decisions:
+  - Regions Sweden Central and eu-north-1, USD without VAT, 730 hours per month.
+  - Nodes: AWS c6i and m6i, Azure Dalsv6 and Dasv6. Graviton only for the database
+    (db.m8g.large), because the images are built for amd64.
+  - Prod: 1-year reserved for the minimum nodes and the database. Test: spot.
+  - AKS: test tools is the system pool (2 x D4als_v6 on-demand, because a system pool cannot
+    be spot). Prod main is the system pool; this goes against the Microsoft recommendation
+    to keep applications in user pools. The reasons (cost, only three groups required) and
+    the price of a separate system pool are in the document.
+  - AKS max pods 50. EKS prefix delegation with max pods 50 (27 of 29 pods on a c6i.large
+    was too tight). The usable RAM is calculated again for each node type.
+  - Azure test database: General Purpose, because Burstable is not available in Sweden
+    Central. Azure prod HA billed for primary and secondary: 2 x 0.187 = 0.374 per hour,
+    storage twice.
+  - One zone-redundant NAT per environment; minimal AWS private endpoints (ECR API, ECR
+    Docker, STS, S3 gateway).
+  - VPN: one WireGuard server with a DNS forwarder in the shared account; the private zones
+    are linked to the shared network. Azure DNS Private Resolver and Route 53 Resolver
+    are shown as the managed alternative and as hidden costs. One VPN server is no HA.
+  - Premium SSD v2 for volumes on Azure (billed per GiB); Premium SSD for OS disks.
+  - Data-transfer "GB" taken as 10^9 bytes (the larger amount); storage GB is 2^30 bytes
+    on both providers.
+  - Azure NAT StandardV2: Standard price, ASSUMPTION, based on "There is no cost difference
+    between the two SKUs".
+
+**Problem**
+- The first full run of `check-prices.py` stopped with a TimeoutError while reading the large
+  AWS EC2 price file.
+- The AWS max-pods file `eni-max-pods.txt` gave 404 (moved), and the AWS Organizations
+  pricing page gave 404.
+- The Azure PostgreSQL price API lists Burstable B1MS for Sweden Central, but the region
+  table in the documentation marks it as not available.
+- The documentation pages of Azure PostgreSQL moved to a new path on learn.microsoft.com.
+- The Infrastructure Analysis Report assumed 100 m / 200 Mi per node for the provider pods
+  and left out the cluster pods. With the real requests, two cases need a new node.
+- Some numbers have no official value: the Azure NAT StandardV2 price, the meaning of the
+  AKS meter "FreeTierInfrastructureCost", the Azure PostgreSQL minimum storage, the
+  requests of several managed add-ons.
+- The test egress of 104.4 GiB per month was used in the document without the calculation.
+
+**Fix**
+- `check-prices.py` logs each URL and uses a 120 s timeout. The next runs: 145 of 145 rows OK.
+- Max pods read from `nodeadm/internal/kubelet/instance-info.jsonl` in the official
+  awslabs/amazon-eks-ami repository; Organizations prices from the AWS Organizations FAQ
+  ("offered at no additional charge").
+- The region table is used: Azure test uses General Purpose; the document says that the API
+  still lists Burstable.
+- Pod requests read from the official charts and manifests (VPC CNI, CoreDNS,
+  metrics-server, EBS CSI 2.70.0, Azure Disk CSI 1.36.0, Azure File CSI,
+  cloud-provider-azure 1.37.6). Values that are not published stay ASSUMPTION 50 m / 64 Mi.
+  The capacity check was run again: AKS prod main with one zone down needs 104.1 % CPU, and
+  EKS prod tools with one node alone needs 107.8 % RAM, so the autoscaler adds a node.
+  All other cases fit.
+- Values without an official source are in the section "Not confirmed" with the next step.
+- Test egress calculated: 125.0 KiB/s at 100 users x 8 h x 3600 s x 30.4167 days =
+  104.4 GiB (ESTIMATE, from the test load ASSUMPTION of the Infrastructure Analysis Report).
+
+**Points where the Infrastructure Analysis Report does not fit a provider** (report not
+changed, taken into the Migration Cost Analysis):
+1. Test network "1 zone": AWS needs subnets in 2 zones for EKS and the RDS subnet group.
+2. Test "spot" for all groups: the AKS system pool cannot be spot.
+3. Tools "2 vCPU, 4 GiB, general purpose": this is a compute-optimised ratio on both providers.
+4. Test database "smallest burstable class": not available on Azure in Sweden Central.
+5. "One NAT gateway per zone (3)": both providers offer one zone-redundant NAT.
+6. Prometheus volume 35 GiB: billed as 64 GiB on Azure Premium SSD; Premium SSD v2 avoids it.
+7. Provider pods "100 m / 200 Mi per node" and "5 DaemonSet pods": the real values are higher.
+8. Tools pods: EKS also needs the AWS Load Balancer Controller; AKS needs no cluster autoscaler pod.
+9. "Control plane: provider default": the AKS default is the Free tier without an SLA.
+
+**Checks**
+- Every price in the document found in the CSV files; every CSV row compared with a new
+  read of the official source by `check-prices.py` (145 of 145 OK, 2026-12-28).
+- Every calculation (capacity, reserves, monthly prices, savings, conversions) run with one
+  Python script; every number of the document searched in the script output, the CSV files
+  and the Infrastructure Analysis Report.
+- All 105 public links in the document open (HTTP 200).
+- Component names and sizes match sections 10.5 to 10.7 and 11 of the Infrastructure
+  Analysis Report.
+- `git status --porcelain app/`: empty. No private group numbers in the new files.
+- `ruff check scripts/check-prices.py`: no errors.
+
+**Review changes**
+- Did:
+  - Traffic between zones on Azure is 0. Source: the Azure update of 2024-05-21, "Azure will
+    not charge for the data transfer across availability zones" (text read from the Azure
+    updates feed). No newer update changes it. The bandwidth page lists no price between
+    zones. The price API still lists 0.01 out and 0.01 in; these rows stay in the CSV,
+    marked "NOT USED", plus a row for the official update. AWS stays at 0.01 per GB each way.
+    The decision table has a new row with Azure as the better fit.
+  - Peering in the same region checked: Azure 0.01 per GB egress and 0.01 per GB ingress
+    (API; the page says "charged at both ends"); AWS 0.01 per GB in and out when the traffic
+    crosses zones (VPC pricing page, new CSV row).
+  - EKS prod tools with one zone down: the Cluster Autoscaler runs in this group. Decision:
+    `priorityClassName: system-cluster-critical`, already the default of the official chart
+    9.61.0. With it, the critical pods (autoscaler, CoreDNS, metrics-server, EBS controller,
+    load balancer controller) use 43.0 % CPU and 53.7 % RAM of one c6i.large with the
+    DaemonSets. The priority-0 tools pods miss 249 Mi and wait until the autoscaler adds a
+    node. Alternative with price: m6i.large for tools, 16.06 more per month on-demand
+    (10.61 reserved), 82.9 % CPU / 47.2 % RAM on one node. Both NOT TESTED.
+  - The TODO in section 10 is replaced by a measurement:
+    `docs/measurements/loki-chunks-20261228T122149Z.txt` (Prometheus, read only). 11 chunks
+    in the 836 s at 1000 users, 1 chunk in the 236 s idle window. ESTIMATE with the daily
+    profile: 18,950 object writes per month; S3 0.095, Blob LRS 0.095, Blob ZRS 0.118 per
+    month. Index files and compaction add more. New CSV row: Blob Hot ZRS write 0.0625 per
+    10,000.
+  - Azure Burstable: "cannot be created" replaced by "the official region table marks it as
+    not available, so this document does not plan with it".
+  - B1s saving checked against 5.4 and 9.1: 3.94 per month. The OS disk (5.8072) and the IP
+    (3.65) stay paid; this is now written in 6.4.
+- Problem:
+  - The Azure update page loads its text with a script; the HTML has no text.
+  - `increase()` over the short windows gives extrapolated, non-whole numbers (11.15).
+  - The end-of-section report swapped the AWS and Azure values for NAT, private endpoints
+    and the managed VPN. The document and this log were correct. Two tables of the document
+    (3.1 and 4.1) put Azure before AWS; the others put AWS first. Both now put AWS first:
+    the columns were swapped with a script, which checked that every cell and number stayed
+    the same (only the "same" in the TLS row of 3.1 moved to Azure).
+  - The first link to the Cluster Autoscaler chart values gave 404 (wrong path in the repo).
+- Fix:
+  - The text is read from the official Azure updates feed
+    (`https://www.microsoft.com/releasecommunications/api/v2/azure/...`); `check-prices.py`
+    checks that URL.
+  - The raw counter values at the window borders are used (76 - 65 = 11, 61 - 60 = 1).
+  - The values were checked in the document and in this log: no swap.
+  - Link corrected to `cluster-autoscaler/charts/cluster-autoscaler/values.yaml` at tag
+    `cluster-autoscaler-chart-9.61.0`.
+- Checks:
+  - `check-prices.py`: 148 of 148 rows OK (2026-12-28).
+  - Calculation script run again; the number check finds no untraced value (only
+    definitions, versions, IP addresses and quotes). It found 379.0, corrected to 378.9.
+  - All 114 links in the document open (HTTP 200). No TODO in the document.
+  - `git status --porcelain app/ docs/infrastructure-analysis.md`: empty.
+
+The Cloud Provider Comparison is done.
