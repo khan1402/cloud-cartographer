@@ -7,15 +7,15 @@
   "result": [
    [
     {
-     "component": "other monitoring"
+     "component": "ingress-nginx"
     },
-    0.020400036831062136
+    0.006760887940254728
    ],
    [
     {
-     "component": "postgres"
+     "component": "other monitoring"
     },
-    0.0644154417811304
+    0.020400036831062136
    ],
    [
     {
@@ -25,39 +25,15 @@
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "etcd"
     },
-    0.006103120241677275
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.014760961959206481
-   ],
-   [
-    {
-     "component": "kube-apiserver"
-    },
-    0.16620848666207358
+    0.06680632838155687
    ],
    [
     {
      "component": "frontend"
     },
     0.0001947594165316778
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    0.024412519633667237
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    0.006627736824021183
    ],
    [
     {
@@ -73,21 +49,45 @@
    ],
    [
     {
+     "component": "gitlab-runner manager"
+    },
+    0.014760961959206481
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    0.024412519633667237
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    0.16620848666207358
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.006627736824021183
+   ],
+   [
+    {
      "component": "grafana"
     },
     0.04425728421854351
    ],
    [
     {
-     "component": "etcd"
+     "component": "postgres-exporter"
     },
-    0.06680632838155687
+    0.006103120241677275
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "postgres"
     },
-    0.006760887940254728
+    0.0644154417811304
    ],
    [
     {
@@ -105,15 +105,9 @@
   "result": [
    [
     {
-     "component": "argocd"
+     "component": "loki"
     },
-    0.027676334897048366
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    0.02243907321067977
+    0.02691019601000467
    ],
    [
     {
@@ -123,9 +117,9 @@
    ],
    [
     {
-     "component": "alloy"
+     "component": "grafana"
     },
-    0.059007756251822675
+    0.05108695238203879
    ],
    [
     {
@@ -135,39 +129,9 @@
    ],
    [
     {
-     "component": "loki"
+     "component": "argocd"
     },
-    0.02691019601000467
-   ],
-   [
-    {
-     "component": "kube-apiserver"
-    },
-    0.1937260447446076
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    0.05108695238203879
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.007619668015064531
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    0.06947221297836875
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    0.0026707129196770064
+    0.027676334897048366
    ],
    [
     {
@@ -177,9 +141,27 @@
    ],
    [
     {
+     "component": "postgres-exporter"
+    },
+    0.007619668015064531
+   ],
+   [
+    {
      "component": "gitlab-runner manager"
     },
     0.023063942946936308
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    0.0026707129196770064
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    0.1937260447446076
    ],
    [
     {
@@ -192,6 +174,24 @@
      "component": "frontend"
     },
     0.0002253933641183174
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    0.02243907321067977
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    0.06947221297836875
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    0.059007756251822675
    ]
   ]
  },
@@ -203,27 +203,15 @@
   "result": [
    [
     {
-     "component": "postgres"
-    },
-    41021952.0
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    588072704.0
-   ],
-   [
-    {
      "component": "backend"
     },
     2552320.0
    ],
    [
     {
-     "component": "alloy"
+     "component": "frontend"
     },
-    106844160.0
+    4219136.0
    ],
    [
     {
@@ -233,9 +221,27 @@
    ],
    [
     {
-     "component": "prometheus"
+     "component": "grafana"
     },
-    339322112.0
+    588072704.0
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    242320128.0
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    41021952.0
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    100860416.0
    ],
    [
     {
@@ -245,15 +251,21 @@
    ],
    [
     {
-     "component": "etcd"
+     "component": "postgres-exporter"
     },
-    93616896.0
+    12173824.0
    ],
    [
     {
-     "component": "frontend"
+     "component": "ingress-nginx"
     },
-    4219136.0
+    233920256.0
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    106844160.0
    ],
    [
     {
@@ -269,27 +281,15 @@
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "etcd"
     },
-    233920256.0
+    93616896.0
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "prometheus"
     },
-    12173824.0
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    242320128.0
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    100860416.0
+    339322112.0
    ]
   ]
  },
@@ -301,9 +301,9 @@
   "result": [
    [
     {
-     "component": "other monitoring"
+     "component": "ingress-nginx"
     },
-    68124672.0
+    234209280.0
    ],
    [
     {
@@ -313,21 +313,39 @@
    ],
    [
     {
-     "component": "alloy"
+     "component": "other monitoring"
     },
-    107053056.0
+    68124672.0
    ],
    [
     {
-     "component": "etcd"
+     "component": "gitlab-runner manager"
     },
-    96137216.0
+    101998592.0
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "prometheus"
     },
-    234209280.0
+    340905984.0
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    2715648.0
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    4222976.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    588242944.0
    ],
    [
     {
@@ -349,27 +367,9 @@
    ],
    [
     {
-     "component": "argocd"
+     "component": "alloy"
     },
-    249454592.0
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    4222976.0
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    2715648.0
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    101998592.0
+    107053056.0
    ],
    [
     {
@@ -379,15 +379,15 @@
    ],
    [
     {
-     "component": "prometheus"
+     "component": "argocd"
     },
-    340905984.0
+    249454592.0
    ],
    [
     {
-     "component": "grafana"
+     "component": "etcd"
     },
-    588242944.0
+    96137216.0
    ]
   ]
  },
@@ -399,33 +399,9 @@
   "result": [
    [
     {
-     "component": "grafana"
+     "component": "postgres-exporter"
     },
-    11944.37408338104
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    1343.8508836969534
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    129.82376141300477
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    68182.99058583518
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    1090.211781609574
+    4227.578425164361
    ],
    [
     {
@@ -435,15 +411,21 @@
    ],
    [
     {
-     "component": "argocd"
+     "component": "frontend"
     },
-    2481.0577876585235
+    129.82376141300477
    ],
    [
     {
-     "component": "coredns"
+     "component": "other monitoring"
     },
-    366.77767028214464
+    1343.8508836969534
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    191.39090682363118
    ],
    [
     {
@@ -459,21 +441,39 @@
    ],
    [
     {
+     "component": "grafana"
+    },
+    11944.37408338104
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    2481.0577876585235
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    366.77767028214464
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    68182.99058583518
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    1090.211781609574
+   ],
+   [
+    {
      "component": "ingress-nginx"
     },
     982.6451375313333
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    4227.578425164361
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    191.39090682363118
    ]
   ]
  },
@@ -485,15 +485,9 @@
   "result": [
    [
     {
-     "component": "postgres-exporter"
+     "component": "gitlab-runner manager"
     },
-    5055.249640435586
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    1153.4299223747755
+    366.60493827160496
    ],
    [
     {
@@ -503,21 +497,15 @@
    ],
    [
     {
-     "component": "frontend"
-    },
-    142.06685752416212
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    421.0929890369511
-   ],
-   [
-    {
      "component": "argocd"
     },
     4361.761331552536
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    1153.4299223747755
    ],
    [
     {
@@ -527,15 +515,33 @@
    ],
    [
     {
+     "component": "coredns"
+    },
+    421.0929890369511
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    142.06685752416212
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    5055.249640435586
+   ],
+   [
+    {
      "component": "alloy"
     },
     201.64802825191288
    ],
    [
     {
-     "component": "backend"
+     "component": "loki"
     },
-    656.3989471437718
+    1191.2944109702887
    ],
    [
     {
@@ -551,15 +557,9 @@
    ],
    [
     {
-     "component": "loki"
+     "component": "backend"
     },
-    1191.2944109702887
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    366.60493827160496
+    656.3989471437718
    ]
   ]
  },
@@ -571,21 +571,15 @@
   "result": [
    [
     {
-     "component": "alloy"
-    },
-    1544.661516823869
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    1242.427721051274
-   ],
-   [
-    {
      "component": "coredns"
     },
     663.9902817161473
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    2025.1124712804253
    ],
    [
     {
@@ -595,39 +589,15 @@
    ],
    [
     {
-     "component": "other monitoring"
-    },
-    29178.375504688964
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    2452.083932250262
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    1010.6706044988538
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    104.25592511896588
-   ],
-   [
-    {
      "component": "frontend"
     },
     337.19129744448725
    ],
    [
     {
-     "component": "postgres"
+     "component": "argocd"
     },
-    3608.6510552167965
+    1242.427721051274
    ],
    [
     {
@@ -637,15 +607,45 @@
    ],
    [
     {
+     "component": "loki"
+    },
+    2452.083932250262
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    1544.661516823869
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    29178.375504688964
+   ],
+   [
+    {
      "component": "grafana"
     },
     3664.9699180685634
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "postgres"
     },
-    2025.1124712804253
+    3608.6510552167965
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    104.25592511896588
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    1010.6706044988538
    ]
   ]
  },
@@ -657,9 +657,9 @@
   "result": [
    [
     {
-     "component": "ingress-nginx"
+     "component": "postgres"
     },
-    1042.7185231934366
+    4926.623168253289
    ],
    [
     {
@@ -669,9 +669,9 @@
    ],
    [
     {
-     "component": "loki"
+     "component": "postgres-exporter"
     },
-    3176.6107012141983
+    2362.399835627696
    ],
    [
     {
@@ -681,33 +681,15 @@
    ],
    [
     {
-     "component": "prometheus"
-    },
-    2162.656033981847
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    2362.399835627696
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    1713.3205567493276
-   ],
-   [
-    {
      "component": "grafana"
     },
     4155.901961165426
    ],
    [
     {
-     "component": "frontend"
+     "component": "gitlab-runner manager"
     },
-    369.6967087844673
+    201.820987654321
    ],
    [
     {
@@ -717,9 +699,15 @@
    ],
    [
     {
-     "component": "postgres"
+     "component": "ingress-nginx"
     },
-    4926.623168253289
+    1042.7185231934366
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    369.6967087844673
    ],
    [
     {
@@ -729,9 +717,21 @@
    ],
    [
     {
-     "component": "gitlab-runner manager"
+     "component": "alloy"
     },
-    201.820987654321
+    1713.3205567493276
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    3176.6107012141983
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    2162.656033981847
    ]
   ]
  },
@@ -743,13 +743,7 @@
   "result": [
    [
     {
-     "component": "postgres"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "frontend"
+     "component": "gitlab-runner manager"
     },
     0.0
    ],
@@ -767,25 +761,7 @@
    ],
    [
     {
-     "component": "prometheus"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "kube-apiserver"
+     "component": "ingress-nginx"
     },
     0.0
    ],
@@ -797,13 +773,25 @@
    ],
    [
     {
-     "component": "gitlab-runner manager"
+     "component": "alloy"
     },
     0.0
    ],
    [
     {
-     "component": "argocd"
+     "component": "frontend"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "kube-apiserver"
     },
     0.0
    ],
@@ -815,13 +803,25 @@
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "argocd"
     },
     0.0
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "prometheus"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres"
     },
     0.0
    ]
@@ -835,55 +835,7 @@
   "result": [
    [
     {
-     "component": "coredns"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "loki"
+     "component": "ingress-nginx"
     },
     0.0
    ],
@@ -907,13 +859,61 @@
    ],
    [
     {
+     "component": "gitlab-runner manager"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    0.0
+   ],
+   [
+    {
      "component": "kube-apiserver"
     },
     0.0
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "prometheus"
     },
     0.0
    ]
@@ -927,21 +927,9 @@
   "result": [
    [
     {
-     "component": "postgres"
-    },
-    0.0
-   ],
-   [
-    {
      "component": "grafana"
     },
     803.8488066218551
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    0.0
    ],
    [
     {
@@ -951,25 +939,7 @@
    ],
    [
     {
-     "component": "prometheus"
-    },
-    21630.17931309673
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    1598.1244492682856
-   ],
-   [
-    {
-     "component": "frontend"
+     "component": "kube-apiserver"
     },
     0.0
    ],
@@ -981,15 +951,21 @@
    ],
    [
     {
+     "component": "prometheus"
+    },
+    21630.17931309673
+   ],
+   [
+    {
      "component": "loki"
     },
     2571.502813792464
    ],
    [
     {
-     "component": "argocd"
+     "component": "alloy"
     },
-    0.0
+    1598.1244492682856
    ],
    [
     {
@@ -999,13 +975,37 @@
    ],
    [
     {
-     "component": "kube-apiserver"
+     "component": "ingress-nginx"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "frontend"
     },
     0.0
    ],
    [
     {
      "component": "other monitoring"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres-exporter"
     },
     0.0
    ]
@@ -1019,7 +1019,7 @@
   "result": [
    [
     {
-     "component": "ingress-nginx"
+     "component": "argocd"
     },
     0.0
    ],
@@ -1028,6 +1028,36 @@
      "component": "postgres"
     },
     0.0
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    1238.8033369458376
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    1858.7343725183218
    ],
    [
     {
@@ -1043,45 +1073,9 @@
    ],
    [
     {
-     "component": "kube-apiserver"
+     "component": "etcd"
     },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    1858.7343725183218
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    15505.427182759826
+    32428.15295701053
    ],
    [
     {
@@ -1091,15 +1085,21 @@
    ],
    [
     {
-     "component": "etcd"
+     "component": "ingress-nginx"
     },
-    32428.15295701053
+    0.0
    ],
    [
     {
-     "component": "grafana"
+     "component": "gitlab-runner manager"
     },
-    1238.8033369458376
+    0.0
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    15505.427182759826
    ]
   ]
  },
@@ -2181,21 +2181,15 @@
    ],
    [
     {
-     "component": "loki"
+     "component": "grafana"
     },
-    0.02756415383666813
+    0.044186820679971546
    ],
    [
     {
-     "component": "alloy"
+     "component": "postgres-exporter"
     },
-    0.06146791183725823
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    0.0653234661751127
+    0.006063595785240758
    ],
    [
     {
@@ -2211,15 +2205,9 @@
    ],
    [
     {
-     "component": "grafana"
+     "component": "kube-apiserver"
     },
-    0.044186820679971546
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.013208733549791412
+    0.16668237115649143
    ],
    [
     {
@@ -2235,15 +2223,15 @@
    ],
    [
     {
-     "component": "prometheus"
+     "component": "alloy"
     },
-    0.08559005221402087
+    0.06146791183725823
    ],
    [
     {
-     "component": "kube-apiserver"
+     "component": "loki"
     },
-    0.16668237115649143
+    0.02756415383666813
    ],
    [
     {
@@ -2253,15 +2241,27 @@
    ],
    [
     {
+     "component": "prometheus"
+    },
+    0.08559005221402087
+   ],
+   [
+    {
      "component": "coredns"
     },
     0.006725481110184118
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "etcd"
     },
-    0.006063595785240758
+    0.0653234661751127
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    0.013208733549791412
    ]
   ]
  },
@@ -2273,45 +2273,15 @@
   "result": [
    [
     {
-     "component": "postgres-exporter"
-    },
-    0.007160744036176774
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    0.07299361097964914
-   ],
-   [
-    {
-     "component": "kube-apiserver"
-    },
-    0.21009670980405537
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    0.05214684015270359
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    0.09066695569071576
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    0.07504743877604551
-   ],
-   [
-    {
      "component": "other monitoring"
     },
     0.022465397339679533
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    0.007160744036176774
    ],
    [
     {
@@ -2321,27 +2291,21 @@
    ],
    [
     {
-     "component": "alloy"
-    },
-    0.06672788237734256
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.007586730290877666
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    0.4682138800865934
-   ],
-   [
-    {
      "component": "prometheus"
     },
     0.10081568187099119
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    0.04192171471144494
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    0.09066695569071576
    ],
    [
     {
@@ -2351,15 +2315,51 @@
    ],
    [
     {
+     "component": "alloy"
+    },
+    0.06672788237734256
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    0.4682138800865934
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    0.21009670980405537
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    0.07299361097964914
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    0.07504743877604551
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    0.007586730290877666
+   ],
+   [
+    {
      "component": "gitlab-runner manager"
     },
     0.02190712250712266
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "grafana"
     },
-    0.04192171471144494
+    0.05214684015270359
    ]
   ]
  },
@@ -2369,6 +2369,78 @@
   "query": "avg_over_time((label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"frontend-.*\"}), \"component\", \"frontend\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"backend-.*\"}), \"component\", \"backend\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"postgres-[0-9]+\"}), \"component\", \"postgres\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"ingress-nginx\",pod=~\"ingress-nginx-controller-.*\"}), \"component\", \"ingress-nginx\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"prometheus-kps-prometheus-[0-9]+\"}), \"component\", \"prometheus\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"grafana-.*\"}), \"component\", \"grafana\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"loki-[0-9]+\"}), \"component\", \"loki\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"alloy-.*\"}), \"component\", \"alloy\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"postgres-exporter-.*\"}), \"component\", \"postgres-exporter\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"kps-(operator|kube-state-metrics|prometheus-node-exporter)-.*\"}), \"component\", \"other monitoring\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"gitlab-runner\",pod=~\"gitlab-runner-.*\"}), \"component\", \"gitlab-runner manager\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"gitlab-runner-jobs\",pod=~\".*\"}), \"component\", \"CI job pods\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"argocd\",pod=~\"argocd-.*\"}), \"component\", \"argocd\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"coredns-.*\"}), \"component\", \"coredns\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"kube-apiserver-.*\"}), \"component\", \"kube-apiserver\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"etcd-.*\"}), \"component\", \"etcd\", \"\", \"\"))[236s:15s])",
   "error": null,
   "result": [
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    102076689.06666666
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    265075370.66666666
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    4283323.733333333
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    749947016.5333333
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    116815189.33333333
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    234422818.13333333
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    103616785.06666666
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    92057600.0
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    44186555.733333334
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    8102161.066666666
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    25771758.933333334
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    66075306.666666664
+   ],
    [
     {
      "component": "prometheus"
@@ -2383,81 +2455,9 @@
    ],
    [
     {
-     "component": "frontend"
-    },
-    4283323.733333333
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    92057600.0
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    234422818.13333333
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    66075306.666666664
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    8102161.066666666
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    102076689.06666666
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    103616785.06666666
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    25771758.933333334
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    265075370.66666666
-   ],
-   [
-    {
      "component": "grafana"
     },
     588072277.3333334
-   ],
-   [
-    {
-     "component": "kube-apiserver"
-    },
-    749947016.5333333
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    44186555.733333334
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    116815189.33333333
    ]
   ]
  },
@@ -2469,81 +2469,9 @@
   "result": [
    [
     {
-     "component": "grafana"
-    },
-    588169216.0
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    8249344.0
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    26009600.0
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    234725376.0
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    12804096.0
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    68128768.0
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    44314624.0
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    102354944.0
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    272809984.0
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    336285696.0
-   ],
-   [
-    {
      "component": "alloy"
     },
     106967040.0
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    96165888.0
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    4403200.0
    ],
    [
     {
@@ -2553,9 +2481,81 @@
    ],
    [
     {
+     "component": "other monitoring"
+    },
+    68128768.0
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    26009600.0
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    102354944.0
+   ],
+   [
+    {
      "component": "kube-apiserver"
     },
     751058944.0
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    4403200.0
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    8249344.0
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    44314624.0
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    234725376.0
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    272809984.0
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    96165888.0
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    12804096.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    588169216.0
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    336285696.0
    ]
   ]
  },
@@ -2567,9 +2567,27 @@
   "result": [
    [
     {
-     "component": "loki"
+     "component": "argocd"
     },
-    4051.593046375352
+    11478.197383141358
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    68356.4146618172
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    4082.9379639994945
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    14924.272318421312
    ],
    [
     {
@@ -2585,15 +2603,9 @@
    ],
    [
     {
-     "component": "other monitoring"
+     "component": "gitlab-runner manager"
     },
-    1324.357721718632
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    14924.272318421312
+    179.69944031521123
    ],
    [
     {
@@ -2603,21 +2615,15 @@
    ],
    [
     {
-     "component": "postgres"
-    },
-    2192.0618418550976
-   ],
-   [
-    {
      "component": "grafana"
     },
     13877.235977874707
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "other monitoring"
     },
-    4082.9379639994945
+    1324.357721718632
    ],
    [
     {
@@ -2627,21 +2633,15 @@
    ],
    [
     {
-     "component": "prometheus"
+     "component": "loki"
     },
-    68356.4146618172
+    4051.593046375352
    ],
    [
     {
-     "component": "gitlab-runner manager"
+     "component": "postgres"
     },
-    179.69944031521123
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    11478.197383141358
+    2192.0618418550976
    ]
   ]
  },
@@ -2659,45 +2659,9 @@
    ],
    [
     {
-     "component": "postgres"
-    },
-    2418.5334872979215
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    78282.8637147786
-   ],
-   [
-    {
      "component": "gitlab-runner manager"
     },
     291.5695177322371
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    21150.597858650064
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    5189.045899076949
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    237747.56112248581
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    11055.95757829476
    ],
    [
     {
@@ -2707,15 +2671,15 @@
    ],
    [
     {
-     "component": "backend"
+     "component": "prometheus"
     },
-    16886.727428083166
+    78282.8637147786
    ],
    [
     {
-     "component": "loki"
+     "component": "ingress-nginx"
     },
-    4394.264866339335
+    237747.56112248581
    ],
    [
     {
@@ -2725,9 +2689,45 @@
    ],
    [
     {
+     "component": "grafana"
+    },
+    21150.597858650064
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    2418.5334872979215
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    11055.95757829476
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    16886.727428083166
+   ],
+   [
+    {
      "component": "argocd"
     },
     108057.39921145295
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    4394.264866339335
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    5189.045899076949
    ]
   ]
  },
@@ -2739,39 +2739,9 @@
   "result": [
    [
     {
-     "component": "other monitoring"
-    },
-    28517.972075136866
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    2553.65272958744
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    6878.626320774384
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    4526.046188781718
-   ],
-   [
-    {
      "component": "argocd"
     },
     1770.5399928844968
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    710.7464132866269
    ],
    [
     {
@@ -2781,9 +2751,9 @@
    ],
    [
     {
-     "component": "prometheus"
+     "component": "postgres-exporter"
     },
-    1955.0392932993088
+    1975.1079681745043
    ],
    [
     {
@@ -2793,27 +2763,57 @@
    ],
    [
     {
-     "component": "ingress-nginx"
-    },
-    146101.72112421764
-   ],
-   [
-    {
      "component": "grafana"
     },
     3418.9617941746346
    ],
    [
     {
-     "component": "postgres-exporter"
-    },
-    1975.1079681745043
-   ],
-   [
-    {
      "component": "backend"
     },
     8228.107886094578
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    1955.0392932993088
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    28517.972075136866
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    6878.626320774384
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    146101.72112421764
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    2553.65272958744
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    710.7464132866269
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    4526.046188781718
    ]
   ]
  },
@@ -2825,9 +2825,27 @@
   "result": [
    [
     {
-     "component": "prometheus"
+     "component": "loki"
     },
-    2108.8748322790875
+    3077.072910686459
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    6350.521060060714
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    248070.84788630615
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    165441.1020074557
    ],
    [
     {
@@ -2837,9 +2855,15 @@
    ],
    [
     {
-     "component": "frontend"
+     "component": "prometheus"
     },
-    165441.1020074557
+    2108.8748322790875
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    7879.311008468053
    ],
    [
     {
@@ -2855,39 +2879,9 @@
    ],
    [
     {
-     "component": "postgres"
-    },
-    7879.311008468053
-   ],
-   [
-    {
      "component": "backend"
     },
     9758.473369410423
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    772.0415195831233
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    162.1057798502884
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    6350.521060060714
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    3077.072910686459
    ],
    [
     {
@@ -2897,9 +2891,15 @@
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "gitlab-runner manager"
     },
-    248070.84788630615
+    162.1057798502884
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    772.0415195831233
    ]
   ]
  },
@@ -2911,7 +2911,7 @@
   "result": [
    [
     {
-     "component": "kube-apiserver"
+     "component": "other monitoring"
     },
     0.0
    ],
@@ -2923,55 +2923,7 @@
    ],
    [
     {
-     "component": "coredns"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.0
-   ],
-   [
-    {
      "component": "loki"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "other monitoring"
     },
     0.0
    ],
@@ -2989,7 +2941,55 @@
    ],
    [
     {
+     "component": "postgres-exporter"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    0.0
+   ],
+   [
+    {
      "component": "ingress-nginx"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "etcd"
     },
     0.0
    ]
@@ -3003,7 +3003,25 @@
   "result": [
    [
     {
-     "component": "etcd"
+     "component": "coredns"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "other monitoring"
     },
     0.0
    ],
@@ -3015,31 +3033,13 @@
    ],
    [
     {
-     "component": "postgres"
+     "component": "prometheus"
     },
     0.0
    ],
    [
     {
-     "component": "other monitoring"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "coredns"
+     "component": "ingress-nginx"
     },
     0.0
    ],
@@ -3051,15 +3051,15 @@
    ],
    [
     {
-     "component": "grafana"
+     "component": "etcd"
     },
-    5669.85811512285
+    0.0
    ],
    [
     {
-     "component": "argocd"
+     "component": "grafana"
     },
-    0.0
+    5669.85811512285
    ],
    [
     {
@@ -3069,19 +3069,19 @@
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "postgres"
     },
     0.0
    ],
    [
     {
-     "component": "frontend"
+     "component": "alloy"
     },
     0.0
    ],
    [
     {
-     "component": "prometheus"
+     "component": "argocd"
     },
     0.0
    ]
@@ -3093,42 +3093,6 @@
   "query": "avg_over_time((label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"frontend-.*\"}[1m])), \"component\", \"frontend\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"backend-.*\"}[1m])), \"component\", \"backend\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"postgres-[0-9]+\"}[1m])), \"component\", \"postgres\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"ingress-nginx\",pod=~\"ingress-nginx-controller-.*\"}[1m])), \"component\", \"ingress-nginx\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"prometheus-kps-prometheus-[0-9]+\"}[1m])), \"component\", \"prometheus\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"grafana-.*\"}[1m])), \"component\", \"grafana\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"loki-[0-9]+\"}[1m])), \"component\", \"loki\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"alloy-.*\"}[1m])), \"component\", \"alloy\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"postgres-exporter-.*\"}[1m])), \"component\", \"postgres-exporter\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"kps-(operator|kube-state-metrics|prometheus-node-exporter)-.*\"}[1m])), \"component\", \"other monitoring\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"gitlab-runner\",pod=~\"gitlab-runner-.*\"}[1m])), \"component\", \"gitlab-runner manager\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"gitlab-runner-jobs\",pod=~\".*\"}[1m])), \"component\", \"CI job pods\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"argocd\",pod=~\"argocd-.*\"}[1m])), \"component\", \"argocd\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"coredns-.*\"}[1m])), \"component\", \"coredns\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"kube-apiserver-.*\"}[1m])), \"component\", \"kube-apiserver\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"etcd-.*\"}[1m])), \"component\", \"etcd\", \"\", \"\"))[236s:15s])",
   "error": null,
   "result": [
-   [
-    {
-     "component": "frontend"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    14907.713113152935
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    0.0
-   ],
    [
     {
      "component": "kube-apiserver"
@@ -3143,21 +3107,21 @@
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "coredns"
     },
     0.0
    ],
    [
     {
-     "component": "postgres"
+     "component": "gitlab-runner manager"
     },
     0.0
    ],
    [
     {
-     "component": "grafana"
+     "component": "etcd"
     },
-    967.6339662747596
+    29521.53665962413
    ],
    [
     {
@@ -3173,9 +3137,45 @@
    ],
    [
     {
-     "component": "etcd"
+     "component": "postgres-exporter"
     },
-    29521.53665962413
+    0.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    967.6339662747596
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    14907.713113152935
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    0.0
    ]
   ]
  },
@@ -3185,6 +3185,24 @@
   "query": "max_over_time((label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"frontend-.*\"}[1m])), \"component\", \"frontend\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"backend-.*\"}[1m])), \"component\", \"backend\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"postgres-[0-9]+\"}[1m])), \"component\", \"postgres\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"ingress-nginx\",pod=~\"ingress-nginx-controller-.*\"}[1m])), \"component\", \"ingress-nginx\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"prometheus-kps-prometheus-[0-9]+\"}[1m])), \"component\", \"prometheus\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"grafana-.*\"}[1m])), \"component\", \"grafana\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"loki-[0-9]+\"}[1m])), \"component\", \"loki\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"alloy-.*\"}[1m])), \"component\", \"alloy\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"postgres-exporter-.*\"}[1m])), \"component\", \"postgres-exporter\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"kps-(operator|kube-state-metrics|prometheus-node-exporter)-.*\"}[1m])), \"component\", \"other monitoring\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"gitlab-runner\",pod=~\"gitlab-runner-.*\"}[1m])), \"component\", \"gitlab-runner manager\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"gitlab-runner-jobs\",pod=~\".*\"}[1m])), \"component\", \"CI job pods\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"argocd\",pod=~\"argocd-.*\"}[1m])), \"component\", \"argocd\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"coredns-.*\"}[1m])), \"component\", \"coredns\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"kube-apiserver-.*\"}[1m])), \"component\", \"kube-apiserver\", \"\", \"\") or label_replace(sum(rate(container_fs_writes_bytes_total{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"etcd-.*\"}[1m])), \"component\", \"etcd\", \"\", \"\"))[236s:15s])",
   "error": null,
   "result": [
+   [
+    {
+     "component": "etcd"
+    },
+    33675.123643137005
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    1677.1229043925298
+   ],
    [
     {
      "component": "argocd"
@@ -3199,25 +3217,25 @@
    ],
    [
     {
-     "component": "other monitoring"
+     "component": "alloy"
     },
-    0.0
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    1677.1229043925298
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.0
+    1887.8620975733415
    ],
    [
     {
      "component": "postgres"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    17532.731051797586
+   ],
+   [
+    {
+     "component": "coredns"
     },
     0.0
    ],
@@ -3235,39 +3253,21 @@
    ],
    [
     {
-     "component": "etcd"
-    },
-    33675.123643137005
-   ],
-   [
-    {
-     "component": "coredns"
+     "component": "other monitoring"
     },
     0.0
    ],
    [
     {
-     "component": "alloy"
+     "component": "frontend"
     },
-    1887.8620975733415
+    0.0
    ],
    [
     {
      "component": "ingress-nginx"
     },
     0.0
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    17532.731051797586
    ]
   ]
  },
@@ -4681,6 +4681,66 @@
   "result": [
    [
     {
+     "component": "backend"
+    },
+    1.7331704679304025
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    0.032909687490350746
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    0.031283533122852356
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.006965056288442852
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    0.030951672735759595
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    0.1487778604507532
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    0.0796833689890619
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    0.09049125841899139
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    0.16922739498054834
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    0.012862180864583862
+   ],
+   [
+    {
      "component": "other monitoring"
     },
     0.020510064001015894
@@ -4693,69 +4753,9 @@
    ],
    [
     {
-     "component": "ingress-nginx"
-    },
-    0.1487778604507532
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    0.032909687490350746
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    1.7331704679304025
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.012862180864583862
-   ],
-   [
-    {
      "component": "prometheus"
     },
     0.08720434407007817
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.030951672735759595
-   ],
-   [
-    {
-     "component": "kube-apiserver"
-    },
-    0.16922739498054834
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    0.09049125841899139
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    0.0796833689890619
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    0.006965056288442852
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    0.06487579227645768
    ],
    [
     {
@@ -4765,9 +4765,9 @@
    ],
    [
     {
-     "component": "argocd"
+     "component": "etcd"
     },
-    0.031283533122852356
+    0.06487579227645768
    ]
   ]
  },
@@ -4779,9 +4779,9 @@
   "result": [
    [
     {
-     "component": "backend"
+     "component": "gitlab-runner manager"
     },
-    1.8333008768775418
+    0.017252274149299193
    ],
    [
     {
@@ -4791,27 +4791,63 @@
    ],
    [
     {
-     "component": "postgres-exporter"
-    },
-    0.0077881181894384945
-   ],
-   [
-    {
      "component": "coredns"
     },
     0.007428518671388089
    ],
    [
     {
-     "component": "frontend"
+     "component": "grafana"
     },
-    0.03188445326989006
+    0.04972003136658305
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    0.02297235366883604
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    0.0077881181894384945
    ],
    [
     {
      "component": "argocd"
     },
     0.08480811437777701
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    0.0976106162186679
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    0.06999931823890503
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    0.15435662138434533
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    1.8333008768775418
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    0.0951319391708937
    ],
    [
     {
@@ -4827,45 +4863,9 @@
    ],
    [
     {
-     "component": "alloy"
+     "component": "frontend"
     },
-    0.0951319391708937
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    0.15435662138434533
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    0.0976106162186679
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    0.04972003136658305
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    0.06999931823890503
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.017252274149299193
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    0.02297235366883604
+    0.03188445326989006
    ]
   ]
  },
@@ -4877,21 +4877,9 @@
   "result": [
    [
     {
-     "component": "argocd"
+     "component": "frontend"
     },
-    239891200.0
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    8953856.0
-   ],
-   [
-    {
-     "component": "kube-apiserver"
-    },
-    735399168.0
+    4361216.0
    ],
    [
     {
@@ -4901,27 +4889,21 @@
    ],
    [
     {
-     "component": "alloy"
-    },
-    101871360.0
-   ],
-   [
-    {
      "component": "postgres"
     },
     44473088.0
    ],
    [
     {
-     "component": "gitlab-runner manager"
-    },
-    102066432.0
-   ],
-   [
-    {
      "component": "etcd"
     },
     91588864.0
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    66381568.0
    ],
    [
     {
@@ -4937,33 +4919,51 @@
    ],
    [
     {
+     "component": "argocd"
+    },
+    239891200.0
+   ],
+   [
+    {
      "component": "postgres-exporter"
     },
     11608320.0
    ],
    [
     {
-     "component": "other monitoring"
+     "component": "gitlab-runner manager"
     },
-    66381568.0
+    102066432.0
    ],
    [
     {
-     "component": "grafana"
+     "component": "kube-apiserver"
     },
-    588069120.0
+    735399168.0
    ],
    [
     {
-     "component": "frontend"
+     "component": "alloy"
     },
-    4361216.0
+    101871360.0
    ],
    [
     {
      "component": "loki"
     },
     145793792.0
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    8953856.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    588069120.0
    ]
   ]
  },
@@ -4975,81 +4975,15 @@
   "result": [
    [
     {
-     "component": "postgres-exporter"
-    },
-    12513280.0
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    49053696.0
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    588103680.0
-   ],
-   [
-    {
      "component": "kube-apiserver"
     },
     751321088.0
    ],
    [
     {
-     "component": "loki"
+     "component": "postgres-exporter"
     },
-    149975040.0
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    261017600.0
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    102256640.0
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    334766080.0
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    97034240.0
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    26882048.0
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    236531712.0
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    9371648.0
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    4452352.0
+    12513280.0
    ],
    [
     {
@@ -5059,9 +4993,75 @@
    ],
    [
     {
+     "component": "coredns"
+    },
+    26882048.0
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    97034240.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    588103680.0
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    4452352.0
+   ],
+   [
+    {
      "component": "other monitoring"
     },
     67563520.0
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    261017600.0
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    236531712.0
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    334766080.0
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    102256640.0
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    49053696.0
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    9371648.0
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    149975040.0
    ]
   ]
  },
@@ -5073,63 +5073,9 @@
   "result": [
    [
     {
-     "component": "loki"
-    },
-    13515.943670203727
-   ],
-   [
-    {
      "component": "ingress-nginx"
     },
     744585.119881457
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    13199.730138124509
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    69788.30359256805
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    302.3243685851719
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    7234.0345191819015
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    202.69620205511072
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    8995.851688790832
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    50513.783840548334
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    1256.9272572266086
    ],
    [
     {
@@ -5139,15 +5085,69 @@
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "loki"
     },
-    4020.9624032191477
+    13515.943670203727
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    13199.730138124509
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    202.69620205511072
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    69788.30359256805
    ],
    [
     {
      "component": "coredns"
     },
     377.04957145567676
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    50513.783840548334
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    7234.0345191819015
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    4020.9624032191477
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    1256.9272572266086
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    302.3243685851719
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    8995.851688790832
    ]
   ]
  },
@@ -5157,66 +5157,6 @@
   "query": "max_over_time((label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"sample-app\",pod=~\"frontend-.*\"}[1m]))), \"component\", \"frontend\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"sample-app\",pod=~\"backend-.*\"}[1m]))), \"component\", \"backend\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"sample-app\",pod=~\"postgres-[0-9]+\"}[1m]))), \"component\", \"postgres\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"ingress-nginx\",pod=~\"ingress-nginx-controller-.*\"}[1m]))), \"component\", \"ingress-nginx\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"monitoring\",pod=~\"prometheus-kps-prometheus-[0-9]+\"}[1m]))), \"component\", \"prometheus\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"monitoring\",pod=~\"grafana-.*\"}[1m]))), \"component\", \"grafana\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"monitoring\",pod=~\"loki-[0-9]+\"}[1m]))), \"component\", \"loki\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"monitoring\",pod=~\"alloy-.*\"}[1m]))), \"component\", \"alloy\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"monitoring\",pod=~\"postgres-exporter-.*\"}[1m]))), \"component\", \"postgres-exporter\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"monitoring\",pod=~\"kps-(operator|kube-state-metrics)-.*\"}[1m]))), \"component\", \"other monitoring\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"gitlab-runner\",pod=~\"gitlab-runner-.*\"}[1m]))), \"component\", \"gitlab-runner manager\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"gitlab-runner-jobs\",pod=~\".*\"}[1m]))), \"component\", \"CI job pods\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"argocd\",pod=~\"argocd-.*\"}[1m]))), \"component\", \"argocd\", \"\", \"\") or label_replace(sum(max by (pod, interface) (rate(container_network_receive_bytes_total{interface!=\"lo\",namespace=\"kube-system\",pod=~\"coredns-.*\"}[1m]))), \"component\", \"coredns\", \"\", \"\"))[235s:15s])",
   "error": null,
   "result": [
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    347.89285608812503
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    828379.8187743423
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    4997.786487419532
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    77800.79218479234
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    14175.819652283402
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    313.63188976377955
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    73584.39947473996
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    1541.958387534647
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    7534.035656401946
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    429.2682926829268
-   ],
    [
     {
      "component": "frontend"
@@ -5231,9 +5171,69 @@
    ],
    [
     {
+     "component": "postgres"
+    },
+    7534.035656401946
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    4997.786487419532
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    1541.958387534647
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    14175.819652283402
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    73584.39947473996
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    429.2682926829268
+   ],
+   [
+    {
      "component": "backend"
     },
     74598.12627525361
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    828379.8187743423
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    77800.79218479234
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    347.89285608812503
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    313.63188976377955
    ]
   ]
  },
@@ -5245,9 +5245,9 @@
   "result": [
    [
     {
-     "component": "gitlab-runner manager"
+     "component": "postgres"
     },
-    116.88445480647597
+    20101.10839569255
    ],
    [
     {
@@ -5257,27 +5257,21 @@
    ],
    [
     {
-     "component": "frontend"
-    },
-    628509.464803038
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    14157.203736667541
-   ],
-   [
-    {
      "component": "backend"
     },
     36762.529714807155
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "coredns"
     },
-    1941.4160019408357
+    676.1188324173669
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    1954.5943467540394
    ],
    [
     {
@@ -5287,15 +5281,33 @@
    ],
    [
     {
+     "component": "postgres-exporter"
+    },
+    1941.4160019408357
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    628509.464803038
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    116.88445480647597
+   ],
+   [
+    {
      "component": "argocd"
     },
     1485.891940419201
    ],
    [
     {
-     "component": "postgres"
+     "component": "alloy"
     },
-    20101.10839569255
+    14157.203736667541
    ],
    [
     {
@@ -5308,18 +5320,6 @@
      "component": "loki"
     },
     2482.930426359964
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    1954.5943467540394
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    676.1188324173669
    ]
   ]
  },
@@ -5331,39 +5331,57 @@
   "result": [
    [
     {
-     "component": "backend"
-    },
-    39739.77641750726
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    33303.520272981616
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    21344.010171020793
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    14497.831408081765
-   ],
-   [
-    {
      "component": "postgres-exporter"
     },
     2336.69760168958
    ],
    [
     {
+     "component": "grafana"
+    },
+    4139.852663906545
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    862336.2808997695
+   ],
+   [
+    {
      "component": "coredns"
     },
     780.5985360882053
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    705638.4255893655
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    39739.77641750726
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    2937.203639625785
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    191.8726558577715
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    33303.520272981616
    ],
    [
     {
@@ -5379,33 +5397,15 @@
    ],
    [
     {
-     "component": "gitlab-runner manager"
+     "component": "alloy"
     },
-    191.8726558577715
+    14497.831408081765
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "postgres"
     },
-    862336.2808997695
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    705638.4255893655
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    2937.203639625785
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    4139.852663906545
+    21344.010171020793
    ]
   ]
  },
@@ -5417,25 +5417,7 @@
   "result": [
    [
     {
-     "component": "grafana"
-    },
-    196.3808025177026
-   ],
-   [
-    {
-     "component": "kube-apiserver"
-    },
-    0.0
-   ],
-   [
-    {
      "component": "etcd"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "loki"
     },
     0.0
    ],
@@ -5447,25 +5429,25 @@
    ],
    [
     {
-     "component": "postgres"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "coredns"
+     "component": "alloy"
     },
     0.0
    ],
    [
     {
      "component": "prometheus"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "loki"
     },
     0.0
    ],
@@ -5483,19 +5465,37 @@
    ],
    [
     {
-     "component": "alloy"
-    },
-    0.0
-   ],
-   [
-    {
      "component": "postgres-exporter"
     },
     0.0
    ],
    [
     {
-     "component": "gitlab-runner manager"
+     "component": "kube-apiserver"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    196.3808025177026
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres"
     },
     0.0
    ]
@@ -5509,25 +5509,7 @@
   "result": [
    [
     {
-     "component": "ingress-nginx"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "argocd"
+     "component": "prometheus"
     },
     0.0
    ],
@@ -5539,31 +5521,25 @@
    ],
    [
     {
-     "component": "etcd"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.0
-   ],
-   [
-    {
      "component": "alloy"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres"
     },
     0.0
    ],
@@ -5581,13 +5557,37 @@
    ],
    [
     {
+     "component": "postgres-exporter"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    0.0
+   ],
+   [
+    {
      "component": "grafana"
     },
     3142.0928402832415
    ],
    [
     {
-     "component": "kube-apiserver"
+     "component": "argocd"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "etcd"
     },
     0.0
    ]
@@ -5601,27 +5601,15 @@
   "result": [
    [
     {
-     "component": "kube-apiserver"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    29347.559450875524
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    0.0
-   ],
-   [
-    {
      "component": "postgres"
     },
     0.0
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    19837.81237602141
    ],
    [
     {
@@ -5643,31 +5631,13 @@
    ],
    [
     {
-     "component": "coredns"
-    },
-    0.0
-   ],
-   [
-    {
      "component": "argocd"
     },
     0.0
    ],
    [
     {
-     "component": "prometheus"
-    },
-    19837.81237602141
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    1600.5794753221958
-   ],
-   [
-    {
-     "component": "frontend"
+     "component": "ingress-nginx"
     },
     0.0
    ],
@@ -5682,6 +5652,36 @@
      "component": "loki"
     },
     84489.65908018607
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    29347.559450875524
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    1600.5794753221958
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    0.0
    ]
   ]
  },
@@ -5693,7 +5693,7 @@
   "result": [
    [
     {
-     "component": "gitlab-runner manager"
+     "component": "frontend"
     },
     0.0
    ],
@@ -5705,7 +5705,19 @@
    ],
    [
     {
-     "component": "argocd"
+     "component": "loki"
+    },
+    102480.67627706917
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres-exporter"
     },
     0.0
    ],
@@ -5717,19 +5729,19 @@
    ],
    [
     {
+     "component": "kube-apiserver"
+    },
+    0.0
+   ],
+   [
+    {
      "component": "etcd"
     },
     32890.48871659975
    ],
    [
     {
-     "component": "alloy"
-    },
-    1896.7792724999422
-   ],
-   [
-    {
-     "component": "frontend"
+     "component": "argocd"
     },
     0.0
    ],
@@ -5747,31 +5759,19 @@
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "alloy"
     },
-    0.0
+    1896.7792724999422
    ],
    [
     {
-     "component": "kube-apiserver"
+     "component": "gitlab-runner manager"
     },
     0.0
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    102480.67627706917
    ],
    [
     {
      "component": "postgres"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "coredns"
     },
     0.0
    ]
@@ -7187,21 +7187,9 @@
   "result": [
    [
     {
-     "component": "loki"
+     "component": "frontend"
     },
-    0.03768788588322771
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    0.008187753207822685
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    0.04138208539914806
+    0.05520264877548736
    ],
    [
     {
@@ -7211,45 +7199,9 @@
    ],
    [
     {
-     "component": "backend"
+     "component": "prometheus"
     },
-    3.316933100321088
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    0.11587425946649575
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    0.10906421632186211
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    0.27185018997072197
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.01276574932934304
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.005937129256766966
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.05520264877548736
+    0.08103787346595624
    ],
    [
     {
@@ -7259,9 +7211,21 @@
    ],
    [
     {
-     "component": "prometheus"
+     "component": "ingress-nginx"
     },
-    0.08103787346595624
+    0.27185018997072197
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    0.10906421632186211
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    0.005937129256766966
    ],
    [
     {
@@ -7271,9 +7235,45 @@
    ],
    [
     {
+     "component": "alloy"
+    },
+    0.11587425946649575
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    3.316933100321088
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    0.03768788588322771
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    0.01276574932934304
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    0.04138208539914806
+   ],
+   [
+    {
      "component": "other monitoring"
     },
     0.018931071435905757
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.008187753207822685
    ]
   ]
  },
@@ -7285,57 +7285,9 @@
   "result": [
    [
     {
-     "component": "prometheus"
-    },
-    0.0945639972825287
-   ],
-   [
-    {
      "component": "postgres"
     },
     0.11909772789488009
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    3.559129490533661
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    0.04988352827358619
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.05923749305478385
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    0.08602611006319939
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    0.07105409865048322
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    0.02291179859059803
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    0.28622180307394235
    ],
    [
     {
@@ -7345,21 +7297,39 @@
    ],
    [
     {
+     "component": "argocd"
+    },
+    0.08602611006319939
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    0.02291179859059803
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    0.04988352827358619
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    0.0945639972825287
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    3.559129490533661
+   ],
+   [
+    {
      "component": "loki"
     },
     0.04342249511582527
-   ],
-   [
-    {
-     "component": "kube-apiserver"
-    },
-    0.19803783679007106
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.007972546551499794
    ],
    [
     {
@@ -7369,9 +7339,39 @@
    ],
    [
     {
+     "component": "frontend"
+    },
+    0.05923749305478385
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    0.007972546551499794
+   ],
+   [
+    {
      "component": "alloy"
     },
     0.1227151819104639
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    0.07105409865048322
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    0.28622180307394235
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    0.19803783679007106
    ]
   ]
  },
@@ -7381,6 +7381,12 @@
   "query": "avg_over_time((label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"frontend-.*\"}), \"component\", \"frontend\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"backend-.*\"}), \"component\", \"backend\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"sample-app\",pod=~\"postgres-[0-9]+\"}), \"component\", \"postgres\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"ingress-nginx\",pod=~\"ingress-nginx-controller-.*\"}), \"component\", \"ingress-nginx\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"prometheus-kps-prometheus-[0-9]+\"}), \"component\", \"prometheus\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"grafana-.*\"}), \"component\", \"grafana\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"loki-[0-9]+\"}), \"component\", \"loki\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"alloy-.*\"}), \"component\", \"alloy\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"postgres-exporter-.*\"}), \"component\", \"postgres-exporter\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"monitoring\",pod=~\"kps-(operator|kube-state-metrics|prometheus-node-exporter)-.*\"}), \"component\", \"other monitoring\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"gitlab-runner\",pod=~\"gitlab-runner-.*\"}), \"component\", \"gitlab-runner manager\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"gitlab-runner-jobs\",pod=~\".*\"}), \"component\", \"CI job pods\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"argocd\",pod=~\"argocd-.*\"}), \"component\", \"argocd\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"coredns-.*\"}), \"component\", \"coredns\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"kube-apiserver-.*\"}), \"component\", \"kube-apiserver\", \"\", \"\") or label_replace(sum(container_memory_working_set_bytes{container!=\"\",container!=\"POD\",namespace=\"kube-system\",pod=~\"etcd-.*\"}), \"component\", \"etcd\", \"\", \"\"))[836s:15s])",
   "error": null,
   "result": [
+   [
+    {
+     "component": "coredns"
+    },
+    25449033.14285714
+   ],
    [
     {
      "component": "other monitoring"
@@ -7395,39 +7401,9 @@
    ],
    [
     {
-     "component": "kube-apiserver"
-    },
-    724470930.2857143
-   ],
-   [
-    {
      "component": "alloy"
     },
     101016941.71428572
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    587838756.5714285
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    170420882.2857143
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    324512548.5714286
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    25449033.14285714
    ],
    [
     {
@@ -7437,27 +7413,15 @@
    ],
    [
     {
+     "component": "etcd"
+    },
+    91240667.42857143
+   ],
+   [
+    {
      "component": "backend"
     },
     10081499.42857143
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    102151460.57142857
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    240487131.42857143
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    237569097.14285713
    ],
    [
     {
@@ -7467,9 +7431,45 @@
    ],
    [
     {
-     "component": "etcd"
+     "component": "loki"
     },
-    91240667.42857143
+    170420882.2857143
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    237569097.14285713
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    102151460.57142857
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    324512548.5714286
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    587838756.5714285
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    724470930.2857143
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    240487131.42857143
    ]
   ]
  },
@@ -7481,27 +7481,21 @@
   "result": [
    [
     {
+     "component": "alloy"
+    },
+    101191680.0
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    185204736.0
+   ],
+   [
+    {
      "component": "postgres"
     },
     46370816.0
-   ],
-   [
-    {
-     "component": "kube-apiserver"
-    },
-    765415424.0
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    331046912.0
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    106676224.0
    ],
    [
     {
@@ -7511,27 +7505,15 @@
    ],
    [
     {
-     "component": "frontend"
+     "component": "ingress-nginx"
     },
-    4919296.0
+    238313472.0
    ],
    [
     {
-     "component": "coredns"
+     "component": "gitlab-runner manager"
     },
-    27344896.0
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    68083712.0
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    101191680.0
+    106676224.0
    ],
    [
     {
@@ -7547,21 +7529,39 @@
    ],
    [
     {
-     "component": "loki"
+     "component": "other monitoring"
     },
-    185204736.0
+    68083712.0
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "frontend"
     },
-    238313472.0
+    4919296.0
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    27344896.0
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    331046912.0
    ],
    [
     {
      "component": "postgres-exporter"
     },
     13012992.0
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    765415424.0
    ],
    [
     {
@@ -7579,57 +7579,21 @@
   "result": [
    [
     {
-     "component": "argocd"
+     "component": "other monitoring"
     },
-    7016.18847928812
+    1307.97617916689
    ],
    [
     {
-     "component": "loki"
+     "component": "backend"
     },
-    25523.708340180696
+    142880.3483217031
    ],
    [
     {
      "component": "ingress-nginx"
     },
     1421292.9216441833
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    69153.76351708052
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    209.38637829601893
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    13702.604712775328
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    343.8975209554935
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    558.5706394433397
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    13372.422536259332
    ],
    [
     {
@@ -7645,15 +7609,51 @@
    ],
    [
     {
-     "component": "backend"
+     "component": "loki"
     },
-    142880.3483217031
+    25523.708340180696
    ],
    [
     {
-     "component": "other monitoring"
+     "component": "postgres"
     },
-    1307.97617916689
+    13372.422536259332
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    558.5706394433397
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    7016.18847928812
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    209.38637829601893
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    13702.604712775328
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    69153.76351708052
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    343.8975209554935
    ]
   ]
  },
@@ -7665,69 +7665,9 @@
   "result": [
    [
     {
-     "component": "coredns"
-    },
-    650.1048409153068
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    85275.22777073002
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    14081.54161645631
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    1778.4899076233073
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    615.0432745299801
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    1582272.9357097
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    388.36915297092287
-   ],
-   [
-    {
      "component": "postgres-exporter"
     },
     5304.186608028285
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    147008.58225928733
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    82246.97596033974
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    103750.97753406908
    ],
    [
     {
@@ -7737,9 +7677,69 @@
    ],
    [
     {
+     "component": "prometheus"
+    },
+    85275.22777073002
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    103750.97753406908
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    650.1048409153068
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    82246.97596033974
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    615.0432745299801
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    147008.58225928733
+   ],
+   [
+    {
      "component": "grafana"
     },
     25383.12846016703
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    1778.4899076233073
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    388.36915297092287
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    14081.54161645631
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    1582272.9357097
    ]
   ]
  },
@@ -7751,9 +7751,9 @@
   "result": [
    [
     {
-     "component": "postgres"
+     "component": "backend"
     },
-    37056.25200073946
+    74760.41709228033
    ],
    [
     {
@@ -7763,15 +7763,21 @@
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "coredns"
     },
-    1490648.2075447387
+    994.0496098959818
    ],
    [
     {
-     "component": "other monitoring"
+     "component": "gitlab-runner manager"
     },
-    28679.530852139153
+    119.7850779050856
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    1490648.2075447387
    ],
    [
     {
@@ -7793,27 +7799,9 @@
    ],
    [
     {
-     "component": "backend"
+     "component": "other monitoring"
     },
-    74760.41709228033
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    1499.3482740046586
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    1971.1225930975686
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    994.0496098959818
+    28679.530852139153
    ],
    [
     {
@@ -7823,9 +7811,21 @@
    ],
    [
     {
-     "component": "gitlab-runner manager"
+     "component": "argocd"
     },
-    119.7850779050856
+    1499.3482740046586
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    37056.25200073946
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    1971.1225930975686
    ]
   ]
  },
@@ -7837,57 +7837,9 @@
   "result": [
    [
     {
-     "component": "backend"
-    },
-    77255.81467565133
-   ],
-   [
-    {
      "component": "postgres-exporter"
     },
     2476.7817876083304
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    39348.322445614256
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    1653557.3354529056
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    1332444.4283981284
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    37275.3210895689
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    284.03069822805116
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    2260.033444816054
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    5036.531670670811
    ],
    [
     {
@@ -7897,21 +7849,69 @@
    ],
    [
     {
+     "component": "backend"
+    },
+    77255.81467565133
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    37275.3210895689
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    2260.033444816054
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    284.03069822805116
+   ],
+   [
+    {
      "component": "loki"
     },
     3473.7096871785566
    ],
    [
     {
-     "component": "coredns"
+     "component": "argocd"
     },
-    1208.709393138238
+    5036.531670670811
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    1653557.3354529056
    ],
    [
     {
      "component": "alloy"
     },
     27046.28672866492
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    39348.322445614256
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    1332444.4283981284
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    1208.709393138238
    ]
   ]
  },
@@ -7923,13 +7923,7 @@
   "result": [
    [
     {
-     "component": "ingress-nginx"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "prometheus"
+     "component": "other monitoring"
     },
     0.0
    ],
@@ -7941,31 +7935,7 @@
    ],
    [
     {
-     "component": "other monitoring"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "frontend"
+     "component": "kube-apiserver"
     },
     0.0
    ],
@@ -7977,7 +7947,19 @@
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "backend"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "frontend"
     },
     0.0
    ],
@@ -7989,7 +7971,19 @@
    ],
    [
     {
-     "component": "coredns"
+     "component": "argocd"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "prometheus"
     },
     0.0
    ],
@@ -8001,13 +7995,19 @@
    ],
    [
     {
-     "component": "kube-apiserver"
+     "component": "coredns"
     },
     0.0
    ],
    [
     {
-     "component": "backend"
+     "component": "postgres-exporter"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "etcd"
     },
     0.0
    ]
@@ -8021,25 +8021,7 @@
   "result": [
    [
     {
-     "component": "loki"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
+     "component": "argocd"
     },
     0.0
    ],
@@ -8051,21 +8033,21 @@
    ],
    [
     {
+     "component": "alloy"
+    },
+    0.0
+   ],
+   [
+    {
      "component": "postgres"
     },
     0.0
    ],
    [
     {
-     "component": "coredns"
+     "component": "other monitoring"
     },
     0.0
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    4710.753306497987
    ],
    [
     {
@@ -8075,19 +8057,7 @@
    ],
    [
     {
-     "component": "argocd"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "kube-apiserver"
+     "component": "prometheus"
     },
     0.0
    ],
@@ -8099,13 +8069,43 @@
    ],
    [
     {
+     "component": "kube-apiserver"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    0.0
+   ],
+   [
+    {
      "component": "postgres-exporter"
     },
     0.0
    ],
    [
     {
-     "component": "prometheus"
+     "component": "coredns"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    4710.753306497987
+   ],
+   [
+    {
+     "component": "frontend"
     },
     0.0
    ]
@@ -8119,19 +8119,19 @@
   "result": [
    [
     {
-     "component": "frontend"
+     "component": "ingress-nginx"
     },
     0.0
    ],
    [
     {
-     "component": "argocd"
+     "component": "gitlab-runner manager"
     },
     0.0
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "other monitoring"
     },
     0.0
    ],
@@ -8143,25 +8143,13 @@
    ],
    [
     {
-     "component": "alloy"
-    },
-    1616.723810923157
-   ],
-   [
-    {
-     "component": "kube-apiserver"
+     "component": "backend"
     },
     0.0
    ],
    [
     {
-     "component": "etcd"
-    },
-    29229.05742477292
-   ],
-   [
-    {
-     "component": "other monitoring"
+     "component": "postgres-exporter"
     },
     0.0
    ],
@@ -8173,9 +8161,21 @@
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "etcd"
+    },
+    29229.05742477292
+   ],
+   [
+    {
+     "component": "postgres"
     },
     0.0
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    1616.723810923157
    ],
    [
     {
@@ -8185,13 +8185,7 @@
    ],
    [
     {
-     "component": "backend"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres"
+     "component": "kube-apiserver"
     },
     0.0
    ],
@@ -8203,7 +8197,13 @@
    ],
    [
     {
-     "component": "gitlab-runner manager"
+     "component": "frontend"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "argocd"
     },
     0.0
    ]
@@ -8217,13 +8217,43 @@
   "result": [
    [
     {
-     "component": "prometheus"
+     "component": "gitlab-runner manager"
     },
-    26667.790814773183
+    0.0
    ],
    [
     {
-     "component": "kube-apiserver"
+     "component": "ingress-nginx"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    249430.34840891248
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    1974.7372480956515
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    1541.0387913110628
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "coredns"
     },
     0.0
    ],
@@ -8241,9 +8271,27 @@
    ],
    [
     {
-     "component": "alloy"
+     "component": "etcd"
     },
-    1974.7372480956515
+    33682.011100228534
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    26667.790814773183
    ],
    [
     {
@@ -8253,55 +8301,7 @@
    ],
    [
     {
-     "component": "ingress-nginx"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    0.0
-   ],
-   [
-    {
      "component": "postgres"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    249430.34840891248
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    33682.011100228534
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    1541.0387913110628
-   ],
-   [
-    {
-     "component": "backend"
     },
     0.0
    ]
@@ -9717,21 +9717,9 @@
   "result": [
    [
     {
-     "component": "grafana"
+     "component": "prometheus"
     },
-    0.044937867718389306
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    0.006674964115462376
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    0.1090543610189237
+    0.0877806627315475
    ],
    [
     {
@@ -9741,33 +9729,9 @@
    ],
    [
     {
-     "component": "argocd"
+     "component": "backend"
     },
-    0.035192569380763046
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    0.020105838523998196
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.006042993156511032
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    0.0877806627315475
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.0020670837963445918
+    0.1090543610189237
    ],
    [
     {
@@ -9777,21 +9741,15 @@
    ],
    [
     {
-     "component": "postgres"
+     "component": "frontend"
     },
-    0.0644072513756089
+    0.0020670837963445918
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "alloy"
     },
-    0.019052233584620066
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    0.025544408445770113
+    0.056784449889914795
    ],
    [
     {
@@ -9801,9 +9759,51 @@
    ],
    [
     {
-     "component": "alloy"
+     "component": "loki"
     },
-    0.056784449889914795
+    0.025544408445770113
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    0.006042993156511032
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    0.0644072513756089
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    0.035192569380763046
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    0.044937867718389306
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    0.019052233584620066
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.006674964115462376
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    0.020105838523998196
    ]
   ]
  },
@@ -9815,21 +9815,27 @@
   "result": [
    [
     {
-     "component": "gitlab-runner manager"
-    },
-    0.018695180084745546
-   ],
-   [
-    {
      "component": "argocd"
     },
     0.08861089699519549
    ],
    [
     {
-     "component": "prometheus"
+     "component": "frontend"
     },
-    0.10211015381483789
+    0.031316998551774076
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    0.09077573724064188
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    0.9805535280183932
    ],
    [
     {
@@ -9845,51 +9851,15 @@
    ],
    [
     {
-     "component": "grafana"
+     "component": "gitlab-runner manager"
     },
-    0.05041462513110194
+    0.018695180084745546
    ],
    [
     {
-     "component": "backend"
+     "component": "loki"
     },
-    0.9805535280183932
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    0.14764732631735228
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    0.007984197936549902
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    0.09077573724064188
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    0.08883170333432747
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.031316998551774076
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    0.07383484965304644
+    0.03311864161011387
    ],
    [
     {
@@ -9899,9 +9869,39 @@
    ],
    [
     {
-     "component": "loki"
+     "component": "grafana"
     },
-    0.03311864161011387
+    0.05041462513110194
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    0.08883170333432747
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.007984197936549902
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    0.07383484965304644
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    0.14764732631735228
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    0.10211015381483789
    ]
   ]
  },
@@ -9913,21 +9913,9 @@
   "result": [
    [
     {
-     "component": "alloy"
+     "component": "frontend"
     },
-    101466543.15789473
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    176079710.31578946
-   ],
-   [
-    {
-     "component": "kube-apiserver"
-    },
-    739775757.4736842
+    4228796.631578947
    ],
    [
     {
@@ -9937,45 +9925,9 @@
    ],
    [
     {
-     "component": "etcd"
+     "component": "gitlab-runner manager"
     },
-    90071686.73684211
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    11791952.842105264
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    65758046.315789476
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    587770394.9473684
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    25294955.789473683
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    250459405.47368422
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    44177515.78947368
+    103133615.15789473
    ],
    [
     {
@@ -9985,9 +9937,27 @@
    ],
    [
     {
-     "component": "gitlab-runner manager"
+     "component": "etcd"
     },
-    103133615.15789473
+    90071686.73684211
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    587770394.9473684
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    101466543.15789473
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    44177515.78947368
    ],
    [
     {
@@ -9997,9 +9967,39 @@
    ],
    [
     {
-     "component": "frontend"
+     "component": "loki"
     },
-    4228796.631578947
+    176079710.31578946
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    65758046.315789476
+   ],
+   [
+    {
+     "component": "kube-apiserver"
+    },
+    739775757.4736842
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    250459405.47368422
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    11791952.842105264
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    25294955.789473683
    ]
   ]
  },
@@ -10011,9 +10011,9 @@
   "result": [
    [
     {
-     "component": "argocd"
+     "component": "grafana"
     },
-    268582912.0
+    588034048.0
    ],
    [
     {
@@ -10023,9 +10023,27 @@
    ],
    [
     {
-     "component": "prometheus"
+     "component": "frontend"
     },
-    333418496.0
+    4288512.0
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    268582912.0
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    122994688.0
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    12476416.0
    ],
    [
     {
@@ -10041,39 +10059,21 @@
    ],
    [
     {
-     "component": "ingress-nginx"
-    },
-    236756992.0
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    122994688.0
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    44290048.0
-   ],
-   [
-    {
      "component": "coredns"
     },
     25567232.0
    ],
    [
     {
-     "component": "kube-apiserver"
+     "component": "prometheus"
     },
-    743620608.0
+    333418496.0
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "etcd"
     },
-    12476416.0
+    90476544.0
    ],
    [
     {
@@ -10083,21 +10083,21 @@
    ],
    [
     {
-     "component": "frontend"
+     "component": "kube-apiserver"
     },
-    4288512.0
+    743620608.0
    ],
    [
     {
-     "component": "grafana"
+     "component": "ingress-nginx"
     },
-    588034048.0
+    236756992.0
    ],
    [
     {
-     "component": "etcd"
+     "component": "postgres"
     },
-    90476544.0
+    44290048.0
    ]
   ]
  },
@@ -10109,15 +10109,63 @@
   "result": [
    [
     {
-     "component": "grafana"
+     "component": "backend"
     },
-    14303.86205739513
+    4981.751778116043
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    205.5642683796092
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    60946.220910503
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    3554.152021659183
    ],
    [
     {
      "component": "postgres"
     },
     972.0202714810117
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    2278.9733370213426
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    14303.86205739513
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    371.9766993773238
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    3997.6989280730177
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    69836.1562450367
    ],
    [
     {
@@ -10133,57 +10181,9 @@
    ],
    [
     {
-     "component": "backend"
-    },
-    4981.751778116043
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    60946.220910503
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    371.9766993773238
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    2278.9733370213426
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    3554.152021659183
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    205.5642683796092
-   ],
-   [
-    {
      "component": "other monitoring"
     },
     1311.9547870303923
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    69836.1562450367
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    3997.6989280730177
    ]
   ]
  },
@@ -10195,69 +10195,9 @@
   "result": [
    [
     {
-     "component": "postgres-exporter"
-    },
-    5012.283811037097
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    83875.45107557856
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    72804.89587139203
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    538.0302429631308
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    18985.701787959973
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    44297.49614096987
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    82001.21415114088
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    352.95690141681763
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    949035.256502578
-   ],
-   [
-    {
      "component": "grafana"
     },
     24115.396077963876
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    296.3780454478569
    ],
    [
     {
@@ -10267,9 +10207,69 @@
    ],
    [
     {
+     "component": "alloy"
+    },
+    296.3780454478569
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    82001.21415114088
+   ],
+   [
+    {
      "component": "other monitoring"
     },
     1639.9292062373524
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    18985.701787959973
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    83875.45107557856
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    5012.283811037097
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    72804.89587139203
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    949035.256502578
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    538.0302429631308
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    352.95690141681763
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    44297.49614096987
    ]
   ]
  },
@@ -10281,15 +10281,9 @@
   "result": [
    [
     {
-     "component": "loki"
+     "component": "gitlab-runner manager"
     },
-    2420.105543832565
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    1989.1636051045011
+    116.17845441978956
    ],
    [
     {
@@ -10299,15 +10293,21 @@
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "ingress-nginx"
     },
-    1935.1754083108801
+    64197.124869618274
    ],
    [
     {
-     "component": "other monitoring"
+     "component": "alloy"
     },
-    28615.340528722663
+    2449.3006666718325
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    688.3466013461099
    ],
    [
     {
@@ -10329,33 +10329,33 @@
    ],
    [
     {
+     "component": "other monitoring"
+    },
+    28615.340528722663
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    1989.1636051045011
+   ],
+   [
+    {
+     "component": "loki"
+    },
+    2420.105543832565
+   ],
+   [
+    {
      "component": "grafana"
     },
     3488.5940764443785
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "postgres-exporter"
     },
-    64197.124869618274
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    116.17845441978956
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    2449.3006666718325
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    688.3466013461099
+    1935.1754083108801
    ]
   ]
  },
@@ -10367,39 +10367,15 @@
   "result": [
    [
     {
+     "component": "alloy"
+    },
+    16435.769691618843
+   ],
+   [
+    {
      "component": "ingress-nginx"
     },
     996941.5272056918
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    2216.166742937971
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    983.2077929433086
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    38714.651077822426
-   ],
-   [
-    {
-     "component": "loki"
-    },
-    3104.4513190684884
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    16948.209902478935
    ],
    [
     {
@@ -10409,15 +10385,33 @@
    ],
    [
     {
-     "component": "alloy"
+     "component": "other monitoring"
     },
-    16435.769691618843
+    36193.811046416384
    ],
    [
     {
-     "component": "argocd"
+     "component": "loki"
     },
-    5713.914405562972
+    3104.4513190684884
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    983.2077929433086
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    16948.209902478935
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    38714.651077822426
    ],
    [
     {
@@ -10427,21 +10421,27 @@
    ],
    [
     {
+     "component": "grafana"
+    },
+    4421.627037859503
+   ],
+   [
+    {
      "component": "gitlab-runner manager"
     },
     196.18617637449134
    ],
    [
     {
-     "component": "other monitoring"
+     "component": "argocd"
     },
-    36193.811046416384
+    5713.914405562972
    ],
    [
     {
-     "component": "grafana"
+     "component": "prometheus"
     },
-    4421.627037859503
+    2216.166742937971
    ]
   ]
  },
@@ -10453,37 +10453,7 @@
   "result": [
    [
     {
-     "component": "alloy"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "backend"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "ingress-nginx"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "other monitoring"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
+     "component": "postgres-exporter"
     },
     0.0
    ],
@@ -10495,25 +10465,31 @@
    ],
    [
     {
+     "component": "other monitoring"
+    },
+    0.0
+   ],
+   [
+    {
      "component": "kube-apiserver"
     },
     0.0
    ],
    [
     {
-     "component": "prometheus"
+     "component": "frontend"
     },
     0.0
    ],
    [
     {
-     "component": "postgres"
+     "component": "backend"
     },
     0.0
    ],
    [
     {
-     "component": "postgres-exporter"
+     "component": "etcd"
     },
     0.0
    ],
@@ -10531,13 +10507,37 @@
    ],
    [
     {
-     "component": "etcd"
+     "component": "argocd"
     },
     0.0
    ],
    [
     {
-     "component": "argocd"
+     "component": "prometheus"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "postgres"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "ingress-nginx"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "alloy"
     },
     0.0
    ]
@@ -10551,49 +10551,13 @@
   "result": [
    [
     {
-     "component": "alloy"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "frontend"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "kube-apiserver"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    0.0
-   ],
-   [
-    {
      "component": "backend"
     },
     0.0
    ],
    [
     {
-     "component": "grafana"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres-exporter"
+     "component": "etcd"
     },
     0.0
    ],
@@ -10605,13 +10569,37 @@
    ],
    [
     {
-     "component": "loki"
+     "component": "grafana"
     },
     0.0
    ],
    [
     {
-     "component": "etcd"
+     "component": "ingress-nginx"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "coredns"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "kube-apiserver"
     },
     0.0
    ],
@@ -10629,13 +10617,25 @@
    ],
    [
     {
-     "component": "coredns"
+     "component": "postgres-exporter"
     },
     0.0
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "loki"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "alloy"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "prometheus"
     },
     0.0
    ]
@@ -10649,61 +10649,13 @@
   "result": [
    [
     {
+     "component": "kube-apiserver"
+    },
+    0.0
+   ],
+   [
+    {
      "component": "frontend"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "grafana"
-    },
-    912.038513855746
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    29838.87940545817
-   ],
-   [
-    {
-     "component": "argocd"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "postgres"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "alloy"
-    },
-    1643.5092072599398
-   ],
-   [
-    {
-     "component": "prometheus"
-    },
-    18116.97302741093
-   ],
-   [
-    {
-     "component": "backend"
     },
     0.0
    ],
@@ -10715,13 +10667,55 @@
    ],
    [
     {
-     "component": "kube-apiserver"
+     "component": "postgres"
     },
     0.0
    ],
    [
     {
-     "component": "other monitoring"
+     "component": "ingress-nginx"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "prometheus"
+    },
+    18116.97302741093
+   ],
+   [
+    {
+     "component": "argocd"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    29838.87940545817
+   ],
+   [
+    {
+     "component": "postgres-exporter"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "grafana"
+    },
+    912.038513855746
+   ],
+   [
+    {
+     "component": "backend"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
     },
     0.0
    ],
@@ -10733,7 +10727,13 @@
    ],
    [
     {
-     "component": "ingress-nginx"
+     "component": "alloy"
+    },
+    1643.5092072599398
+   ],
+   [
+    {
+     "component": "other monitoring"
     },
     0.0
    ]
@@ -10747,19 +10747,13 @@
   "result": [
    [
     {
-     "component": "grafana"
-    },
-    1585.6165856595983
-   ],
-   [
-    {
-     "component": "postgres"
+     "component": "ingress-nginx"
     },
     0.0
    ],
    [
     {
-     "component": "other monitoring"
+     "component": "postgres"
     },
     0.0
    ],
@@ -10771,21 +10765,9 @@
    ],
    [
     {
-     "component": "loki"
+     "component": "grafana"
     },
-    138742.7643408155
-   ],
-   [
-    {
-     "component": "postgres-exporter"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "coredns"
-    },
-    0.0
+    1585.6165856595983
    ],
    [
     {
@@ -10795,25 +10777,7 @@
    ],
    [
     {
-     "component": "frontend"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "etcd"
-    },
-    33492.869840015795
-   ],
-   [
-    {
-     "component": "gitlab-runner manager"
-    },
-    0.0
-   ],
-   [
-    {
-     "component": "ingress-nginx"
+     "component": "backend"
     },
     0.0
    ],
@@ -10825,13 +10789,49 @@
    ],
    [
     {
+     "component": "loki"
+    },
+    138742.7643408155
+   ],
+   [
+    {
      "component": "alloy"
     },
     1847.9063865783164
    ],
    [
     {
-     "component": "backend"
+     "component": "postgres-exporter"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "etcd"
+    },
+    33492.869840015795
+   ],
+   [
+    {
+     "component": "frontend"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "gitlab-runner manager"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "other monitoring"
+    },
+    0.0
+   ],
+   [
+    {
+     "component": "coredns"
     },
     0.0
    ]

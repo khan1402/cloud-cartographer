@@ -641,10 +641,10 @@ Measured per step:
 | Prometheus samples | 24 h x 3600 x 3,095.816 = 267478526 | 267478526 | 267478526 x 30.4167 = 8135805157 | 6.50 GiB (30 days x 0.87 B/sample) |
 | PostgreSQL WAL | 24 h x 3600 x 0.000 = 0 B | 0 B | 0 B x 30.4167 = 0 B |  |
 
-- Loki stored / received: TODO: measure - run `bash scripts/run-loadtest.sh --disk-later <run dir>` at least 2 h after the run, then collect again.
+- Loki stored / received (ESTIMATE): (27.39 MiB - 10.72 MiB) / 153.10 MiB = 0.109. Multiply the uncompressed log volumes above by this ratio for the stored size.
 - Database growth per account (ESTIMATE, loadtest-accounts-20261227T092948Z.json): row 144.0 B + 4 B line pointer = 148.0 B; primary key entry 16 + 4 = 20 B; email index entry 8 + 24 + 4 = 36 B; total 204.0 B. Page and fill overhead are not included.
 - Database growth per month (ESTIMATE): 5000 accounts x 204.0 B = 996.09 KiB; per year 11.67 MiB.
 
 ## TODO: missing values
 
-- TODO: measure - Loki compression ratio (disk-later.txt missing; at after the run UTC). Query: `sum(increase(loki_distributor_bytes_received_total[2318s]))`
+None.

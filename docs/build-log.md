@@ -8,7 +8,7 @@ Groups:
 - Group 1 - Sample application on Kubernetes
 - Group 2 - Monitoring and logging
 - Group 3 - CI/CD (GitLab, registry, ArgoCD)
-- Group 4 - Load test and measurements
+- Group 4 - Load test and measurements (done)
 
 ---
 
@@ -722,7 +722,7 @@ warning before the start, and a missing end sample (TODO, no 0 B).
   update-image-tags 16 s, together 391 s. Input for
   `python3 scripts/collect-loadtest-results.py ci-jobs --cold-durations 25,147,203,16`.
 
-## Group 4 - Load test and performance baseline
+## Group 4 - Load test and performance baseline (done)
 
 **Did**
 - `loadtest/locustfile.py` (Locust 2.48.0, FastHttpUser):
@@ -1306,11 +1306,41 @@ Growth (ESTIMATE, `loadtest/growth-inputs.toml`, calculations in the summary):
 - Upper bound (24 h at 1000 users): 2948.66 GiB of response bodies and 261.73 GiB of requests
   per month; sample-app logs 1201.95 GiB kept for 365 days.
 - Database: 204.0 B per account, 996.09 KiB per month with 5000 new accounts.
-- TODO: measure - Loki stored / received (compression ratio). Command, at least 2 h 15 min
-  after the end, on the WSL laptop:
-  `bash scripts/loadtest-vm.sh disk-later loadtest-20261227T191339Z-run`, then
-  `python3 scripts/collect-loadtest-results.py run docs/measurements/loadtest-20261227T191339Z-run`.
-  (The summary text still names the old command `run-loadtest.sh --disk-later`.)
+- Loki stored / received: (27.39 MiB - 10.72 MiB) / 153.10 MiB = 0.109.
+  - Stored: Loki volume `storage-loki-0` 10.72 MiB at the start (`disk-start.txt`,
+    2026-12-27 19:13:39 UTC, 11245937 B) and 27.39 MiB later (`disk-later.txt`, measured
+    2026-12-27 22:18:30 UTC, 28721347 B), `du -sb` on the Minikube node.
+  - Received: 153.10 MiB, `sum(increase(loki_distributor_bytes_received_total[2318s]))` over
+    the run (summary, section growth).
+  - Probably a little too high: the stored size also has logs that are not in the received
+    size, namely logs of the earlier run from 17:56 UTC that were still in memory at the start
+    and were written to disk during this run, and logs written between the end of the run
+    (19:52 UTC) and 22:18 UTC. So the real ratio is somewhat lower, and the sizes below are on
+    the high side.
+  - Cross-check with Loki's own counters in Prometheus, 270 min up to 2026-12-27 22:20 UTC
+    (both runs of that evening): `loki_ingester_chunk_stored_bytes_total` 20,233,209 B /
+    `loki_distributor_bytes_received_total` 202,842,343 B = 0.0997. This value is without
+    the index files. So 0.109 is kept: it is a little on the high side.
+  - The later disk snapshot (`disk-later.txt`) was made on carto-vm by a timed tmux session
+    with `scripts/run-loadtest.sh --disk-later`, not with `loadtest-vm.sh disk-later`.
+- Stored log sizes (ESTIMATE: uncompressed volume of the summary x 0.109):
+
+| profile | logs | uncompressed | stored |
+|---|---|---|---|
+| daily profile | sample-app, per month | 40.14 GiB | 40.14 x 0.109 = 4.38 GiB |
+| daily profile | sample-app, kept 365 days | 481.65 GiB | 481.65 x 0.109 = 52.50 GiB |
+| daily profile | other namespaces, per month | 89.12 GiB | 89.12 x 0.109 = 9.71 GiB |
+| daily profile | other namespaces, kept 30 days | 87.90 GiB | 87.90 x 0.109 = 9.58 GiB |
+| daily profile | all logs, per month | 129.41 GiB | 129.41 x 0.109 = 14.11 GiB |
+| daily profile | kept in all | | 52.50 + 9.58 = 62.08 GiB |
+| upper bound | sample-app, per month | 100.16 GiB | 100.16 x 0.109 = 10.92 GiB |
+| upper bound | sample-app, kept 365 days | 1201.95 GiB | 1201.95 x 0.109 = 131.01 GiB |
+| upper bound | other namespaces, per month | 220.80 GiB | 220.80 x 0.109 = 24.07 GiB |
+| upper bound | other namespaces, kept 30 days | 217.78 GiB | 217.78 x 0.109 = 23.74 GiB |
+| upper bound | all logs, per month | 320.94 GiB | 320.94 x 0.109 = 34.98 GiB |
+| upper bound | kept in all | | 131.01 + 23.74 = 154.75 GiB |
+
+  The products and sums were checked with a script (Python, rounded to 0.01 GiB).
 
 Note on "uncommitted changes: no" in the header of this summary: wrong. The copied files
 (`loadtest/locustfile.py`, `loadtest/requirements.txt`, `scripts/run-loadtest.sh`) were not
@@ -1385,3 +1415,13 @@ rm -f loadtest/test-accounts.secret
 ```
 The restart first frees connections leaked earlier, so the psql login gets a
 connection. Expected: `DELETE 50`.
+
+**Cleanup** (done 2026-12-28, manually, with the commands above)
+- `bash scripts/loadtest-vm.sh cleanup`: the test tools are removed from carto-vm (uv,
+  Python 3.12.16, the venv, `~/cloud-cartographer-loadtest/` and the `/etc/hosts` block).
+- The 50 test accounts are deleted from the database.
+- `loadtest/test-accounts.secret` is deleted on the laptop.
+- Kept on carto-vm on purpose: jq 1.6 and the VM nginx limits (`worker_rlimit_nofile 8192`,
+  `worker_connections 4096`). `scripts/setup-cluster.sh` sets the same nginx limits.
+
+Group 4 is done.
