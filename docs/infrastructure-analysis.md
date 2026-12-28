@@ -29,7 +29,7 @@ Main sources (short names used in the tables):
 - **[ACC]** `docs/measurements/loadtest-accounts-20261227T092948Z.txt`
 - **[SERIES]** `docs/measurements/prometheus-series-20261228T103053Z.txt`
 - **[PSTOR]** `docs/measurements/prometheus-storage-20261228T105018Z.txt` (Prometheus WAL, blocks and head chunks)
-- **[LOG]** `docs/build-log.md` (decisions, problems and results of each group)
+- **[LOG]** `docs/build-log.md` (decisions, problems and results of each part of the project)
 
 Not used anywhere in this report: the trial run (`loadtest-20261227T093231Z-trial`) and the
 run `loadtest-20261227T175636Z-run` (limited by the Wi-Fi and the VM nginx, see [LOG]).
@@ -59,9 +59,9 @@ All calculations were checked with a script. Sizes: 1 KiB = 1024 B, 1 MiB = 1024
 
 ## 2. Current infrastructure
 
-- Proxmox VM "cloud-cartographer": 16 vCPU, 128 GB RAM, 40 GB disk ([LOG], Group 0).
+- Proxmox VM "cloud-cartographer": 16 vCPU, 128 GB RAM, 40 GB disk ([LOG], section VM and local cluster).
 - Single-node Minikube (Docker driver), Kubernetes v1.37.0, containerd 2.3.4, addons
-  ingress and metrics-server ([LOG], Group 0 and 2).
+  ingress and metrics-server ([LOG], sections VM and local cluster, Monitoring and logging).
 - nginx on the VM forwards ports 80, 443 and 8443 to the Minikube node (TCP).
 - Web UIs and the application through the Ingress at `<tool>.192.168.0.122.nip.io`, HTTP only.
 
@@ -80,7 +80,7 @@ All calculations were checked with a script. Sizes: 1 KiB = 1024 B, 1 MiB = 1024
 | gitlab-runner | GitLab runner manager (chart 0.96.0), Kubernetes executor | runner 19.7.0 helper | 1 | - |
 | gitlab-runner-jobs | CI job pods, rootless BuildKit | `moby/buildkit:v0.35.2-rootless` | 1 at a time | emptyDir up to 6Gi |
 
-Sources: `charts/sample-app/`, `manifests/`, `argocd/`, `.gitlab-ci.yml`, [LOG] Groups 1 to 3.
+Sources: `charts/sample-app/`, `manifests/`, `argocd/`, `.gitlab-ci.yml`, [LOG] sections Sample application on Kubernetes, Monitoring and logging, CI/CD.
 
 Git and CI/CD: GitLab.com is the source of truth. The pipeline lints the chart, builds both
 images, pushes them to the GitLab registry and commits the new image tags. ArgoCD deploys
@@ -145,7 +145,7 @@ Every query, with its time and raw result, is in [LTQ]. The collector
 - No CPU limits on any pod, so the real peaks are visible. Memory limits exist.
 - Disk I/O per container: cAdvisor has no series for a container without block-device I/O
   ("no series"). The local volumes are hostPath folders. The disk table of the VM device
-  is more useful ([LOG], Group 2).
+  is more useful ([LOG], section Monitoring and logging).
 - Database latency is the server's active time per transaction. It is not the time the
   backend waits.
 
@@ -228,7 +228,7 @@ values are in [LT].
 ### 4.4 CI jobs
 
 Source: [CIJOB] (Prometheus raw samples per job pod) and job durations from [LOG],
-Group 3. MEASURED. The CPU of a short job is a lower limit (the last seconds after the last
+section CI/CD. MEASURED. The CPU of a short job is a lower limit (the last seconds after the last
 scrape are missing).
 
 | job | cold run: duration, avg cores, peak cores, RAM peak | warm run: duration, avg cores, peak cores, RAM peak |
@@ -322,14 +322,14 @@ Source: [DISK], `du -sb` on the Minikube node. MEASURED.
     WAL size in 3 days was 448,907,561 B, about 3.34 segments of 128 MiB. After the restart on
     2026-12-28 09:40 UTC it was 108,483,442 B.
   - The long-term data are the blocks. They hold 187,373,095 samples in 229,204,671 B:
-    1.223 B per sample, index included (the 0.87 B of Group 3 was the chunk data without the
+    1.223 B per sample, index included (the 0.87 B in [LOG], section CI/CD, was the chunk data without the
     index). The documentation gives "an average of only 1-2 bytes per sample".
   - So the size of Prometheus = blocks (grow with retention) + WAL and head chunks (limited,
     at most 448,907,561 B + 45,461,477 B measured).
 
 ### 5.3 Growth per month and per retention
 
-Source: [LT] "Growth rates and monthly volumes" and [LOG] Group 4 "Live results".
+Source: [LT] "Growth rates and monthly volumes" and [LOG], section Load test and performance baseline, "Live results".
 Daily profile = 8 h at 1000 users and 16 h at 100 users per day. Upper bound = 24 h at 1000
 users. Both are ASSUMPTIONS (`loadtest/growth-inputs.toml`). One month = 730 h.
 
@@ -353,7 +353,7 @@ users. Both are ASSUMPTIONS (`loadtest/growth-inputs.toml`). One month = 730 h.
   stays as it is; the cloud values are in 10.8.
 - The Prometheus samples/s differ between the measurements: 2708 (2026-12-26, after one
   day, [LOG]), 3096 (load test at 1000 users, [LT]), 2552 (idle on 2026-12-28, [SERIES]).
-  This report uses 3096, the value under load. The 6.11 GB of Group 3 uses 2708 samples/s,
+  This report uses 3096, the value under load. The 6.11 GB in [LOG], section CI/CD, uses 2708 samples/s,
   0.87 B/sample without the index, and GB, not GiB; it is replaced by the values above.
 
 ### 5.4 Database
@@ -413,7 +413,7 @@ HTTP 5xx, no "too many clients", no `worker_connections` lines, no ingress `[err
 - Evidence: every register request kept one more backend connection: +10 per batch of 10,
   +1 for an existing email ([ACC]). `max_connections` is 100.
 - The backend logs in as the superuser `postgres`, so the leak can also use the reserved
-  slots and block the exporter and admin logins ([LOG] Group 1).
+  slots and block the exporter and admin logins ([LOG], section Sample application on Kubernetes).
 - Not reached: the test sent no register requests and used at most 4 of 100 connections.
   About 100 registrations between two backend restarts fill the database. The limit depends
   on registrations, not on users.
@@ -603,7 +603,8 @@ flowchart LR
 | cloud | cluster autoscaler | provider API | 443, HTTPS | workload identity | yes |
 
 Sources: `charts/`, `manifests/`, `argocd/`, `.gitlab-ci.yml`, `app/backend/packages/db/db.go`,
-[SERIES] (scrape targets), [LOG] Groups 1 to 3.
+[SERIES] (scrape targets), [LOG] sections Sample application on Kubernetes, Monitoring and
+logging, CI/CD.
 
 ### 7.10 Shared resources
 
@@ -692,7 +693,7 @@ Peak hour = an hour at 1000 users (ASSUMPTION of the daily profile).
 
 ### 8.3 CI/CD pipeline and deployment
 
-Source: [CICOLD], [CIWARM], [DEPCOLD], [LAYERS], [LOG] Group 3. Users: 0.
+Source: [CICOLD], [CIWARM], [DEPCOLD], [LAYERS], [LOG] section CI/CD. Users: 0.
 
 | operation | received | sent | label |
 |---|---|---|---|
@@ -808,7 +809,7 @@ allow only:
 | encryption at rest | none on the local disk | encrypted block volumes (storage class), database, backups, bucket, registry, secret store; provider keys, or own keys if required |
 | secrets | created manually with kubectl, never in Git ([LOG]) | provider secret store per account; External Secrets Operator syncs them into Kubernetes Secrets; rotation of the DB password and the JWT key; etcd encryption of Secrets (provider option) |
 | images | GitLab registry, own images run as root; base `postgres:17-alpine3.21` without patches | registry in the shared account with scanning on push; immutable tags; cleanup policy that keeps the 5 newest tags and `buildcache` (as today); pinned base images |
-| supply chain | Helm and BuildKit pinned with SHA-256 ([LOG] Group 3) | same; pull public images through the private registry where possible |
+| supply chain | Helm and BuildKit pinned with SHA-256 ([LOG], section CI/CD) | same; pull public images through the private registry where possible |
 
 ### 9.5 Security challenges compared with on-premises
 
@@ -881,7 +882,7 @@ private subnet depends on the provider's network plugin (next document).
   - cert-manager: Let's Encrypt
   - nodes: public images that are not in the private registry (chart images from Docker
     Hub, quay.io, ghcr.io, registry.k8s.io)
-  - Grafana and Loki usage reports are off ([LOG] Group 2), so they need nothing
+  - Grafana and Loki usage reports are off ([LOG], section Monitoring and logging), so they need nothing
 - Private endpoints instead of NAT, where the provider has them: container registry,
   object storage (Loki bucket), secret store, DNS API, the cloud API for the autoscaler and
   the load balancer controller. This keeps the image pulls (up to 31.6 MiB per new node) and
@@ -971,7 +972,7 @@ See section 11 for the calculation.
 | test | tools | 4 vCPU, 8 GiB, 50 GiB disk | 1 / 2 | 1 | spot |
 
 - Node disk: 30 GiB per node, 50 GiB for test tools (ASSUMPTION: the images take about 2.5 GB
-  unpacked ([LOG] Group 2 and 3); BuildKit may use up to 6 GiB per job).
+  unpacked ([LOG], sections Monitoring and logging, CI/CD); BuildKit may use up to 6 GiB per job).
 - Spot in test: an interrupted node only stops a test or a CI job. Prod uses on-demand
   (the pricing models are compared in the next document).
 

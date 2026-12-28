@@ -1,19 +1,19 @@
 # Build log - Cloud Cartographer
 
-What was built in each group, the decisions, and the problems met.
+What was built in each part of the project, the decisions, and the problems met.
 Format per item: **Did** / **Problem** / **Fix**.
 
-Groups:
-- Group 0 - VM and local cluster
-- Group 1 - Sample application on Kubernetes
-- Group 2 - Monitoring and logging
-- Group 3 - CI/CD (GitLab, registry, ArgoCD)
-- Group 4 - Load test and measurements (done)
-- Group 5 - Infrastructure Analysis Report (done)
+Sections:
+- VM and local cluster
+- Sample application on Kubernetes
+- Monitoring and logging
+- CI/CD (GitLab, registry, ArgoCD)
+- Load test and performance baseline (done)
+- Infrastructure Analysis Report (done)
 
 ---
 
-## Group 0 - VM and local cluster (done)
+## VM and local cluster (done)
 
 **Did**
 - Proxmox VM 700 "cloud-cartographer" (16 vCPU, 128 GB RAM, 40 GB disk,
@@ -31,11 +31,11 @@ Groups:
 - kubectl and helm run on the WSL laptop against https://192.168.0.122:8443.
 - Web UIs through the Ingress at `<tool>.192.168.0.122.nip.io`.
 
-**Problem** - none recorded for this group.
+**Problem** - none recorded for the VM and the local cluster.
 
 ---
 
-## Group 1 - Sample application on Kubernetes
+## Sample application on Kubernetes
 
 **Did**
 - PostgreSQL in the chart (`charts/sample-app/templates/postgres.yaml`):
@@ -51,12 +51,12 @@ Groups:
 - `scripts/build-images.sh`: builds both images on carto-vm and loads them
   into Minikube, then cleans up.
 - `scripts/smoke-test.sh`: 7 end-to-end checks through the Ingress.
-- The application is installed with plain Helm in this group. ArgoCD takes
-  over in Group 3.
+- The application is installed with plain Helm at this step. ArgoCD takes
+  over in section CI/CD.
 
 **Decisions**
 - PostgreSQL keeps all default settings (also `max_connections=100`), so the
-  measurements in Group 4 show the normal behaviour.
+  measurements of the load test show the normal behaviour.
 - Memory limit but no CPU limit on all application pods, so the real CPU
   peak is visible.
 - PostgreSQL probes use timeoutSeconds 5 and failureThreshold 6, so a slow
@@ -78,7 +78,7 @@ Groups:
   Only a restart of the backend pod gives them back.
 - The app logs in as the superuser `postgres`. Superusers may also use the
   reserved connection slots, so the leak can use all of them. Then the
-  Postgres exporter (Group 2) and admin logins are blocked too.
+  Postgres exporter (section Monitoring and logging) and admin logins are blocked too.
 - When the database fails, `/api/session` returns 200 with an empty user and
   `/api/login` returns 401. The smoke test therefore checks the email in the
   session answer, not only the status code.
@@ -86,7 +86,7 @@ Groups:
   that cookie. No effect: the frontend saves the token from the JSON answer
   in its own cookie.
 - Every probe request on `/api/ping` writes one line to the backend log
-  (request logger). Relevant for the log volume in Groups 2 and 4.
+  (request logger). Relevant for the log volume in the monitoring and the load test.
 - The image tag `postgres:17-alpine3.21` exists on Docker Hub but was last
   updated on 2025-11-15 (checked 2026-12-25): no more security patches. Kept,
   because the local setup must use the school's image. Noted for the risk
@@ -137,7 +137,7 @@ would break every later upgrade.
 
 ---
 
-## Group 2 - Monitoring and logging
+## Monitoring and logging
 
 **Did**
 - Namespace `monitoring` with:
@@ -155,7 +155,7 @@ would break every later upgrade.
 - 3 new generated dashboards (Component Usage, PostgreSQL, Application Logs).
   The 2 existing dashboards are generated unchanged.
 - Ingress for Grafana and Prometheus in `manifests/ingress/monitoring.yaml`.
-  `tools.yaml` now holds only the ArgoCD Ingress, applied in Group 3.
+  `tools.yaml` now holds only the ArgoCD Ingress, applied in section CI/CD.
 
 **Decisions**
 - No CPU limit on any monitoring container, because their own usage is
@@ -348,7 +348,7 @@ that RAM is the working set (`container_memory_working_set_bytes`).
 
 ---
 
-## Group 3 - CI/CD (GitLab, registry, ArgoCD)
+## CI/CD (GitLab, registry, ArgoCD)
 
 **Did**
 - `.gitlab-ci.yml` on GitLab.com (Free plan, private project
@@ -723,7 +723,7 @@ warning before the start, and a missing end sample (TODO, no 0 B).
   update-image-tags 16 s, together 391 s. Input for
   `python3 scripts/collect-loadtest-results.py ci-jobs --cold-durations 25,147,203,16`.
 
-## Group 4 - Load test and performance baseline (done)
+## Load test and performance baseline (done)
 
 **Did**
 - `loadtest/locustfile.py` (Locust 2.48.0, FastHttpUser):
@@ -1425,11 +1425,11 @@ connection. Expected: `DELETE 50`.
 - Kept on carto-vm on purpose: jq 1.6 and the VM nginx limits (`worker_rlimit_nofile 8192`,
   `worker_connections 4096`). `scripts/setup-cluster.sh` sets the same nginx limits.
 
-Group 4 is done.
+The load test is done.
 
 ---
 
-## Group 5 - Infrastructure Analysis Report (done)
+## Infrastructure Analysis Report (done)
 
 **Did**
 - `docs/infrastructure-analysis.md`: method, resource use per component (idle, 100, 500
@@ -1522,11 +1522,11 @@ Group 4 is done.
   22:00, against +29,024,129 B of blocks). The WAL is limited (peak 448,907,561 B, about
   3.34 segments of 128 MiB; the documentation keeps at least three) and was 108,483,442 B
   after the restart. The long-term part is the blocks: 1.223 B/sample with the index; the
-  0.87 B of Group 3 was without the index. The 30-day estimate is now 9.14 GiB of blocks +
+  0.87 B in section CI/CD was without the index. The 30-day estimate is now 9.14 GiB of blocks +
   0.46 GiB WAL and head chunks for the local setup. Source:
   https://prometheus.io/docs/prometheus/latest/storage/ (checked 2026-12-28).
 - The local limit is documented in the report, not changed (the local setup is not part of
-  this group).
+  this report).
 - Node 22.24.0 (SHA-256 checked against the official SHASUMS256) and mermaid-cli in the
   scratchpad, the libraries unpacked from the Ubuntu packages without sudo. Nothing in the
   repo. All 10 diagrams render without errors and were looked at as images.
@@ -1552,4 +1552,4 @@ Group 4 is done.
   provider node reserve and system pods (ASSUMPTION, next document); rendering in GitLab,
   Gitea and GitHub (their Mermaid versions may differ).
 
-Group 5 is done.
+The Infrastructure Analysis Report is done.
