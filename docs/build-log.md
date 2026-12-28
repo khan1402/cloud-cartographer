@@ -9,6 +9,7 @@ Groups:
 - Group 2 - Monitoring and logging
 - Group 3 - CI/CD (GitLab, registry, ArgoCD)
 - Group 4 - Load test and measurements (done)
+- Group 5 - Infrastructure Analysis Report (done)
 
 ---
 
@@ -1425,3 +1426,130 @@ connection. Expected: `DELETE 50`.
   `worker_connections 4096`). `scripts/setup-cluster.sh` sets the same nginx limits.
 
 Group 4 is done.
+
+---
+
+## Group 5 - Infrastructure Analysis Report (done)
+
+**Did**
+- `docs/infrastructure-analysis.md`: method, resource use per component (idle, 100, 500
+  and 1000 users, CI jobs), storage and database, bottlenecks, dependency map, data flow
+  map, security mapping, target specification for test, prod and shared, sizing and
+  scaling criteria, limits, and a table review criterion -> section.
+- Only source for the load values: run `loadtest-20261227T191339Z-run`. The trial and
+  run `loadtest-20261227T175636Z-run` are not used.
+- `docs/measurements/prometheus-series-20261228T103053Z.txt`: series per job, per node and
+  per pod, read from Prometheus over HTTP (read only, 2026-12-28 10:30:53 to 10:31:09 UTC,
+  idle, 0 users). 47,009 series, 1 node, 29 pods, 2552 samples/s.
+- Series model from this file: fixed 35,980 + 4264 per node + 233.2 per pod. Check:
+  35,980 + 4264 + 29 x 233.2 = 47,006 against 47,009 measured. Prod (7 nodes, 79 pods)
+  110,501 series (factor 2.35), test (3 nodes, 46 pods) 85,750 (factor 1.82). This replaces
+  the earlier fixed factor 3. The same file also holds the scrape targets
+  (`/api/v1/targets`, read 2026-12-28 10:55 UTC), the source of the ports in the maps.
+- `docs/measurements/prometheus-storage-20261228T105018Z.txt`: WAL, blocks and head chunks
+  of Prometheus, their history since the load test, and the block list (read-only queries,
+  2026-12-28 10:50 to 11:05 UTC, 0 users).
+- Dependency maps split into 8 small diagrams (local application path, cloud application
+  path, scrapes, logs, Kubernetes API and DNS, admin access, cloud-only services, CI/CD),
+  each marked local, cloud or both, and a connection list with a "where" column.
+- Egress at 1000 users from the raw value of `collected-queries.json` (1,286,130.06 B/s),
+  not from the rounded 1.00 GiB: 1256.0 KiB/s, 4.31 GiB per peak hour.
+- Official sources checked on 2026-12-28:
+  - PgBouncer 1.26.2 (https://www.pgbouncer.org/changelog.html), `max_prepared_statements`
+    and `pool_mode` (https://www.pgbouncer.org/config.html), the transaction pooling
+    limits (https://www.pgbouncer.org/features.html), no official image
+    (https://www.pgbouncer.org/downloads/)
+  - pgx v4 `statement_cache_mode` (https://pkg.go.dev/github.com/jackc/pgx/v4)
+  - golang-migrate advisory lock (`database/postgres/postgres.go`) and release v4.20.1
+    (https://github.com/golang-migrate/migrate)
+  - ingress-nginx retirement (https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/,
+    repository archived on 2026-03-24)
+  - Traefik v3.8.3, chart 43.4.0, Ingress NGINX provider, Gateway API provider and
+    RateLimit middleware (doc.traefik.io)
+
+**Decisions**
+- Provider-neutral: vCPU, GiB, IOPS. No instance names, no prices. Every number is
+  MEASURED, ESTIMATE (with the calculation) or ASSUMPTION (with the reason).
+- Accounts: test, prod and shared. Registry, public DNS zone and VPN in shared. VPN peered
+  to test and to prod, no test to prod peering.
+- Prod in 3 zones, test in 1 zone. Test node groups on spot.
+- Prod node groups: main 3 to 9 nodes (4 vCPU, 8 GiB), monitoring and tools at least 2
+  nodes in different zones. Prod holds 1000 users with one zone down (use 50.3 % of the
+  2 remaining main nodes, requests 87.6 %).
+- NAT: one per zone in prod, one in test. Private endpoints for registry, bucket, secret
+  store and DNS API where the provider has them.
+- Traefik replaces the retired ingress-nginx. Its CPU and RAM are an ASSUMPTION based on
+  the measured ingress-nginx. External Traefik: 3 replicas in main (prod). Internal
+  Traefik: tools node group, 2 replicas in prod, 1 in test, 100 m / 128 Mi each
+  (ASSUMPTION, admin traffic only). Prod tools on one node: 52.5 % CPU, 59.1 % RAM.
+- Rate limit on `/api/login` (Traefik RateLimit, per client IP): average 2 per second,
+  burst 10 (ASSUMPTION). One IP covers about 121 users (16.58 logins/s / 1000 users) and
+  uses at most 0.4 cores, 1.2 cores with 3 replicas (no shared state without Redis).
+  Requirement: the real client IP reaches Traefik (`externalTrafficPolicy: Local` or PROXY
+  protocol with `trustedIPs`). Users behind one IP share a limit; a load test from one IP
+  needs the limit raised in the test values. An L4 load balancer has no WAF. NOT TESTED.
+- Prometheus size: blocks 1.223 B/sample (index included, MEASURED), plus WAL and head
+  chunks. `retentionSize` 28GB on a 35 GiB volume (prod, need 22.6 GiB) and 22GB on a
+  30 GiB volume (test, need 17.5 GiB); at most 80 % of the volume, as the Prometheus
+  documentation recommends.
+- Firewall rules: added internal load balancer -> internal Traefik, health checks, nodes ->
+  private API endpoint, control plane -> kubelet and webhooks, nodes -> private endpoints;
+  NetworkPolicies list DNS, apiserver, database and egress per workload.
+- PgBouncer sidecar (transaction mode, `max_prepared_statements` non-zero, TLS
+  `verify-full`) and migrations as one separate job with a direct TLS connection. The leak
+  stays in the pod and is not fixed. All NOT TESTED, to be tested in the migration
+  project.
+- One Prometheus and one Loki per environment. Volumes of Prometheus, Grafana and the Loki
+  WAL are in one zone: the effect of a zone failure is described.
+- Ingress access logs are not application logs: they stay at 30 days. 365 days would add
+  105.41 GiB stored (ESTIMATE).
+- A non-superuser database role for the app. No gzip change (only an option).
+
+**Problem**
+- The Prometheus volume grew by 241,359,682 B in about 3 h (52.5 GiB per 30 days in a
+  straight line), far above the 30-day estimate of 6.51 GiB.
+- The local `retentionSize: 8GB` (8 GiB) is below the 9.60 GiB of 30 days at 3096
+  samples/s: locally, metrics older than about 25 days would be deleted.
+- `@mermaid-js/mermaid-cli` 12.2.0 needs Node 22.13 or newer; the laptop has Node 18. Its
+  Chrome also needs libraries that are not installed (libnspr4, libnss3, libasound2).
+- The report draft took the egress from the rounded 1.00 GiB.
+- The first text of the report had a few wrong labels: one Prometheus samples/s value
+  without a source file, the Operator request without its config reloader, the Grafana
+  request called "today's request", and the test main node checked with 1 backend pod only.
+
+**Fix**
+- Read-only queries showed that most of the growth was the WAL (+157,089,246 B from 19:30 to
+  22:00, against +29,024,129 B of blocks). The WAL is limited (peak 448,907,561 B, about
+  3.34 segments of 128 MiB; the documentation keeps at least three) and was 108,483,442 B
+  after the restart. The long-term part is the blocks: 1.223 B/sample with the index; the
+  0.87 B of Group 3 was without the index. The 30-day estimate is now 9.14 GiB of blocks +
+  0.46 GiB WAL and head chunks for the local setup. Source:
+  https://prometheus.io/docs/prometheus/latest/storage/ (checked 2026-12-28).
+- The local limit is documented in the report, not changed (the local setup is not part of
+  this group).
+- Node 22.24.0 (SHA-256 checked against the official SHASUMS256) and mermaid-cli in the
+  scratchpad, the libraries unpacked from the Ubuntu packages without sudo. Nothing in the
+  repo. All 10 diagrams render without errors and were looked at as images.
+- Egress calculated from the raw B/s value.
+- A check script searched every number of the report in the source files; the wrong
+  labels were corrected, the value without a source was removed, and the test main node
+  is also checked with 2 backend pods (74.0 % CPU).
+
+**Checks**
+- Every number searched in the measurement files, the build log, the charts, the
+  manifests and `app/`; all found, or calculated by the calculation script.
+- Every calculation (egress, logins, series model, node groups, logs, bytes per request)
+  run with one Python script.
+- Official sources for the new points, checked 2026-12-28:
+  https://kubernetes.io/docs/tasks/access-application-cluster/create-external-load-balancer/#preserving-the-client-source-ip,
+  https://doc.traefik.io/traefik/reference/install-configuration/entrypoints/,
+  https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/ratelimit/,
+  https://prometheus.io/docs/prometheus/latest/storage/.
+- `git status --porcelain app/`: empty.
+- No prices, no instance names (search for currency signs and instance families).
+- Not checked: PgBouncer, the migration job, Traefik, the rate limit and the client IP
+  preservation (NOT TESTED); the health check port of each provider's load balancer;
+  provider node reserve and system pods (ASSUMPTION, next document); rendering in GitLab,
+  Gitea and GitHub (their Mermaid versions may differ).
+
+Group 5 is done.

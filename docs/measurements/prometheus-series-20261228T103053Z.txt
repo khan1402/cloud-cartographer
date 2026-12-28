@@ -1,0 +1,61 @@
+Prometheus series per scrape job - input for the series model of docs/infrastructure-analysis.md
+Read: 2026-12-28 10:30:53 to 10:31:09 UTC, read-only HTTP queries to
+http://prometheus.192.168.0.122.nip.io/api/v1/query from the WSL laptop. Users: 0 (no load test).
+Cluster: 1 node, 29 pods, 33 containers. Values copied from the query output, not changed.
+
+query: count by (job) ({__name__=~".+"})
+apiserver 25955
+kubelet 6314
+grafana 3741
+kube-state-metrics 2653
+monitoring/loki 2492
+kps-prometheus 1721
+node-exporter 1630
+null 637            (series without a job label: recording rules)
+postgres-exporter 587
+kps-operator 550
+alloy 430
+coredns 297
+
+query: count({__name__=~".+"})                                   47009
+query: prometheus_tsdb_head_series                               47641
+query: count(up)                                                 14
+query: count(kube_node_info)                                     1
+query: count(kube_pod_info)                                      29
+query: count(kube_pod_container_info)                            33
+query: count(up{job="coredns"})                                  1
+
+kubelet split:
+query: count by (metrics_path) ({job="kubelet"})
+  /metrics/probes 224
+  /metrics/cadvisor 3874
+  /metrics 2216
+query: count({job="kubelet",metrics_path="/metrics/cadvisor",container!=""})          1424
+query: count({job="kubelet",metrics_path="/metrics/cadvisor",container="",pod!=""})   2431
+query: count({job="kubelet",metrics_path="/metrics/cadvisor",pod=""})                 19
+query: count({job="kubelet",metrics_path="/metrics",pod!=""})                         31
+query: count({job="kubelet",metrics_path="/metrics",pod=""})                          2185
+query: count(count by (namespace,pod) ({job="kubelet",metrics_path="/metrics/cadvisor",pod!=""}))  27
+query: count({job="kube-state-metrics",pod!=""})                                      2652
+query: count({job="kube-state-metrics",pod=""})                                       1
+
+query: rate(prometheus_tsdb_head_samples_appended_total[1h])  (type float)            2551.9953871686016
+  (idle cluster; the load test value 3096 samples/s is in loadtest-20261227T191339Z-run-summary.md)
+
+== Scrape targets, read 2026-12-28 10:55 UTC: GET /api/v1/targets?state=active (read only)
+job, scrape URL (pod IP replaced by <ip>), health
+alloy               http://<ip>:12345/metrics          up
+apiserver           https://<ip>:8443/metrics          up
+coredns             http://<ip>:9153/metrics           up
+grafana             http://<ip>:3000/metrics           up
+kps-operator        https://<ip>:10250/metrics         up
+kps-prometheus      http://<ip>:8080/metrics           up   (config reloader)
+kps-prometheus      http://<ip>:9090/metrics           up
+kube-state-metrics  http://<ip>:8080/metrics           up
+kubelet             https://<ip>:10250/metrics         up
+kubelet             https://<ip>:10250/metrics/cadvisor up
+kubelet             https://<ip>:10250/metrics/probes  up
+monitoring/loki     http://<ip>:3100/metrics           up
+node-exporter       http://<ip>:9100/metrics           up
+postgres-exporter   http://<ip>:9187/metrics           up
+kube_service_info{service="kubernetes"}: cluster_ip 10.96.0.1 (the in-cluster apiserver Service)

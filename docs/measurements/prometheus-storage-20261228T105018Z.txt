@@ -1,0 +1,62 @@
+Prometheus storage: WAL, blocks and head chunks - input for sections 5.2, 5.3 and 10.8 of
+docs/infrastructure-analysis.md (why the volume grew faster than the 30-day estimate).
+Read: 2026-12-28 10:50:18 to 11:05 UTC, read-only HTTP queries to
+http://prometheus.192.168.0.122.nip.io/api/v1 (query, query_range, status/tsdb,
+status/tsdb/blocks, status/flags, status/runtimeinfo) from the WSL laptop. Users: 0.
+Job kps-prometheus (pod prometheus-kps-prometheus-0) only; Loki exposes a WAL metric with
+the same name (job monitoring/loki, 1785258 B), not used. Values copied, not changed.
+
+== Flags and runtime (status/flags, status/runtimeinfo)
+storage.tsdb.retention.time 30d
+storage.tsdb.retention.size 8GiB          (chart value retentionSize: 8GB; Prometheus units are powers of 2)
+storage.tsdb.min-block-duration 2h
+storage.tsdb.max-block-duration 3d
+storage.tsdb.wal-compression true
+startTime 2026-12-28T09:40:08Z            (Prometheus started again; the history has no samples from 22:00 to 10:00 UTC)
+
+== Instant values at 2026-12-28 10:50:18 UTC
+prometheus_tsdb_wal_storage_size_bytes            160609103
+prometheus_tsdb_storage_blocks_bytes              229204671
+prometheus_tsdb_head_chunks_storage_size_bytes    8388002
+prometheus_tsdb_blocks_loaded                     4
+prometheus_tsdb_head_series                       47645
+rate(prometheus_tsdb_head_samples_appended_total[1h])   3091.95
+prometheus_tsdb_lowest_timestamp_seconds          1798222000  (2026-12-25 18:06:40 UTC)
+prometheus_tsdb_head_min_time                     1798447250880 (2026-12-28 08:40:50 UTC)
+prometheus_tsdb_retention_limit_bytes             8589934592
+prometheus_tsdb_size_retentions_total             0
+prometheus_tsdb_time_retentions_total             0
+prometheus_tsdb_compaction_chunk_size_bytes_sum   25287166   (since the start at 09:40)
+prometheus_tsdb_compaction_chunk_samples_sum      26790122   (since the start at 09:40; ratio 0.944 B/sample, chunks only)
+
+== Peak in the last 3 days, max_over_time(...[3d]) per series (one series per pod start)
+prometheus_tsdb_wal_storage_size_bytes            304438445, 83522269, 448907561
+prometheus_tsdb_head_chunks_storage_size_bytes    35766297, 8388534, 45461477
+prometheus_tsdb_storage_blocks_bytes              51826750, 91354243, 245993773
+
+== Blocks (status/tsdb/blocks)
+minTime        maxTime        level numSamples numSeries numChunks
+1798222000892 1798394400000 4 138368035 117823 1209306
+1798394400023 1798401600000 1 22214938 46930 184104
+1798401600000 1798408800000 1 22399630 47241 185648
+1798408800023 1798416000000 1 4390492 46910 47183
+sum numSamples 187373095
+check: sum(increase(prometheus_tsdb_head_samples_appended_total{job="kps-prometheus"}[225250s])) at head_min_time = 187315144
+blocks bytes per sample (incl. index): 229204671 / 187373095 = 1.223
+
+== History, query_range step 30 min, 2026-12-27 19:00 to 2026-12-28 10:50 UTC
+time UTC         WAL        blocks     headchunks sum        blocks loaded
+2026-12-27 19:00  264431144  154645667   39306349  458383160 5
+2026-12-27 19:30  265700339  177545745   24490365  467736449 5
+2026-12-27 20:00  296957877  177545745   32878881  507382503 5
+2026-12-27 20:30  328393135  177545745   37073142  543012022 5
+2026-12-27 21:00  359837895  177545745   45461477  582845117 5
+2026-12-27 21:30  391320889  206569874   30787717  628678480 6
+2026-12-27 22:00  422789585  206569874   39176022  668535481 6
+2026-12-28 10:00  108483442  229204671          0  337688113 4
+2026-12-28 10:30  139500712  229204671    4194281  372899664 4
+
+== Comparison with the volume size (du -sb, docs/measurements/loadtest-20261227T191339Z-run/disk-*.txt)
+19:13:39  du 450,922,591 B   history sum at 19:00 458,383,160 B
+22:18:30  du 692,282,273 B   history sum at 22:00 668,535,481 B (the WAL still grew after 22:00)
+19:30 -> 22:00: WAL +157,089,246 B, blocks +29,024,129 B, head chunks +14,685,657 B
