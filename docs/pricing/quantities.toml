@@ -1,0 +1,167 @@
+# docs/pricing/quantities.toml - every quantity (not price) of the Migration Cost Analysis.
+#
+# What: the usage, sizes, assumptions and work hours that scripts/migration-cost.py multiplies
+# with the prices in docs/pricing/*.csv. Prices are never written here.
+# Where it is used: read by scripts/migration-cost.py on the laptop (WSL), from the repo root:
+#   python3 scripts/migration-cost.py            # prints all tables
+#   python3 scripts/migration-cost.py --check docs/migration-cost.md
+#
+# Every entry has:
+#   value   the number (or a list of numbers)
+#   label   MEASURED, ESTIMATE, ASSUMPTION or CALCULATED (as in the four documents)
+#   source  where the value comes from: [IA] = docs/infrastructure-analysis.md,
+#           [CC] = docs/cloud-comparison.md, [LT] = the load test summary in
+#           docs/measurements/, or an official URL
+#   note    optional, the reason for an ASSUMPTION
+# The script stops if an entry has no label or no source.
+
+# ---------------------------------------------------------------- general units
+[general]
+hours_month = { value = 730, label = "ASSUMPTION", source = "[CC] 2", note = "same for both providers" }
+gb_per_gib = { value = 1.073741824, label = "ASSUMPTION", source = "[CC] 2", note = "data-transfer GB = 10^9 bytes (the larger amount); storage GB = GiB" }
+hours_peak_per_day = { value = 8, label = "ASSUMPTION", source = "[IA] 5.3", note = "daily profile: 8 h at 1000 users" }
+hours_low_per_day = { value = 16, label = "ASSUMPTION", source = "[IA] 5.3", note = "daily profile: 16 h at 100 users" }
+months_compared = { value = [12, 36], label = "ASSUMPTION", source = "design decision", note = "1 and 3 years" }
+
+# ---------------------------------------------------------------- measured and estimated usage
+[usage]
+egress_prod_gib = { value = 1258.1, label = "ESTIMATE", source = "[IA] 8.2", note = "internet egress per month, daily profile" }
+egress_prod_upper_gib = { value = 3147.8, label = "ESTIMATE", source = "[IA] 8.2", note = "24 h at 1000 users" }
+egress_1000_bps = { value = 1286130.06, label = "ESTIMATE", source = "[IA] 8.1", note = "ingress pod counters, bytes per second out" }
+egress_1000_kibps = { value = 1256.0, label = "ESTIMATE", source = "[IA] 8.1" }
+egress_100_kibps = { value = 125.0, label = "MEASURED", source = "[IA] 8.2" }
+ingress_1000_bps = { value = 151989.69, label = "ESTIMATE", source = "[IA] 8.1", note = "bytes per second in" }
+egress_test_gib = { value = 104.4, label = "ESTIMATE", source = "[CC] 2", note = "100 users for 8 h per day, every day" }
+flows_1000_kibps = { value = [96.4, 1179.6, 106.9, 60.5, 12.5, 32.7, 4.1, 25.2, 67.5], label = "ESTIMATE", source = "[IA] 8.1 and [LT] internal traffic, users-1000", note = "ingress<->frontend, ingress<->backend, backend<->database, exporter, Alloy->Loki, scrapes" }
+flows_100_kibps = { value = [9.8, 111.6, 11.4, 6.5, 1.6, 3.2, 4.1, 4.4, 66.8], label = "ESTIMATE", source = "[LT] internal traffic, users-100" }
+cross_zone_share = { value = 0.6667, label = "ASSUMPTION", source = "this document, section 6", note = "pods spread evenly over 3 zones: 2 of 3 connections leave the zone" }
+argocd_poll_kibps = { value = 3.6, label = "MEASURED", source = "[IA] 8.3", note = "2.4 in + 1.2 out, per cluster, through NAT" }
+loki_prod_other_gib = { value = 9.58, label = "ESTIMATE", source = "[IA] 5.3", note = "other logs, kept 30 days (stored size)" }
+loki_prod_app_year_gib = { value = 52.50, label = "ESTIMATE", source = "[IA] 5.3", note = "sample-app logs after 365 days (stored size)" }
+loki_prod_upper_other_gib = { value = 23.74, label = "ESTIMATE", source = "[IA] 5.3" }
+loki_prod_upper_app_year_gib = { value = 131.01, label = "ESTIMATE", source = "[IA] 5.3" }
+loki_test_year_gib = { value = 5.24, label = "ESTIMATE", source = "[IA] 10.7", note = "test bucket after 1 year" }
+loki_writes_prod = { value = 18950, label = "ESTIMATE", source = "[CC] 10", note = "chunk writes per month, daily profile" }
+loki_writes_prod_upper = { value = 34579, label = "ESTIMATE", source = "[CC] 10" }
+loki_reads_per_write = { value = 1, label = "ASSUMPTION", source = "this document, section 10", note = "each chunk is read once by queries or the compactor" }
+js_body_mib_window = { value = 934.07, label = "MEASURED", source = "[IA] 6.2", note = "JavaScript response bodies in the 836 s window at 1000 users" }
+egress_bytes_window = { value = 1075204728, label = "ESTIMATE", source = "[IA] 8.1", note = "all egress in the same window, with headers and TCP/IP" }
+js_file_bytes = { value = 232536, label = "MEASURED", source = "[LT] static js, content size" }
+js_gzip_bytes = { value = 73895, label = "MEASURED", source = "MEASURED 2026-12-28, gzip -6 of main.caa52fa9.js" }
+
+# ---------------------------------------------------------------- capacity (autoscaling check)
+[capacity]
+backend_m_per_user = { value = 3.5591, label = "MEASURED", source = "[IA] 11.3", note = "3559.1 m at 1000 users" }
+frontend_m_per_1000 = { value = 59.2, label = "MEASURED", source = "[IA] 11.2" }
+traefik_m_per_1000 = { value = 286.2, label = "MEASURED", source = "[IA] 11.2", note = "ingress-nginx, used for external Traefik" }
+hpa_target = { value = 0.7, label = "ASSUMPTION", source = "[IA] 11.1" }
+backend_pod_m = { value = 550, label = "ASSUMPTION", source = "[IA] 11.2", note = "backend 500 m + PgBouncer 50 m" }
+backend_pod_mi = { value = 96, label = "ASSUMPTION", source = "[IA] 11.2", note = "64 Mi + 32 Mi" }
+frontend_pod = { value = [50, 32], label = "MEASURED", source = "[IA] 11.2", note = "m, Mi" }
+traefik_pod = { value = [150, 256], label = "ASSUMPTION", source = "[IA] 11.2", note = "m, Mi" }
+hpa_min_max = { value = [3, 15], label = "ASSUMPTION", source = "[IA] 11.3" }
+fixed_replicas_min_max = { value = [3, 6], label = "ASSUMPTION", source = "[IA] 11.6", note = "frontend and external Traefik" }
+main_min_max = { value = [3, 9], label = "ASSUMPTION", source = "[IA] 10.5" }
+eks_main_usable = { value = [3920, 7287], label = "CALCULATED", source = "[CC] 4.4", note = "c6i.xlarge, m and MiB" }
+eks_daemonsets = { value = [210, 360], label = "ESTIMATE", source = "[CC] 4.3" }
+aks_main_usable = { value = [3860, 7042], label = "CALCULATED", source = "[CC] 4.4", note = "D4als_v6" }
+aks_daemonsets = { value = [360, 558], label = "ESTIMATE", source = "[CC] 4.3" }
+aks_cluster_pods = { value = [670, 972], label = "ESTIMATE", source = "[CC] 4.3", note = "on the system pool = prod main" }
+max_surge = { value = 0.25, label = "ASSUMPTION", source = "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/", note = "Deployment default 25 %, rounded up; the chart sets no strategy" }
+rollout_hours_per_extra_node = { value = 0.5, label = "ASSUMPTION", source = "this document, section 7", note = "a node added for the extra pods of a rolling update: start, rollout, 10 min before scale-down" }
+growth_users = { value = [1000, 1475, 2000, 3000], label = "ASSUMPTION", source = "design decision", note = "above 1000 every value is scaled linearly per user (ESTIMATE)" }
+
+# ---------------------------------------------------------------- what is built ([IA] 10, [CC] 5)
+[design]
+prod_nodes = { value = [3, 2, 2], label = "ASSUMPTION", source = "[IA] 10.5", note = "main, monitoring, tools at their minimum" }
+test_nodes_aws = { value = [1, 1, 1], label = "ASSUMPTION", source = "[IA] 10.5" }
+test_nodes_azure = { value = [1, 1, 2], label = "ASSUMPTION", source = "[CC] 4.5", note = "tools is the system pool: 2 nodes" }
+os_disk_gib = { value = 30, label = "ASSUMPTION", source = "[IA] 10.5" }
+os_disk_test_tools_gib = { value = 50, label = "ASSUMPTION", source = "[IA] 10.5" }
+volumes_prod_gib = { value = 46, label = "ESTIMATE", source = "[IA] 10.7", note = "Prometheus 35 + Loki 10 + Grafana 1" }
+volumes_test_gib = { value = 36, label = "ESTIMATE", source = "[IA] 10.7", note = "30 + 5 + 1" }
+db_storage_aws_gib = { value = 20, label = "ASSUMPTION", source = "[CC] 5.2", note = "gp3 minimum" }
+db_storage_azure_gib = { value = 32, label = "ASSUMPTION", source = "[CC] 5.2", note = "smallest listed size, NOT CONFIRMED as the minimum" }
+db_backup_above_free_gib = { value = 0, label = "ESTIMATE", source = "[IA] 10.6, [CC] 5.2", note = "7.46 MiB of data: 30 days of backups stay far below the free 100 % of storage" }
+azure_pg_vcores = { value = 2, label = "ASSUMPTION", source = "[CC] 5.2", note = "per server; prod HA bills 2 servers" }
+load_balancers = { value = 2, label = "ASSUMPTION", source = "[CC] 8.3", note = "external and internal, per environment" }
+public_ips_prod_aws = { value = 6, label = "ASSUMPTION", source = "[CC] 10", note = "NLB 3 + NAT 3, one per zone" }
+public_ips_test_aws = { value = 2, label = "ASSUMPTION", source = "[CC] 10", note = "NLB 1 + NAT 1" }
+public_ips_azure = { value = 2, label = "ASSUMPTION", source = "[CC] 10", note = "load balancer frontend + NAT, per environment" }
+nat_zones_prod_aws = { value = 3, label = "ASSUMPTION", source = "[CC] 8.5", note = "regional NAT gateway, billed per active zone" }
+endpoints = { value = 3, label = "ASSUMPTION", source = "[CC] 8.5", note = "AWS: ECR API, ECR Docker, STS; Azure: ACR, Blob, Key Vault" }
+endpoint_zones_prod_aws = { value = 3, label = "ASSUMPTION", source = "[CC] 8.5" }
+secrets = { value = 5, label = "ASSUMPTION", source = "this document, section 3", note = "database app user, exporter user, JWT key, Grafana admin, repository token" }
+kms_keys = { value = 1, label = "ASSUMPTION", source = "this document, section 3", note = "AWS only: Kubernetes secret encryption and Secrets Manager" }
+registry_gib = { value = 1, label = "ASSUMPTION", source = "[CC] 5.4", note = "0.154 GiB of images plus build cache" }
+vpn_disk_gib = { value = 8, label = "ASSUMPTION", source = "[CC] 9.1" }
+
+# ---------------------------------------------------------------- small traffic lines (not measured)
+[traffic]
+internal_lb_gb = { value = 1, label = "ASSUMPTION", source = "this document, section 6", note = "admin traffic through the internal load balancer, per environment and month" }
+peering_gib = { value = 1, label = "ASSUMPTION", source = "[CC] 8.2", note = "VPN admin traffic shared <-> environment, per month" }
+cloud_api_gb = { value = 1, label = "ASSUMPTION", source = "[CC] 8.5", note = "cloud API calls without a private endpoint, through NAT, per cluster and month" }
+public_images_gb_per_node_start = { value = 2.5, label = "ASSUMPTION", source = "[IA] 10.5", note = "all images of the local cluster, unpacked size: an upper value for the compressed pull" }
+node_starts_per_node_month = { value = 1, label = "ASSUMPTION", source = "this document, section 6", note = "monthly node image update replaces every node once" }
+pipelines_code_change = { value = 20, label = "ASSUMPTION", source = "this document, section 6", note = "per month; counted with the cold pipeline traffic (upper value)" }
+pipelines_warm = { value = 20, label = "ASSUMPTION", source = "this document, section 6", note = "per month, no code change" }
+cold_pipeline_in_mib = { value = 298.5, label = "MEASURED", source = "[IA] 8.3", note = "job pods received: base images, packages, cache" }
+cold_pipeline_out_mib = { value = 435.3, label = "MEASURED", source = "[IA] 8.3", note = "job pods sent: image push and cache export" }
+warm_pipeline_in_mib = { value = 31.6, label = "MEASURED", source = "[IA] 8.3" }
+warm_pipeline_out_mib = { value = 0.85, label = "MEASURED", source = "[IA] 8.3", note = "868.1 KiB" }
+deploy_mib_per_node = { value = 8.1, label = "ESTIMATE", source = "[IA] 8.3", note = "new layers per code change and node" }
+app_image_mib_new_node = { value = 31.6, label = "MEASURED", source = "[IA] 8.3", note = "upper limit, full images" }
+app_nodes = { value = [3, 1], label = "ASSUMPTION", source = "[IA] 10.5", note = "nodes that run application pods: prod main 3, test main 1" }
+secret_refresh_per_hour = { value = 1, label = "ASSUMPTION", source = "this document, section 10", note = "External Secrets reads each secret once per hour" }
+kms_requests_per_secret_read = { value = 1, label = "ASSUMPTION", source = "this document, section 10" }
+private_dns_names = { value = 5, label = "ASSUMPTION", source = "this document, section 10", note = "database, registry, Blob, Key Vault, internal Traefik" }
+dns_record_types = { value = 2, label = "ASSUMPTION", source = "this document, section 10", note = "A and AAAA" }
+coredns_pods = { value = 2, label = "ESTIMATE", source = "[CC] 4.3" }
+dns_cache_s = { value = 30, label = "ASSUMPTION", source = "this document, section 10", note = "CoreDNS cache time" }
+public_dns_queries = { value = 1000000, label = "ASSUMPTION", source = "this document, section 10", note = "per month, all public names" }
+hosted_minutes_start_stop = { value = 44, label = "ASSUMPTION", source = "[CC] 11.2", note = "2 jobs x 1 minute x 22 days on GitLab hosted runners, inside the 400 free minutes" }
+
+# ---------------------------------------------------------------- case C: test off outside working hours
+[case_c]
+on_hours_per_day = { value = 10, label = "ASSUMPTION", source = "design decision", note = "working hours of the test environment" }
+working_days = { value = 22, label = "ASSUMPTION", source = "design decision", note = "working days per month" }
+
+# ---------------------------------------------------------------- work, rate and currency
+[work]
+one_time_hours = { value = [8, 16, 16, 16, 16, 8, 24, 4, 8, 8, 24, 8], label = "ASSUMPTION", source = "design decision, section 12", note = "see section 12 for the item names" }
+one_time_reserve = { value = 0.2, label = "ASSUMPTION", source = "design decision, section 12" }
+one_time_low_high = { value = [0.75, 1.5], label = "ASSUMPTION", source = "this document, section 12", note = "low: 75 % of the hours, no reserve; high: 150 % of the hours" }
+admin_hours_cloud = { value = 8, label = "ASSUMPTION", source = "this document, section 13", note = "per month, same for both providers" }
+admin_hours_local = { value = 4, label = "ASSUMPTION", source = "this document, section 13", note = "per month, one VM on one server" }
+parallel_months = { value = 1, label = "ASSUMPTION", source = "design decision", note = "old and new system run together for 1 month" }
+load_test_hours = { value = 2, label = "ASSUMPTION", source = "this document, section 12", note = "two 1-hour cloud load tests at 1000 users" }
+
+# ---------------------------------------------------------------- local server
+[local]
+power_w = { value = [150, 495], label = "ASSUMPTION", source = "low: no official source found; high: Dell PowerEdge R720 Getting Started Guide (2011-08), smallest power supply 495 W", note = "not measured" }
+vm_share = { value = 0.4, label = "CALCULATED", source = "design: VM 16 vCPU of 40 host CPU threads" }
+capex_usd = { value = 0, label = "ASSUMPTION", source = "design decision: purchase price and purchase year unknown; the Dell Getting Started Guide of the model is dated 2011-08", note = "existing server, bought earlier: no new spending" }
+
+# ---------------------------------------------------------------- support plan (separate line)
+[support]
+support_scope = { value = "prod", label = "ASSUMPTION", source = "design decision", note = "AWS Business Support+ for the prod account only; the per-account billing and the greater-of rule are PRICE (AWS support pricing page)" }
+azure_plan = { value = "Standard", label = "ASSUMPTION", source = "[CC] 10", note = "the smallest Azure plan with 24/7 help for production; ASSUMPTION that one plan covers all 3 subscriptions" }
+
+# ---------------------------------------------------------------- budgets
+[budget]
+budget_headroom = { value = 0.1, label = "ASSUMPTION", source = "this document, section 14", note = "room for growth and small usage changes" }
+budget_round_usd = { value = 50, label = "ASSUMPTION", source = "this document, section 14", note = "budget = case C month 12 per account + headroom, rounded up to the next 50" }
+budget_alerts = { value = [50, 80, 100], label = "ASSUMPTION", source = "this document, section 14", note = "alert at these % of the budget (actual), plus 100 % forecast" }
+
+# ---------------------------------------------------------------- hidden cost examples
+[hidden]
+control_plane_log_gb = { value = 10, label = "ASSUMPTION", source = "this document, section 10", note = "per cluster and month, if the logs are turned on" }
+
+# ---------------------------------------------------------------- decision (section 16)
+[decision]
+weights = { value = [0.4, 0.2, 0.2, 0.1, 0.1], label = "ASSUMPTION", source = "design decision: only the weights were fixed before the totals", note = "3-year cost, availability and SLA, operating effort, limits and unconfirmed items, support and cost tools" }
+cost_weights_tested = { value = [0.3, 0.4, 0.5], label = "ASSUMPTION", source = "design decision", note = "the other weights keep their ratios" }
+score_availability = { value = [4, 4], label = "ASSUMPTION", source = "this document, section 16", note = "AWS, Azure (1 to 5); Azure was first 5 and was set to 4 after the first totals were visible" }
+score_operations = { value = [3, 3], label = "ASSUMPTION", source = "this document, section 16" }
+score_limits = { value = [4, 3], label = "ASSUMPTION", source = "this document, section 16" }
+tie_margin = { value = 0.05, label = "ASSUMPTION", source = "design decision", note = "a weighted difference below 0.05 is a tie: the scores are not precise enough for more" }

@@ -1704,3 +1704,80 @@ changed, taken into the Migration Cost Analysis):
   - `git status --porcelain app/ docs/infrastructure-analysis.md`: empty.
 
 The Cloud Provider Comparison is done.
+
+## Migration Cost Analysis
+
+- Did:
+  - New document `docs/migration-cost.md` (18 sections). Every cost table in it is made by
+    `scripts/migration-cost.py` from the price CSV files and `docs/pricing/quantities.toml`.
+    `python3 scripts/migration-cost.py --check docs/migration-cost.md` rebuilds every table
+    and fails if one cell differs or a rule is broken.
+  - New `docs/pricing/quantities.toml`: every quantity has a value, a label (MEASURED,
+    ESTIMATE, ASSUMPTION, CALCULATED, PRICE) and a source. The script fails if a quantity
+    has no label or no source, or is never used.
+  - Three cases for both providers: A on-demand 24/7; B prod minimum nodes and prod database
+    reserved for 1 year, test on spot, 24/7; C case B with test on only 10 h x 22 days.
+    C is the decision case. C' is case C with the AKS system pool running all month,
+    because Microsoft does not guarantee that a stopped cluster starts again when capacity
+    is short.
+  - Month 12, USD without VAT: A 1,903.96 / 1,993.41, B 1,414.86 / 1,509.92 to 1,568.43,
+    C 1,339.65 / 1,228.62 to 1,287.13, C' 1,339.65 / 1,404.06 to 1,462.57 (AWS / Azure; the
+    Azure range is the standby reservation, not confirmed; the higher value is used for
+    the decision).
+  - Decision: only the weights were fixed before the totals: 3-year cost 40 %, availability
+    and SLA 20 %, operating effort 20 %, limits and unconfirmed items 10 %, support and cost
+    tools 10 %. The scores were not fixed: after the first totals were visible, the Azure
+    availability score was changed from 5 to 4 (each provider has one advantage) and the
+    Azure operating effort score from 4 to 3. A difference below 0.05 is a tie.
+    Case C: AWS 4.22, Azure 4.20, a tie, so the cost decides. Sensitivity with cost weights
+    30 % and 50 %, for cases A, B and C', and with one score changed at a time.
+  - Recommendation: Azure in case C (cheaper in the operating mode of the task), with the
+    full AKS stop as the condition. If the stop test fails, AWS.
+  - Support: AWS Business Support+ for the prod account only (design decision), Azure
+    Standard. All 3 AWS accounts are shown as a second view.
+  - One-time work: 156 h, 187.2 h with a 20 % reserve, low and high case. Hourly rate from
+    Statistics Finland 13u6 (industry J, 2024) converted with the ECB rate.
+  - Local server: Dell PowerEdge R720, purchase price unknown, so CapEx 0 (ASSUMPTION).
+    Power 150 W and 495 W (ASSUMPTION), electricity price from Statistics Finland 13rb.
+    Whole server and VM share (40 %) are shown. Monthly admin work is counted for both the
+    local server and the cloud, separate from the cloud bill.
+  - New price rows: AWS Compute Savings Plans 1 and 3 years, CloudWatch Logs, RDS Single-AZ (cost of
+    HA), free items from the AWS pages; Azure savings plans 1 and 3 years, Blob ZRS read,
+    Log Analytics, free items from the Azure pages. New file `docs/pricing/other-prices.csv`
+    for Statistics Finland, the ECB rate and the domain price.
+  - `scripts/check-prices.py` extended: AWS savings plan files, Statistics Finland (json-stat2
+    query), ECB CSV, gzip pages, and retry with backoff on HTTP 429. For AWS savings plans
+    it also checks that the plan of the rate code has the term of the row (for example
+    3yrNoUpfront).
+  - AWS test OS disks in case C: billed for 220 of 730 hours. Official AWS pages: a managed
+    node group is an EC2 Auto Scaling group, reducing the desired count terminates nodes, a
+    root volume attached at launch is deleted on termination by default. Azure OS disks stay
+    at 730 hours (no official page found), and the daily image pull is counted on Azure as
+    well, as a conservative value.
+- Problem:
+  - The support line first counted Business Support+ for all 3 AWS accounts, and the scores
+    of the first decision table were changed after the totals were visible, while the text
+    said the method was fixed before.
+  - The full price check stopped with HTTP 429 (too many requests) from the Azure price API.
+  - The domain registrar page is always sent gzip-compressed, so the text check found nothing.
+  - Some match texts were not found on the AWS pages, because the pages use the full service
+    names.
+  - Two tables put Azure before AWS.
+  - The first budget proposal (950) was below the case C total plus usage changes.
+- Fix:
+  - Support for the prod account only in the decision, all 3 accounts as a second view. The
+    method text now says that only the weights were fixed, and names both score changes.
+  - `get()` waits for Retry-After or 5 x 2^n seconds and tries up to 6 times.
+  - `page_text()` decompresses gzip answers.
+  - The match texts use the exact wording of the pages.
+  - The script sorts all rows AWS first, and `--check` fails if Azure comes first.
+  - The budgets use 10 % headroom, rounded up to 50 USD.
+- Checks:
+  - `check-prices.py` on all four CSV files: 201 of 201 rows OK (2026-12-28).
+  - `migration-cost.py --check`: 48 of 48 blocks identical, 0 failed checks. A test with one
+    changed number (the check fails as it should), an independent recalculation of the 5
+    biggest lines per provider (all 10 match), `ruff check scripts/`, Mermaid render with
+    mmdc offline (3 diagrams), no TODO, `git status` empty for `app/`,
+    `docs/infrastructure-analysis.md` and `docs/cloud-comparison.md`.
+
+The Migration Cost Analysis is done.
