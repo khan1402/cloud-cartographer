@@ -612,6 +612,23 @@ def blocks(R):
                  money(R.tot(Z, "C", "high", "user")), A if R.tot(A, "C") < R.tot(Z, "C", "high", "user") else Z])
     out["summary"] = table(["case (month 12, daily profile)", "AWS", "Azure, standby reserved", "Azure, standby on-demand (used for the decision)", "cheaper"], rows)
 
+    # --- the same in EUR, for the reader: USD / the ECB rate (all calculations stay in USD)
+    eur = lambda usd: money(round(usd / R.eur, 2))  # noqa: E731
+    rows = []
+    for case, desc in (("A", "on-demand, 24/7"), ("B", "chosen pricing models, 24/7"), ("C", "B + test off outside working hours")):
+        rows.append([f"**{case}** {desc}", eur(R.tot(A, case)), eur(R.tot(Z, case, "low")), eur(R.tot(Z, case, "high"))])
+    rows.append(["C' = C with only the AKS user pools stopped", eur(R.tot(A, "C")), eur(R.tot(Z, "C", "low", "user")), eur(R.tot(Z, "C", "high", "user"))])
+    out["summary-eur"] = table(["EUR per month (USD / " + num(R.eur) + ")", "AWS", "Azure, standby reserved", "Azure, standby on-demand"], rows)
+    w_ = R.one_time_work()
+    rows = []
+    for prov, sb, name in ((A, "high", "AWS"), (Z, "high", "Azure, standby on-demand"), (Z, "low", "Azure, standby reserved")):
+        for work in (False, True):
+            usd = R.cloud_cost(prov, 36, "C", sb, work=work)
+            rows.append([f"{name}, case C, 3 years, " + ("with work" if work else "without work"), money(usd), eur(usd)])
+    for k in ("low", "base", "high"):
+        rows.append([f"one-time work, {k} ({num(round(w_['h_' + k], 1))} h)", money(w_[k]), eur(w_[k])])
+    out["summary-eur-3y"] = table(["total", "USD", "EUR"], rows)
+
     # --- environments per case
     rows = []
     for case, prov, sb, name in case_rows():
@@ -824,6 +841,16 @@ def blocks(R):
             bud = max(step, math.ceil(t * (1 + Q("budget_headroom")) / step) * step)
             rows.append([prov, env, money(t), money(bud), ", ".join(money(bud * a_ / 100) for a_ in alerts)])
     out["budgets"] = table(["provider", "account", "case C, month 12", "monthly budget", f"alerts at {', '.join(str(a_) for a_ in alerts)} %"], rows)
+    # the same budgets in EUR, converted from the USD values above (the budgets stay set in USD)
+    rows = []
+    for prov in PROVIDERS:
+        L = R.lines("C", "high")
+        for env in ENVS:
+            t = total(L, prov, env)
+            bud = max(step, math.ceil(t * (1 + Q("budget_headroom")) / step) * step)
+            rows.append([prov, env, eur(t), eur(bud), ", ".join(eur(bud * a_ / 100) for a_ in alerts)])
+    out["budgets-eur"] = table(["provider", "account", "case C, month 12, EUR", "monthly budget, EUR",
+                                f"alerts at {', '.join(str(a_) for a_ in alerts)} %, EUR"], rows)
 
     # --- JavaScript compression, ESTIMATE
     js_share = Q("js_body_mib_window") * 2**20 / Q("egress_bytes_window")

@@ -60,6 +60,34 @@ profile (8 h at 1000 users and 16 h at 100 users per day):
 | C' = C with only the AKS user pools stopped | 1,339.65 | 1,404.06 | 1,462.57 | AWS |
 <!-- /cost:summary -->
 
+The same totals in EUR, for the reader (USD / 1.0695, the ECB reference rate of 2026-12-24;
+section 2):
+
+<!-- cost:summary-eur -->
+| EUR per month (USD / 1.0695) | AWS | Azure, standby reserved | Azure, standby on-demand |
+|---|---|---|---|
+| **A** on-demand, 24/7 | 1,780.23 | 1,863.87 | 1,863.87 |
+| **B** chosen pricing models, 24/7 | 1,322.92 | 1,411.80 | 1,466.51 |
+| **C** B + test off outside working hours | 1,252.59 | 1,148.78 | 1,203.49 |
+| C' = C with only the AKS user pools stopped | 1,252.59 | 1,312.82 | 1,367.53 |
+<!-- /cost:summary-eur -->
+
+3-year totals of case C and the one-time work, in USD and EUR:
+
+<!-- cost:summary-eur-3y -->
+| total | USD | EUR |
+|---|---|---|
+| AWS, case C, 3 years, without work | 49,508.13 | 46,290.91 |
+| AWS, case C, 3 years, with work | 74,919.45 | 70,050.91 |
+| Azure, standby on-demand, case C, 3 years, without work | 47,465.01 | 44,380.56 |
+| Azure, standby on-demand, case C, 3 years, with work | 72,876.33 | 68,140.56 |
+| Azure, standby reserved, case C, 3 years, without work | 45,300.14 | 42,356.37 |
+| Azure, standby reserved, case C, 3 years, with work | 70,711.46 | 66,116.37 |
+| one-time work, low (117 h) | 6,256.57 | 5,850.00 |
+| one-time work, base (187.2 h) | 10,010.52 | 9,360.00 |
+| one-time work, high (234 h) | 12,513.15 | 11,700.00 |
+<!-- /cost:summary-eur-3y -->
+
 The three cases:
 - **A**: every resource on-demand, 24 hours a day.
 - **B**: the chosen pricing models ([CC] 7.3): the prod minimum nodes and the prod database
@@ -142,6 +170,9 @@ Labels:
 - **NOT CONFIRMED**: an official source was not found (section 11).
 
 Units and rounding:
+- Currency: the official price lists used are in USD, so every calculation is in USD.
+- EUR is shown only for the reader: USD / 1.0695 (ECB reference rate, 2026-12-24).
+- The real bill in EUR changes with the exchange rate. All prices are without VAT.
 - USD, list prices, without VAT. 1 month = 730 hours = 30.4167 days. Both providers use the
   same traffic, storage and node sizes.
 - Storage: 1 GB = 1 GiB (2^30 bytes) on both providers ([CC] 2).
@@ -1038,6 +1069,9 @@ Still NOT CONFIRMED (no official source found):
   hours in the totals). On AWS this is confirmed: the root volumes are deleted with the nodes.
 - Local server: the purchase price is unknown, and the power draw was not measured. The low
   power value (150 W) has no official source (section 13).
+- Exchange rate: the EUR values use one day's rate (1.0695 USD per EUR, 2026-12-24); the real
+  EUR amount changes with the rate. It changes both providers in the same way, so it does not
+  change which one is cheaper.
 
 ---
 
@@ -1263,6 +1297,20 @@ with alerts at 50 %, 80 % and 100 % of the actual cost and at 100 % of the forec
 | Azure | prod | 948.37 | 1,050.00 | 525.00, 840.00, 1,050.00 |
 | Azure | shared | 56.29 | 100.00 | 50.00, 80.00, 100.00 |
 <!-- /cost:budgets -->
+
+The same budgets in EUR (USD / 1.0695; the budgets are set in USD, because the calculation is in
+USD):
+
+<!-- cost:budgets-eur -->
+| provider | account | case C, month 12, EUR | monthly budget, EUR | alerts at 50, 80, 100 %, EUR |
+|---|---|---|---|---|
+| AWS | test | 215.96 | 280.50 | 140.25, 224.40, 280.50 |
+| AWS | prod | 1,037.51 | 1,168.77 | 584.39, 935.02, 1,168.77 |
+| AWS | shared | -0.88 | 46.75 | 23.38, 37.40, 46.75 |
+| Azure | test | 264.11 | 327.26 | 163.63, 261.80, 327.26 |
+| Azure | prod | 886.74 | 981.77 | 490.88, 785.41, 981.77 |
+| Azure | shared | 52.63 | 93.50 | 46.75, 74.80, 93.50 |
+<!-- /cost:budgets-eur -->
 
 - Budgets and alerts are free: AWS Budgets has 2 free action budgets, Microsoft Cost
   Management is "at no additional cost" ([CC] 6.1).

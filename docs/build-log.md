@@ -1780,4 +1780,23 @@ The Cloud Provider Comparison is done.
     mmdc offline (3 diagrams), no TODO, `git status` empty for `app/`,
     `docs/infrastructure-analysis.md` and `docs/cloud-comparison.md`.
 
+- Did (EUR values):
+  - Three new generated tables in `docs/migration-cost.md`: the cases A, B, C and C' in EUR
+    per month (section 1), the 3-year totals of case C and the one-time work in USD and EUR
+    (section 1), and the monthly budgets in EUR (section 14.3).
+  - EUR = USD total / 1.0695, the ECB reference rate of 2026-12-24 that was already in
+    `docs/pricing/other-prices.csv`. No new rate. All calculations stay in USD.
+  - Section 2 explains the currency; section 11 lists the exchange rate as an uncertainty
+    that changes both providers in the same way.
+- Problem:
+  - None. The budgets in EUR are not round numbers, because they are converted from the
+    USD budgets.
+- Fix:
+  - The text says that the budgets are set in USD, because the calculation is in USD.
+- Checks:
+  - `migration-cost.py --check`: 51 of 51 blocks identical, 0 failed checks. The 48 existing
+    blocks and the 3 diagrams are unchanged; only text and the 3 new blocks were added.
+  - `ruff check scripts/`: clean. `git status` empty for `app/`,
+    `docs/infrastructure-analysis.md` and `docs/cloud-comparison.md`.
+
 The Migration Cost Analysis is done.
