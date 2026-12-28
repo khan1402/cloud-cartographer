@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# migration-cost.py - calculates every number of docs/migration-cost.md (Migration Cost Analysis).
+# migration-cost.py - calculates every number of docs/migration-cost.md (Migration Cost Analysis)
+# and the cost tables of docs/risk-management.md (first-month budget, hosted runner minutes).
 #
 # Where it runs: on the laptop (WSL), from the repo root, with Python 3.11 or newer. It uses only
 # the standard library, reads files and writes nothing. No network, no cloud account.
@@ -10,6 +11,8 @@
 #   python3 scripts/migration-cost.py --check docs/migration-cost.md
 #       compares every block between <!-- cost:NAME --> and <!-- /cost:NAME --> in the document
 #       with a fresh calculation; exit code 1 on any difference or failed check.
+#   python3 scripts/migration-cost.py --check docs/migration-cost.md docs/risk-management.md
+#       checks both documents; each one must hold exactly its own blocks (RM_BLOCKS below).
 #
 # Inputs (read only):
 #   docs/pricing/aws-prices.csv, azure-prices.csv, gitlab-prices.csv, other-prices.csv
@@ -24,6 +27,7 @@
 
 import argparse
 import csv
+import os
 import math
 import re
 import sys
@@ -32,6 +36,8 @@ import tomllib
 PRICE_FILES = ("docs/pricing/aws-prices.csv", "docs/pricing/azure-prices.csv",
                "docs/pricing/gitlab-prices.csv", "docs/pricing/other-prices.csv")
 QFILE = "docs/pricing/quantities.toml"
+# Blocks that belong to docs/risk-management.md; all other blocks belong to docs/migration-cost.md.
+RM_BLOCKS = {"budgets-first-month", "runner-minutes"}
 LABELS = {"MEASURED", "ESTIMATE", "ASSUMPTION", "CALCULATED", "PRICE"}
 A, Z = "AWS", "Azure"
 PROVIDERS = (A, Z)                       # AWS is always first
@@ -932,19 +938,19 @@ def blocks(R):
         return P.p(Z, "Virtual Machines", f"{t} Linux", "Consumption") if kind == "od" else P.p(Z, "Virtual Machines", f"{t} Linux spot", "Consumption")
     test_on = Q("on_hours_per_day") * Q("working_days")
     rows = [
-        ["[CC] 13.1 AWS test endpoints in a second zone", money(Q("endpoints") * P.p(A, "VPC", "interface endpoint hour (per zone)") * H), "-", "if needed"],
-        ["[CC] 13.2 AKS test system pool on spot (not allowed)", "-", money(-2 * (vm(Z, "D4als_v6") - vm(Z, "D4als_v6", "spot")) * test_on), "case C hours"],
-        ["[CC] 13.3 tools on general-purpose types (prod)", money(2 * (vm(A, "m6i.large") - vm(A, "c6i.large")) * H),
+        ["[CC] 13, point 1: AWS test endpoints in a second zone", money(Q("endpoints") * P.p(A, "VPC", "interface endpoint hour (per zone)") * H), "-", "if needed"],
+        ["[CC] 13, point 2: AKS test system pool on spot (not allowed)", "-", money(-2 * (vm(Z, "D4als_v6") - vm(Z, "D4als_v6", "spot")) * test_on), "case C hours"],
+        ["[CC] 13, point 3: tools on general-purpose types (prod)", money(2 * (vm(A, "m6i.large") - vm(A, "c6i.large")) * H),
          money(2 * (vm(Z, "D2as_v6") - vm(Z, "D2als_v6")) * H), "on-demand"],
-        ["[CC] 13.4 Azure test database on Burstable B1MS, if it can be created", "-",
+        ["[CC] 13, point 4: Azure test database on Burstable B1MS, if it can be created", "-",
          money((P.p(Z, "PostgreSQL Flexible Server", "Burstable B1MS (listed, not offered in Sweden Central)") - P.p(Z, "PostgreSQL Flexible Server", "General Purpose Ddsv5 2 vCore")) * test_on),
          "case C hours"],
-        ["[CC] 13.5 Azure: 3 zonal NAT gateways instead of 1 (prod)", "-", money(2 * (P.p(Z, "NAT Gateway", "Standard gateway hour") + P.p(Z, "Public IP", "Standard IPv4 static")) * H), "with their IPs"],
-        ["[CC] 13.6 no Premium SSD v2: volumes on Premium SSD tiers (prod + test)", "-",
+        ["[CC] 13, point 5: Azure: 3 zonal NAT gateways instead of 1 (prod)", "-", money(2 * (P.p(Z, "NAT Gateway", "Standard gateway hour") + P.p(Z, "Public IP", "Standard IPv4 static")) * H), "with their IPs"],
+        ["[CC] 13, point 6: no Premium SSD v2: volumes on Premium SSD tiers (prod + test)", "-",
          money(P.p(Z, "Managed Disks", "Premium SSD P6 (64 GiB) LRS") + P.p(Z, "Managed Disks", "Premium SSD P3 (16 GiB) LRS") + P.p(Z, "Managed Disks", "Premium SSD P1 (4 GiB) LRS")
                + P.p(Z, "Managed Disks", "Premium SSD P4 (32 GiB) LRS") + P.p(Z, "Managed Disks", "Premium SSD P2 (8 GiB) LRS") + P.p(Z, "Managed Disks", "Premium SSD P1 (4 GiB) LRS")
                - (Q("volumes_prod_gib") + Q("volumes_test_gib")) * H * P.p(Z, "Managed Disks", "Premium SSD v2 capacity")), "35 GiB pays 64 GiB"],
-        ["[CC] 13.9 AKS prod on the Free tier (no SLA)", "-", money(-P.p(Z, "AKS", "Standard tier (Uptime SLA)") * H), "not recommended"],
+        ["[CC] 13, point 9: AKS prod on the Free tier (no SLA)", "-", money(-P.p(Z, "AKS", "Standard tier (Uptime SLA)") * H), "not recommended"],
         ["[CC] 14 NAT StandardV2 price 10 % above Standard, per environment", "-", money(0.1 * P.p(Z, "NAT Gateway", "Standard gateway hour") * H), "unknown price"],
         ["[CC] 14 StandardV2 public IP at 0.005 per hour more, per IP", "-", money(0.005 * H), "unknown price"],
         ["[CC] 14 meter FreeTierInfrastructureCost charged for the test cluster", "-",
@@ -1113,6 +1119,42 @@ def blocks(R):
             if r["provider"] == prov and r["price_type"] == "page" and any(k in r["item"] or k in f'{r["service"]}: {r["item"]}' for k in rules):
                 rows.append([prov, f'{r["service"]}: {r["item"]}', f'"{r["match"]}"', r["source_url"]])
     out["rules"] = table(["provider", "billing rule used", "quote on the official page", "source"], rows)
+
+    # Blocks of docs/risk-management.md come last, so the sources table above lists only the
+    # price rows of docs/migration-cost.md.
+    step, alerts = Q("budget_round_usd"), Q("budget_alerts")
+    # --- first month: reservations are bought after 1 month of data, so prod runs on-demand
+    # in month 1 (this document calculates case C with reservations from month 1)
+    first = M.build(prod_res=False, test_spot=True, test_off=True, month=1, standby="high")
+    res1 = M.build(prod_res=True, test_spot=True, test_off=True, month=1, standby="high")
+    rows = []
+    for prov in PROVIDERS:
+        t_od, t_res = total(first, prov, "prod"), total(res1, prov, "prod")
+        bud1 = max(step, math.ceil(t_od * (1 + Q("budget_headroom")) / step) * step)
+        bud12 = max(step, math.ceil(total(R.lines("C", "high"), prov, "prod") * (1 + Q("budget_headroom")) / step) * step)
+        rows.append([prov, money(t_od), money(t_res), money(t_od - t_res), money(bud1), money(bud12),
+                     ", ".join(money(bud1 * a_ / 100) for a_ in alerts)])
+    out["budgets-first-month"] = table(["provider", "prod month 1, on-demand", "prod month 1, reserved", "difference",
+                                        "first-month prod budget", "normal prod budget (from month 2)",
+                                        f"first-month alerts at {', '.join(str(a_) for a_ in alerts)} %"], rows)
+
+    # --- GitLab hosted runner minutes of the test start and stop jobs (case C)
+    jobs = [("start job (working days)", Q("working_days"), Q("runner_start_min")),
+            ("check job 40 minutes after the start (working days)", Q("working_days"), Q("runner_check_min")),
+            ("stop job (every day, also weekends and holidays)", M.days, Q("runner_stop_min")),
+            ("retries of failed starts", Q("failed_starts_per_month") * Q("retries_per_failed_start"), Q("runner_start_min"))]
+    rows, tot_min = [], 0.0
+    for name, runs, mins in jobs:
+        tot_min += runs * mins
+        rows.append([name, num(round(runs, 2)), num(mins), num(round(runs * mins, 2))])
+    free_min = 400
+    P.p("GitLab", "GitLab.com", "Free tier", "page")
+    extra = P.p("GitLab", "GitLab.com", "extra compute minutes", "page")
+    rows.append(["**sum per month**", "", "", f"**{num(round(tot_min, 2))}**"])
+    rows.append([f"cost: max(0, {num(round(tot_min, 2))} - {free_min} free) / 1000 x {money(extra)}", "", "",
+                 money(max(0, tot_min - free_min) / 1000 * extra)])
+    out["runner-minutes"] = table(["hosted runner job (cost factor 1)", "runs per month", "minutes per run", "minutes per month"], rows)
+
     return out
 
 
@@ -1192,7 +1234,8 @@ def render(out):
 
 def main():
     ap = argparse.ArgumentParser(description="Migration Cost Analysis calculations")
-    ap.add_argument("--check", metavar="DOC", help="compare the cost blocks in DOC with a fresh calculation")
+    ap.add_argument("--check", metavar="DOC", nargs="+",
+                    help="compare the cost blocks in each DOC with a fresh calculation (each document holds its own blocks)")
     ap.add_argument("--block", help="print only this block")
     args = ap.parse_args()
     R = Report(Prices(PRICE_FILES), Quantities(QFILE))
@@ -1201,21 +1244,26 @@ def main():
     for e in errors:
         print("CHECK FAILED:", e, file=sys.stderr)
     if args.check:
-        doc = open(args.check).read()
-        found = dict(re.findall(r"<!-- cost:([a-z0-9-]+) -->\n(.*?)\n<!-- /cost:\1 -->", doc, re.S))
         bad = 0
-        for k, v in out.items():
-            if k not in found:
-                print(f"MISSING  {k}")
-                bad += 1
-            elif found[k] != v:
-                print(f"DIFFERENT {k}")
-                bad += 1
-        for k in found:
-            if k not in out:
-                print(f"UNKNOWN  {k}")
-                bad += 1
-        print(f"{len(out)} blocks, {len(out) - bad} identical; {len(errors)} failed checks")
+        for path in args.check:
+            doc = open(path).read()
+            found = dict(re.findall(r"<!-- cost:([a-z0-9-]+) -->\n(.*?)\n<!-- /cost:\1 -->", doc, re.S))
+            own = RM_BLOCKS if os.path.basename(path) == "risk-management.md" else set(out) - RM_BLOCKS
+            n_bad = 0
+            for k in sorted(own, key=list(out).index):
+                if k not in found:
+                    print(f"MISSING  {path}: {k}")
+                    n_bad += 1
+                elif found[k] != out[k]:
+                    print(f"DIFFERENT {path}: {k}")
+                    n_bad += 1
+            for k in found:
+                if k not in own:
+                    print(f"UNKNOWN  {path}: {k}")
+                    n_bad += 1
+            print(f"{path}: {len(own)} blocks, {len(own) - n_bad} identical")
+            bad += n_bad
+        print(f"{len(errors)} failed checks")
         return 1 if bad or errors else 0
     if args.block:
         print(out[args.block])

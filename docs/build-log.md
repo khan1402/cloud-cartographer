@@ -1800,3 +1800,131 @@ The Cloud Provider Comparison is done.
     `docs/infrastructure-analysis.md` and `docs/cloud-comparison.md`.
 
 The Migration Cost Analysis is done.
+
+## Risk Assessment & Management Plan
+
+- Did:
+  - `docs/risk-management.md`: risk register with 21 risks (likelihood x impact, prevention,
+    reaction, sign and role for each), budgets and alerts with the implementation for both
+    providers, reservations in the cost data, monitoring and cost tracking, Grafana Alerting
+    for the cloud design, free tier, tagging, cleanup of images, disks, IPs and snapshots, the
+    test schedule with start and stop order, right-sizing, scaling criteria, 14 cloud tests
+    with pass values, migration steps with go / no-go points, cutover and rollback, security
+    risks compared with on-premises.
+  - `scripts/migration-cost.py` makes two new blocks for this plan: the first-month prod
+    budget and the hosted runner minutes. `--check` takes several documents; each document
+    holds its own blocks.
+  - `docs/pricing/quantities.toml`: 5 new ASSUMPTIONS for the runner jobs (minutes per start,
+    check and stop job, failed starts per month, retries per failed start).
+  - `docs/migration-cost.md`: the uncertainty rows now point to "[CC] 13, point N" (the
+    old "[CC] 13.N" did not exist as sections), and 8.3 says that the schedule jobs log in
+    with a short-lived OIDC token, with a pointer to this plan for the minutes.
+- Problem:
+  - [MC] calculates case C with the reservations from month 1, but they are bought after 1
+    month of data, so the first prod month costs 315.72 (AWS) or 322.62 (Azure) more than
+    the normal prod budget allows.
+  - [MC] 8.3 counts 44 hosted runner minutes; with a daily stop job, a check job and retries
+    there are more.
+  - The new budget block first used the GitLab price rows inside the [MC] sources block, so
+    an [MC] block changed.
+  - Azure budgets use actual cost, not amortized cost; an upfront reservation would trigger
+    the monthly budget in the month of purchase.
+  - An ECR lifecycle policy cannot read the prod values file and ECR has no image lock; ACR
+    retention and `acr purge` are in preview.
+  - A stopped AKS cluster cannot list its PersistentVolumes, so a disk cleanup could delete
+    the volumes of stopped test.
+  - The local setup uses nip.io in a home network, so public DNS cannot point back to it for
+    a rollback.
+  - No official list page of the Finnish public holidays was found. Not found on the official
+    pages either: whether AWS reservation sharing is on by default and the price of Cost
+    Anomaly Detection monitors.
+- Fix:
+  - A generated first-month prod budget (1,600 AWS, 1,400 Azure, same rule as [MC] 14.3); the
+    normal budget from month 2.
+  - A generated runner table: 156.83 minutes per month, still inside the 400 free minutes,
+    cost 0.
+  - The two new blocks are made after all [MC] blocks, so the [MC] blocks stay identical.
+  - Azure reservations paid monthly; amortized cost read in Cost Analysis. AWS prod budget with
+    `UseAmortized`.
+  - A `prod-<commit>` tag at promotion with a priority 1 ECR rule; on Azure a weekly job with
+    generally available CLI commands and an image lock on prod tags.
+  - The disk report skips every disk of a stopped cluster and makes a snapshot before a
+    manual delete.
+  - Rollback described as fix forward and restore, with a write stop before the final
+    `pg_dump` and the steps to copy new accounts back if a public rollback path is built.
+  - The holiday file is filled manually every December; the facts not found are marked NOT
+    CONFIRMED.
+- Checks:
+  - `migration-cost.py --check docs/migration-cost.md docs/risk-management.md`: 51 of 51 and
+    2 of 2 blocks identical, 0 failed checks. `ruff check scripts/`: clean.
+  - Every quote of an official page in the plan was compared with the page text by a script
+    (2026-12-28); three quotes were corrected to the exact wording and page.
+  - Mermaid render with mmdc offline (3 diagrams); link check; no TODO; `git status` empty for
+    `app/`, `docs/infrastructure-analysis.md` and `docs/cloud-comparison.md`.
+
+- Did (review fixes):
+  - Wrong test ids corrected (R02 and section 5.3 point to T14, the cost check; R15 to T13,
+    the security test). A script printed every T01 to T14 and R01 to R21 reference next to the
+    title of the test or risk; the list was read and no other reference was wrong.
+  - The summary names the highest risks as in the register: R03 (16), R10 (12) and the four
+    risks with score 10 (R05, R13, R15, R16); R01 (9) as the risk that decides the provider.
+  - Section 5.2: a No Upfront reservation is a recurring monthly RI fee, added on the day of
+    purchase and on the first day of each billing period (AWS Data Exports page, read on
+    2026-12-28). In an actual or unblended view the fees of prod, 623.06 USD (49.8 % of the
+    budget), are on day 1, so an early 50 % alert is normal. The same for the Azure monthly
+    payment: 457.75 USD (43.6 %) on the anniversary date.
+  - Section 8.1: `buildcache` is overwritten by the pipeline, so it cannot be immutable. ECR
+    has the mode `IMMUTABLE_WITH_EXCLUSION` with a wildcard filter, so only `buildcache` stays
+    mutable; a separate cache repository is the fallback. ACR tags are mutable by default:
+    release tags are locked with `--write-enabled false`, `buildcache` is not; the cleanup
+    unlocks a tag before it deletes it.
+  - Section 8.3: the jobs read the state first (RDS `available` / `stopped`, AKS `powerState`
+    `Running` / `Stopped`, Azure PostgreSQL `Ready` / `Stopped`) and send a stop or start
+    only when it is needed.
+  - Section 8.4: what is lost and what stays when the AKS test cluster is made again.
+  - Private review answers: the reason for the larger Azure saving from the test stop, and
+    the note that 50.3 % is measured use, not requests (AKS pods wait for a new node).
+- Problem:
+  - The first text said that unblended cost shows the No Upfront fee every hour, and that
+    a second stop of a stopped server does nothing. Neither was taken from an official page.
+  - The same ECR page also still says "Tag immutability affects all tags".
+- Fix:
+  - Both texts were replaced with the official billing rule and a state check.
+  - The plan names the separate cache repository as the fallback, in case the exclusion mode is
+    refused.
+  - The two fee sums were checked with a script: 623.06 and 457.75.
+
+The Risk Assessment & Management Plan is done.
+
+## README and review preparation
+
+- Did:
+  - `README.md`: goal, result in short (case C: AWS 1,339.65, Azure 1,287.13 USD per month;
+    Azure recommended, AWS if the full AKS stop fails), links to the four documents,
+    repository structure, a reviewer path to run the application, the load test and the cost
+    calculation again, limits, and a table of all 47 review criteria with document and
+    section.
+  - Reviewer path: an own minikube profile `cloud-cartographer-review` and an own kubeconfig
+    file `~/.kube/cloud-cartographer-review` in every command, so no other cluster is touched;
+    minikube v1.39.0, Kubernetes v1.37.0, kubectl v1.37.4, Helm v4.3.3; images built from
+    `app/` inside the cluster; the Ingress reached through a port forward; a cleanup command.
+- Problem:
+  - The chart pulls from the private GitLab registry with a pull secret, and the fixed host
+    is a home network address.
+  - `scripts/install-monitoring.sh` and `scripts/install-argocd.sh` call ssh for the VM's disk
+    space and use fixed `*.192.168.0.122.nip.io` names.
+  - `scripts/setup-cluster.sh` installs the newest tools and does not pin Kubernetes.
+  - The laptop's WSL has no Docker Engine, so the path could not be run.
+- Fix:
+  - Helm overrides for the local images, `imagePullSecrets=null` and the host
+    `app.127.0.0.1.nip.io` (checked offline with `helm template` and `kubeconform -strict`).
+  - The README says what each script needs: `create-secrets.sh` only kubectl; the ssh call of
+    `install-monitoring.sh` only prints a WARNING; the UIs are opened with port forwards.
+    ArgoCD and the pipeline are left out of the path, because they need the GitLab project.
+  - `setup-cluster.sh` is left as it is; the README pins the versions in the reviewer path
+    and names the gap under "Limits".
+  - Every reviewer command is marked NOT TESTED until it has been run.
+- Checks:
+  - All 47 criteria have a row; every referenced section exists (script). Links checked;
+    no TODO; `git status` empty for `app/`, `docs/infrastructure-analysis.md` and
+    `docs/cloud-comparison.md`.

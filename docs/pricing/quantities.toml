@@ -125,6 +125,11 @@ hosted_minutes_start_stop = { value = 44, label = "ASSUMPTION", source = "[CC] 1
 [case_c]
 on_hours_per_day = { value = 10, label = "ASSUMPTION", source = "design decision", note = "working hours of the test environment" }
 working_days = { value = 22, label = "ASSUMPTION", source = "design decision", note = "working days per month" }
+runner_start_min = { value = 2, label = "ASSUMPTION", source = "Risk Assessment & Management Plan, section 8", note = "start commands with --no-wait, so the job does not wait for the cluster" }
+runner_check_min = { value = 2, label = "ASSUMPTION", source = "Risk Assessment & Management Plan, section 8", note = "reads the power state of cluster and database" }
+runner_stop_min = { value = 2, label = "ASSUMPTION", source = "Risk Assessment & Management Plan, section 8", note = "time in the resource group queue is not job duration" }
+failed_starts_per_month = { value = 2, label = "ASSUMPTION", source = "Risk Assessment & Management Plan, section 8", note = "a high value: Microsoft does not guarantee the start when capacity is short" }
+retries_per_failed_start = { value = 2, label = "ASSUMPTION", source = "Risk Assessment & Management Plan, section 8" }
 
 # ---------------------------------------------------------------- work, rate and currency
 [work]

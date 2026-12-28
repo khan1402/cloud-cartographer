@@ -863,8 +863,9 @@ Consequences:
 - Test traffic and logs follow the 22 working days: x 22 / 30.4167.
 - The start and stop jobs run as a scheduled GitLab pipeline on GitLab hosted runners
   (the own runner is off at night): 2 jobs x 1 minute x 22 days = 44 minutes, inside the 400
-  free minutes ([CC] 11.2), so 0. The jobs need cloud credentials in GitLab (Risk Assessment &
-  Management Plan).
+  free minutes ([CC] 11.2), so 0. The jobs log in to the cloud with a short-lived OIDC token
+  from GitLab, so no cloud key is stored. The Risk Assessment & Management Plan (section 8)
+  recounts the minutes with the weekend and holiday stops and retries: still inside the 400.
 
 ---
 
@@ -1034,13 +1035,13 @@ Effect of the open points of [CC] 13 and [CC] 14 on the monthly total (case C):
 <!-- cost:uncertainty -->
 | item | AWS per month | Azure per month | note |
 |---|---|---|---|
-| [CC] 13.1 AWS test endpoints in a second zone | 23.00 | - | if needed |
-| [CC] 13.2 AKS test system pool on spot (not allowed) | - | -61.69 | case C hours |
-| [CC] 13.3 tools on general-purpose types (prod) | 16.06 | 16.06 | on-demand |
-| [CC] 13.4 Azure test database on Burstable B1MS, if it can be created | - | -36.76 | case C hours |
-| [CC] 13.5 Azure: 3 zonal NAT gateways instead of 1 (prod) | - | 73.00 | with their IPs |
-| [CC] 13.6 no Premium SSD v2: volumes on Premium SSD tiers (prod + test) | - | 16.69 | 35 GiB pays 64 GiB |
-| [CC] 13.9 AKS prod on the Free tier (no SLA) | - | -73.00 | not recommended |
+| [CC] 13, point 1: AWS test endpoints in a second zone | 23.00 | - | if needed |
+| [CC] 13, point 2: AKS test system pool on spot (not allowed) | - | -61.69 | case C hours |
+| [CC] 13, point 3: tools on general-purpose types (prod) | 16.06 | 16.06 | on-demand |
+| [CC] 13, point 4: Azure test database on Burstable B1MS, if it can be created | - | -36.76 | case C hours |
+| [CC] 13, point 5: Azure: 3 zonal NAT gateways instead of 1 (prod) | - | 73.00 | with their IPs |
+| [CC] 13, point 6: no Premium SSD v2: volumes on Premium SSD tiers (prod + test) | - | 16.69 | 35 GiB pays 64 GiB |
+| [CC] 13, point 9: AKS prod on the Free tier (no SLA) | - | -73.00 | not recommended |
 | [CC] 14 NAT StandardV2 price 10 % above Standard, per environment | - | 3.28 | unknown price |
 | [CC] 14 StandardV2 public IP at 0.005 per hour more, per IP | - | 3.65 | unknown price |
 | [CC] 14 meter FreeTierInfrastructureCost charged for the test cluster | - | 36.50 | meaning unknown |
