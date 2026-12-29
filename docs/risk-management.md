@@ -25,7 +25,7 @@ Short names of the other documents:
 
 1. Summary
 2. Scope, labels, roles and sources
-3. Task sentences and review criteria answered here
+3. Task sentences answered here
 4. Risk register
 5. Cost management controls
 6. Free tier maximization
@@ -37,7 +37,6 @@ Short names of the other documents:
 12. Migration steps, go / no-go, cutover and rollback
 13. Security risks compared with on-premises, and their controls
 14. Official sources
-15. Review criteria and sections
 
 ---
 
@@ -92,9 +91,9 @@ Cloud features are taken from the official pages in section 14, read on 2026-12-
 
 ---
 
-## 3. Task sentences and review criteria answered here
+## 3. Task sentences answered here
 
-| task sentence or review criterion | section |
+| task sentence | section |
 |---|---|
 | Brief: "operational disruptions, performance degradations, cost overruns, security vulnerabilities, and compliance violations" | 4 |
 | Deliverable: Cost management controls | 5 |
@@ -109,16 +108,6 @@ Cloud features are taken from the official pages in section 14, read on 2026-12-
 | Brief: "Tag all resources from the start to track ownership and purpose." | 7 |
 | Brief: "Monitor resource usage and costs through cloud provider tools." | 5.3 |
 | Brief: "Test thoroughly in the cloud environment as services often behave differently than in local setups." | 11 |
-| Risk Assessment & Management Plan exists | this document |
-| Resource optimization strategy demonstrates free tier maximization | 6 |
-| Documentation includes billing alert and budget implementation details | 5.1, 5.2 |
-| Resource monitoring and cost tracking strategy defined | 5.3, 5.4 |
-| Student can explain their approach to cost control mechanisms for cloud resources | 5, 7, 8, 9 |
-| Student demonstrates understanding of resource optimization impact on costs | 9 ([MC] 14) |
-| Automated cleanup policies specified | 8.1, 8.2 |
-| Testing methodology for cloud environment specified | 11 |
-| Resource scaling criteria established | 10 |
-| Student can identify and explain potential security challenges in cloud migration compared to on-premises infrastructure | 13 |
 
 ---
 
@@ -948,22 +937,3 @@ GitLab, Grafana and the EU:
 - Grafana Alerting: https://grafana.com/docs/grafana/latest/alerting/
 - GDPR: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679
 - Almanac Office (flag days): https://almanakka.helsinki.fi/en/en/flag-days-and-holidays/flag-days-in-2027
-
----
-
-## 15. Review criteria and sections
-
-| review criterion | section |
-|---|---|
-| Risk Assessment & Management Plan exists | this document |
-| Documentation includes billing alert and budget implementation details | 5.1, 5.2 |
-| Resource monitoring and cost tracking strategy defined | 5.3, 5.4 |
-| Student can explain their approach to cost control mechanisms for cloud resources | 5, 7, 8, 9 |
-| Resource optimization strategy demonstrates free tier maximization | 6 |
-| Student demonstrates understanding of resource optimization impact on costs | 9 |
-| Automated cleanup policies specified | 8.1, 8.2 |
-| Testing methodology for cloud environment specified | 11 |
-| Resource scaling criteria established | 10 |
-| Student can identify and explain potential security challenges in cloud migration compared to on-premises infrastructure | 13 |
-| Brief: risk mitigation, tagging, cost management, resource optimization | 4, 7, 5, 9 |
-| Quality: depth of migration planning and execution strategy | 11, 12 |

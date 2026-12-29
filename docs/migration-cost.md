@@ -42,7 +42,6 @@ per month on **Amazon Web Services** (EKS, Europe (Stockholm), `eu-north-1`) and
 15. Benefits and drawbacks of full cloud implementation, and the cost of HA
 16. Recommendation
 17. Official sources
-18. Review criteria and sections
 
 ---
 
@@ -1598,31 +1597,3 @@ Other official pages read on 2026-12-28:
 - Kubernetes Deployment (rolling update defaults): https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
 - Traefik compress middleware: https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/compress/
 - Dell PowerEdge R720 Getting Started Guide: https://dl.dell.com/manuals/all-products/esuprt_ser_stor_net/esuprt_poweredge/poweredge-r720_setup%20guide_en-us.pdf
-
----
-
-## 18. Review criteria and sections
-
-| review criterion or brief item | section |
-|---|---|
-| Migration Cost Analysis exists | this document |
-| Full cloud implementation monthly cost estimate provided for both cloud providers | 1, 3, 4 |
-| Costs broken down by major components (compute, storage, network) | 5 |
-| Data transfer costs calculated based on documented traffic patterns | 6 |
-| All pricing calculations reference official cloud provider documentation | 2, 3, 17, `docs/pricing/` |
-| Document includes break down of potential hidden costs (e.g., scaling, API calls, backup, etc) | 7, 10 |
-| Resource optimization strategy demonstrates free tier maximization | 14.1 |
-| Resource scaling criteria established | 7, 9 |
-| Student demonstrates understanding of cloud cost structures by explaining the differences between CapEx vs OpEx in cloud computing context | 13 |
-| Student can explain the benefits and drawbacks of full cloud implementation | 15 |
-| Student can explain the benefits and drawbacks of High Availability (HA) | 15 |
-| Student can explain trade-offs between different pricing models for their use case | 8.1 |
-| Student demonstrates understanding of resource optimization impact on costs | 14 |
-| Student can explain their approach to cost control mechanisms for cloud resources | 8.3, 14 (controls in the Risk Assessment & Management Plan) |
-| Documentation includes billing alert and budget implementation details | 14.3 (setup in the Risk Assessment & Management Plan) |
-| Brief: monthly cost estimate, breakdown by compute, storage, network | 3, 4, 5 |
-| Brief: data transfer between services; storage beyond base allocation (backups, log accumulation) | 6, 9, 10 |
-| Brief: shut down non-critical resources outside working hours; spot for development | 8.3, 14 |
-| Brief: GitLab CI costs (free tier, compute minutes) | 2, 8.3 |
-| Quality: depth of migration planning and execution strategy | 8.3, 12, 16 |
-| Quality: cloud pricing navigation and interpretation of pricing documentation | 2, 8, 10, 17 |

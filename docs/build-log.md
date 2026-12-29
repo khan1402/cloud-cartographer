@@ -1435,7 +1435,7 @@ The load test is done.
 - `docs/infrastructure-analysis.md`: method, resource use per component (idle, 100, 500
   and 1000 users, CI jobs), storage and database, bottlenecks, dependency map, data flow
   map, security mapping, target specification for test, prod and shared, sizing and
-  scaling criteria, limits, and a table review criterion -> section.
+  scaling criteria and limits.
 - Only source for the load values: run `loadtest-20261227T191339Z-run`. The trial and
   run `loadtest-20261227T175636Z-run` are not used.
 - `docs/measurements/prometheus-series-20261228T103053Z.txt`: series per job, per node and
