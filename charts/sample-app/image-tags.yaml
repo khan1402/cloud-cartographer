@@ -6,7 +6,7 @@
 # otherwise be read by YAML as a number.
 backend:
   image:
-    tag: "faa9bf4b"
+    tag: "d5915bc2"
 frontend:
   image:
-    tag: "faa9bf4b"
+    tag: "d5915bc2"
