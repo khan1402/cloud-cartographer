@@ -1902,8 +1902,7 @@ The Risk Assessment & Management Plan is done.
   - `README.md`: goal, result in short (case C: AWS 1,339.65, Azure 1,287.13 USD per month;
     Azure recommended, AWS if the full AKS stop fails), links to the four documents,
     repository structure, a reviewer path to run the application, the load test and the cost
-    calculation again, limits, and a table of all 47 review criteria with document and
-    section.
+    calculation again, and the limits.
   - Reviewer path: an own minikube profile `cloud-cartographer-review` and an own kubeconfig
     file `~/.kube/cloud-cartographer-review` in every command, so no other cluster is touched;
     minikube v1.39.0, Kubernetes v1.37.0, kubectl v1.37.4, Helm v4.3.3; images built from
@@ -1925,6 +1924,5 @@ The Risk Assessment & Management Plan is done.
     and names the gap under "Limits".
   - Every reviewer command is marked NOT TESTED until it has been run.
 - Checks:
-  - All 47 criteria have a row; every referenced section exists (script). Links checked;
-    no TODO; `git status` empty for `app/`, `docs/infrastructure-analysis.md` and
+  - Links checked; no TODO; `git status` empty for `app/`, `docs/infrastructure-analysis.md` and
     `docs/cloud-comparison.md`.

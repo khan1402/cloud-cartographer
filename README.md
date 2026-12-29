@@ -2,7 +2,7 @@
 README.md - entry point of the Cloud Cartographer repository.
 What: the goal, the result, the four documents, the repository structure, how to run the
 Sample application locally as a reviewer, how to repeat the load test and the cost
-calculation, the limits, and where each review criterion is answered.
+calculation, and the limits.
 Read it in GitLab, Gitea or GitHub. Commands run from the repository root.
 -->
 
@@ -177,16 +177,6 @@ rm -f $HOME/.kube/cloud-cartographer-review
 
 This deletes only the review profile and its kubeconfig file.
 
-### Where to test this path without changing the project's cluster
-
-The project's cluster runs in its own VM and is never used by this path. Docker is needed on
-the machine that runs minikube. Options:
-- Docker Engine inside WSL (Ubuntu), installed from the official Docker page for Ubuntu.
-  Docker Desktop's WSL page says to uninstall Docker Engine from WSL before Docker Desktop is
-  used, so only one of the two is used.
-- Docker Desktop with WSL integration.
-- another machine or a temporary VM with Docker Engine.
-
 ## Repeat the load test
 
 The measured runs used `scripts/loadtest-vm.sh` and `scripts/run-loadtest.sh` on the
@@ -243,58 +233,3 @@ python3 scripts/check-prices.py
   image's `.env`, no `/metrics` endpoint in the backend.
 - `scripts/setup-cluster.sh` installs the newest kubectl, minikube and Helm and does not pin
   the Kubernetes version; it is for the project's VM. The reviewer path above pins all four.
-
-## Review criteria and sections
-
-Short names: [IA] Infrastructure Analysis Report, [CC] Cloud Provider Comparison, [MC]
-Migration Cost Analysis, [RM] Risk Assessment & Management Plan.
-
-| # | review criterion | document and section |
-|---|---|---|
-| 1 | Infrastructure Analysis Report exists | [IA] |
-| 2 | Cloud Provider Comparison Document exists | [CC] |
-| 3 | Migration Cost Analysis exists | [MC] |
-| 4 | Risk Assessment & Management Plan exists | [RM] |
-| 5 | Student can explain the key differences between cloud deployment models (IaaS, PaaS, SaaS) and identify which model best suits different infrastructure components | [IA] 10.10 |
-| 6 | Student demonstrates understanding of cloud cost structures by explaining the differences between CapEx vs OpEx in cloud computing context | [MC] 13 |
-| 7 | Student can identify and explain potential security challenges in cloud migration compared to on-premises infrastructure | [IA] 9.5, 7.11; [RM] 13 |
-| 8 | Resource utilization metrics include peak and average CPU & RAM usage for each infrastructure component | [IA] 4.1, 4.2, 4.4, 4.5 |
-| 9 | Network traffic volumes are documented for both internal and external communications | [IA] 4.3, 8.1, 8.2 |
-| 10 | Student can explain their approach on metric collections | [IA] 3 |
-| 11 | Dependency map clearly shows all service connections and data flow directions between infrastructure components | [IA] 7.1 to 7.10, 8.1 |
-| 12 | Network traffic volumes are documented for key operations (CI/CD pipeline, deployments) | [IA] 8.3 |
-| 13 | Report documents required cloud security mechanisms | [IA] 9.1 to 9.4 |
-| 14 | Student can explain different cloud security mechanisms | [IA] 9 |
-| 15 | Document lists detailed specifications for all servers, including compute, storage, and network resources | [IA] 10.2 to 10.7 |
-| 16 | Kubernetes infrastructure requirements are properly documented, including runtime, network and storage specifications | [IA] 10.4, 10.5, 10.7 |
-| 17 | Student can explain their infrastructure sizing decisions and potential scaling requirements | [IA] 11.1 to 11.5 |
-| 18 | Cloud Provider Comparison Document compares 2 out of 3 major cloud providers (AWS, GCP, Azure) | [CC] 1 |
-| 19 | Student can explain the reasoning behind choosing those 2 specific providers | [CC] 1 |
-| 20 | Each infrastructure component is mapped to equivalent services for both cloud providers | [CC] 3.1, 3.2, 5 |
-| 21 | Network services mapping includes load balancing solutions | [CC] 3.1, 4.6, 8.3, 8.5, 9 |
-| 22 | Document lists free tier limitations and duration for both providers | [CC] 6.1, 6.2 |
-| 23 | Analysis includes which components can operate within free tier limits based on current usage | [CC] 6.3 |
-| 24 | On-demand vs reserved vs spot pricing comparison provided for compute resources | [CC] 7.1, 7.2; [MC] 8.1 |
-| 25 | Student can explain trade-offs between different pricing models for their use case | [CC] 7.3; [MC] 8.1 |
-| 26 | Document identifies all supplementary costs including data transfer, storage beyond base allocation, and operational costs | [CC] 8, 10, 11 |
-| 27 | All pricing calculations reference official cloud provider documentation | [CC] 2, 15; [MC] 2, 3, 17; `docs/pricing/` |
-| 28 | Full cloud implementation monthly cost estimate provided for both cloud providers | [MC] 1, 3, 4 |
-| 29 | Costs broken down by major components (compute, storage, network) | [MC] 5 |
-| 30 | Data transfer costs calculated based on documented traffic patterns | [MC] 6 |
-| 31 | Student can explain the benefits and drawbacks of full cloud implementation | [MC] 15 |
-| 32 | Resource optimization strategy demonstrates free tier maximization | [CC] 6.4; [MC] 14.1; [RM] 6 |
-| 33 | Document includes break down of potential hidden costs (e.g., scaling, API calls, backup, etc) | [CC] 10; [MC] 7, 10 |
-| 34 | Documentation includes billing alert and budget implementation details | [MC] 14.3; [RM] 5.1, 5.2 |
-| 35 | Resource monitoring and cost tracking strategy defined | [RM] 5.3, 5.4 |
-| 36 | Student can explain their approach to cost control mechanisms for cloud resources | [MC] 8.3, 14; [RM] 5, 7, 8, 9 |
-| 37 | Student demonstrates understanding of resource optimization impact on costs | [MC] 14; [RM] 9 |
-| 38 | Automated cleanup policies specified | [RM] 8.1, 8.2 |
-| 39 | Testing methodology for cloud environment specified | [RM] 11 |
-| 40 | Resource scaling criteria established | [IA] 11.6; [MC] 7, 9; [RM] 10 |
-| 41 | Student can explain the benefits and drawbacks of High Availability (HA) | [IA] 10.11; [MC] 15 |
-| 42 | Quality: Depth of infrastructure analysis and assessment methodology | [IA] 3, 12 |
-| 43 | Quality: Depth of resource utilization metrics and performance bottleneck documentation | [IA] 4, 5, 6 |
-| 44 | Quality: Depth of migration planning and execution strategy | [MC] 8.3, 12, 16; [RM] 11, 12 |
-| 45 | Quality: Level of detail in cloud provider feature comparison and decision rationale | [CC] 4, 12, 13 |
-| 46 | Quality: Cloud pricing navigation and interpretation of pricing documentation | [CC] 2, 5.2, 8.4, 8.5, 14; [MC] 2, 8, 10, 17 |
-| 47 | Quality: Overall quality of technical documentation and reports | all four documents; [MC] 2 (labels and rounding); this README |
